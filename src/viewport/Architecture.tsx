@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { wallEndsFree, wallVec } from '../model/arch';
 import { pointInPoly } from '../model/physics';
+import { openingOutside } from '../model/openingSide';
 import { CATALOG_BY_ID } from '../model/catalog';
 import type { FurnitureInstance, Id, Level, MaterialDefinition, Opening, Project, Room, Roof, Slab, Stair, Vec2, Wall } from '../model/types';
 import {
@@ -114,18 +115,8 @@ const WallItem = memo(function WallItem({
 
 const NO_ROOMS: Vec2[][] = [];
 const OpeningItem = memo(function OpeningItem({ op, wall, level, mats, quality, q, rooms }: { op: Opening; wall: Wall; level: Level; mats: Mats; quality: boolean; q: number; rooms: Vec2[][] }) {
-  const outside = useMemo((): 1 | -1 => {
-    const v = wallVec(wall);
-    const a = op.offset + op.width / 2;
-    const px = wall.start.x + v.tx * a;
-    const pz = wall.start.z + v.tz * a;
-    // the exterior is the side whose sample point is not inside any room of this level
-    const inside = (x: number, z: number) => rooms.some((r) => pointInPoly(x, z, r));
-    const off = wall.thickness / 2 + 0.4;
-    const plus = inside(px - v.tz * off, pz + v.tx * off);
-    const minus = inside(px + v.tz * off, pz - v.tx * off);
-    return plus && !minus ? -1 : !plus && minus ? 1 : -1;
-  }, [op, wall, rooms]);
+  // the exterior is the side whose sample point is not inside any room of this level (shared with the 2D plan)
+  const outside = useMemo((): 1 | -1 => openingOutside(op, wall, rooms), [op, wall, rooms]);
   // the plain frame shows at once; the detailed one is built in a worker and swaps in
   const simple = useMemo(() => buildOpening(op, wall, level), [op, wall, level]);
   const [detailed, setDetailed] = useState<Built | null>(() => peekOpeningDetailed(op, wall, level, q, outside) ?? null);

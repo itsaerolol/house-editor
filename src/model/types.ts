@@ -121,6 +121,8 @@ export interface Door extends OpeningBase {
   kind: 'door';
   style: DoorStyle;
   hinge: 'start' | 'end';
+  /** mirror the swing to the other side of the wall (default opens toward the exterior side) */
+  swingFlip?: boolean;
   open: boolean;
   leafMaterialId: Id;
 }
@@ -169,6 +171,8 @@ export interface Room {
   showCeiling: boolean;
   /** false = no floor finish mesh (stairwells, voids) */
   hasFloor: boolean;
+  /** detected from a closed wall loop; its outline follows the walls after every edit */
+  auto?: boolean;
   hidden?: boolean;
 }
 

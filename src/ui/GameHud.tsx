@@ -366,6 +366,7 @@ function CameraCluster() {
             <div className="camgrid">
               {(
                 [
+                  ['2d', '2D', 'Draw the floor plan'],
                   ['persp', '3D', 'Orbit freely'],
                   ['iso', 'Iso', 'Tidy overview'],
                   ['plan', 'Plan', 'Top-down floor plan'],
@@ -374,9 +375,11 @@ function CameraCluster() {
               ).map(([m, l, sub]) => (
                 <button
                   key={m}
-                  className={v.mode === m ? 'on' : ''}
+                  className={(m === ('2d' as ViewMode) ? s.planOpen : !s.planOpen && v.mode === m) ? 'on' : ''}
                   onClick={() => {
-                    cam(m);
+                    if (m === ('2d' as ViewMode)) s.setPlanOpen(true);
+                    else if (s.planOpen && v.mode === m) s.setPlanOpen(false);
+                    else cam(m);
                     setMore(false);
                   }}
                 >
@@ -392,6 +395,9 @@ function CameraCluster() {
   return (
     <div className="camera">
       <div className="seg" role="group" aria-label="Camera">
+        <button className={s.planOpen ? 'on' : ''} onClick={() => s.setPlanOpen(true)} aria-pressed={s.planOpen} title="Draw and edit the floor plan">
+          2D
+        </button>
         {(
           [
             ['persp', '3D'],
@@ -399,11 +405,11 @@ function CameraCluster() {
             ['plan', 'Plan'],
           ] as [ViewMode, string][]
         ).map(([m, l]) => (
-          <button key={m} className={v.mode === m ? 'on' : ''} onClick={() => cam(m)}>
+          <button key={m} className={!s.planOpen && v.mode === m ? 'on' : ''} onClick={() => (s.planOpen && v.mode === m ? s.setPlanOpen(false) : cam(m))}>
             {l}
           </button>
         ))}
-        <button className={ORTHO.some((o) => o.id === v.mode) || more ? 'on' : ''} onClick={() => setMore(!more)} aria-expanded={more}>
+        <button className={(!s.planOpen && ORTHO.some((o) => o.id === v.mode)) || more ? 'on' : ''} onClick={() => setMore(!more)} aria-expanded={more}>
           {ORTHO.find((o) => o.id === v.mode)?.label ?? 'Sides'}
         </button>
       </div>
@@ -430,7 +436,7 @@ function CameraCluster() {
           ))}
         </div>
       )}
-      {v.mode === 'iso' && (
+      {v.mode === 'iso' && !s.planOpen && (
         <div className="seg corners" role="group" aria-label="Isometric corner">
           {(Object.keys(ISO_CORNERS) as IsoCorner[]).map((c) => (
             <button key={c} className={v.isoCorner === c ? 'on' : ''} onClick={() => s.setView({ isoCorner: c })} title={ISO_CORNERS[c].label}>
@@ -584,6 +590,13 @@ function HintLine() {
   const v = s.hist.project.view;
   const touch = useTouch();
   let line: React.ReactNode = s.hint;
+  if (!line && s.planOpen && !s.placing && !s.addMode && s.group.length < 2) {
+    if (s.tool === 'wall') line = touch ? <>Tap each corner · tap the first corner to close · Done to stop</> : <>Click each corner · click the first corner to close · type a length · <Kbd k="Esc" /> finish</>;
+    else if (s.tool === 'door' || s.tool === 'window') line = touch ? <>Tap a wall to set it in · red means it won't fit</> : <>Click a wall to set it in · red means it won't fit</>;
+    else if (s.selection?.kind === 'wall') line = touch ? <>Drag a round handle to move the corner</> : <>Drag a round handle to move the corner · <Kbd k="Del" /> remove</>;
+    else if (s.selection?.kind === 'opening') line = <>Drag it along the wall · flip it from the bar above</>;
+    else if (!s.selection) line = touch ? <>Drag to move · pinch to zoom · double tap to frame</> : <>Drag to pan · scroll to zoom · double-click empty space to frame</>;
+  }
   if (!line && touch) {
     if (s.addMode) line = <>Tap items to add or remove them · tap Select more again when done</>;
     else if (s.tool === 'wall') line = <>Tap where the wall starts, tap where it ends · Grab to stop</>;
@@ -843,7 +856,7 @@ export function GameHud() {
       </div>
       <SaveChip />
       <LoadingChip />
-      <span className="viewtag">{viewLabel(v.mode, v.isoCorner)}</span>
+      <span className="viewtag">{s.planOpen ? `2D plan · ${s.hist.project.levels[v.activeLevelId]?.name ?? ''}` : viewLabel(v.mode, v.isoCorner)}</span>
     </div>
   );
 }

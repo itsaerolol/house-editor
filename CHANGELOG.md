@@ -1,0 +1,35 @@
+# Changelog
+
+## Unreleased (branch `floorplanner`)
+
+### Phase 0: source
+- Real source is the `source` branch of `itsaerolol/house-editor` (this folder). No bundle rebuild needed.
+- Fresh `npm run build` is byte-identical to the deployed `index.html` on `main`. Baseline reproduced.
+- Section 1 inventory verified against code: 56 catalog items, schema v1, tools select/wall/place/door/window only, walk mode keys and physics present.
+
+### Phase 1: geometry core (in progress)
+- `src/geometry/vec.ts`: plan vector helpers, line and segment intersection, projection.
+- `src/geometry/wallGraph.ts`: shared-corner graph, mitred wall outlines (no overlap or gap at L, T, X), auto-split at crossings with parent ranges, shared-corner move, drawn line as centre / left face / right face.
+- `src/geometry/rooms.ts`: rooms from closed wall loops (dangling walls pruned), inside outline, area, inside width and depth, label point, room identity matching across edits.
+- `src/geometry/snap.ts`: endpoint, midpoint, extension crossings, 15 degree rays with grid lengths, on-wall, extension, grid. Alt turns snapping off.
+- `units.ts`: 1/16" formatting with reduced fractions; parses `12'-6"` and prime marks.
+- 19 new tests (52 total).
+
+### Decision
+- Meters stay inside the engine (Y up, plan x/z). Feet only in the UI and the v2 file format. (Owner, 2026-11-27.)
+
+### Phase 1: 2D plan editor (in progress)
+- New **2D** button in the camera switcher (and phone camera sheet). The plan covers the 3D view; the 3D camera keeps its mode underneath, so 3D returns where it was.
+- Plan draws the active level: mitred walls (exterior, interior, rail), rooms with name, area and inside dimensions, doors with swing arcs, windows, furniture footprints, ghost of the level below, grid.
+- Wall tool: click-click chain with snapping (endpoints, midpoints, extension lines, 15 degree rays, walls, grid; Alt turns it off), live length and angle readout, typed length (`12'-6"` then Enter), click the first corner to close, Esc / right-click / Done to finish, Backspace or Undo point.
+- Draw line as Centre, Inside face or Outside face; thickness field.
+- New walls auto-split existing walls where they cross (openings move to the right piece). Whole chain is one undo step.
+- Rooms detect automatically from closed loops after every wall edit (draw, move corner, inspector edits, delete). Hand-made starter rooms are never changed; the starter gets no stray rooms.
+- Select a wall to get corner handles; dragging moves every wall at that corner (one undo step) and openings keep their distance from the fixed end.
+- Doors and windows: click a wall to place; drag along the wall with live distances to the nearest wall faces; Flip hinge and Flip swing (3D follows the same rule via `openingOutside`).
+- Outside dimension strings on all four sides with facade jogs; hovered or selected wall shows both face lengths.
+- ft / m switch on the plan bar. Lengths show to 1/16".
+- Touch: one finger pans, pinch zooms, tap places points, double tap frames. Hint line and view tag explain 2D.
+- 7 more tests (59 total).
+
+Not done yet in Phase 1: manual dimension lines, underlay image with scale calibration, add/remove/rename/reorder levels, undo history that survives reload, dragging a whole wall, mitred joins in the 3D wall builder.

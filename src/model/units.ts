@@ -6,22 +6,30 @@ export const IN = 0.0254;
 export const ftToM = (ft: number) => ft * FT;
 export const mToFt = (m: number) => m / FT;
 
-/** Format a length in meters for display. */
-export function formatLength(m: number, units: UnitSystem): string {
+/**
+ * Format a length in meters for display.
+ * `denom` is the finest imperial fraction (4 = 1/4", 16 = 1/16"). Fractions are reduced (8/16 -> 1/2).
+ */
+export function formatLength(m: number, units: UnitSystem, denom = 4): string {
   if (!Number.isFinite(m)) return '-';
   if (units === 'metric') {
     if (Math.abs(m) >= 1) return `${(Math.round(m * 1000) / 1000).toFixed(2)} m`;
     return `${Math.round(m * 100)} cm`;
   }
   const sign = m < 0 ? '-' : '';
-  let totalQuarterIn = Math.round((Math.abs(m) / IN) * 4);
-  const feet = Math.floor(totalQuarterIn / 48);
-  totalQuarterIn -= feet * 48;
-  const inches = Math.floor(totalQuarterIn / 4);
-  const quarters = totalQuarterIn % 4;
-  const frac = quarters === 0 ? '' : quarters === 2 ? ' 1/2' : quarters === 1 ? ' 1/4' : ' 3/4';
+  let ticks = Math.round((Math.abs(m) / IN) * denom);
+  const feet = Math.floor(ticks / (12 * denom));
+  ticks -= feet * 12 * denom;
+  const inches = Math.floor(ticks / denom);
+  let num = ticks % denom;
+  let den = denom;
+  while (num > 0 && num % 2 === 0 && den % 2 === 0) {
+    num /= 2;
+    den /= 2;
+  }
+  const frac = num === 0 ? '' : ` ${num}/${den}`;
   if (feet === 0) return `${sign}${inches}${frac}"`;
-  if (inches === 0 && quarters === 0) return `${sign}${feet}'`;
+  if (inches === 0 && num === 0) return `${sign}${feet}'`;
   return `${sign}${feet}' ${inches}${frac}"`;
 }
 
@@ -36,7 +44,14 @@ export function formatArea(m2: number, units: UnitSystem): string {
  * Returns null when it cannot be parsed.
  */
 export function parseLength(input: string, units: UnitSystem): number | null {
-  const s = input.trim().toLowerCase().replace(/\s+/g, ' ');
+  // 12'-6" and 12' - 6" are common on plans: treat the dash after feet as a separator
+  const s = input
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .replace(/(['′]|ft) ?- ?(?=\d)/, '$1 ')
+    .replace(/[′]/g, "'")
+    .replace(/[″]/g, '"');
   if (!s) return null;
   const num = '(-?\\d+(?:\\.\\d+)?)';
   let m: RegExpMatchArray | null;

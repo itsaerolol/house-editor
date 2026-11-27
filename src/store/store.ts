@@ -9,6 +9,9 @@ import { wallLength } from '../model/arch';
 import type { EntityKind, Id, Opening, Project, Selection, Vec2, ViewSettings, Wall } from '../model/types';
 import { commit, redo as histRedo, undo as histUndo, type HistoryState } from './history';
 import { formatLength } from '../model/units';
+import { offsetPolyline, splitChanged, syncRooms, nextId } from '../editor2d/planOps';
+import { moveCorner } from '../geometry/wallGraph';
+import { signedArea } from '../geometry/vec';
 
 export const AUTOSAVE_KEY = 'farmhouse-editor.autosave.v1';
 
@@ -58,6 +61,12 @@ interface Store {
   cursor: Vec2 | null;
   wallDraft: { start: Vec2 } | null;
   leftTab: 'levels' | 'hierarchy' | 'catalog';
+  /** the 2D plan editor covers the 3D view (the 3D camera keeps its own mode underneath) */
+  planOpen: boolean;
+  /** which line of the wall the person draws: its centre, inside face or outside face */
+  drawRef: 'centre' | 'inside' | 'outside';
+  /** thickness for newly drawn walls, meters */
+  drawThickness: number;
 
   // derived
   project: () => Project;
@@ -103,6 +112,11 @@ interface Store {
   toggleLock: () => void;
   toggleHidden: () => void;
   updateWall: (id: Id, patch: Partial<Wall>, key?: string) => string[];
+  setPlanOpen: (open: boolean) => void;
+  /** draw a chain of walls through `pts` (closed joins the last point to the first). One undo step. */
+  planAddWalls: (levelId: Id, pts: Vec2[], closed: boolean) => Id[];
+  /** drag a shared corner: every wall end at `from` on the level moves to `to` */
+  planMoveCorner: (levelId: Id, from: Vec2, to: Vec2, key: string) => string[];
 }
 
 /** First visit on a phone or tablet starts at Medium with a perspective camera; the settings are the person's after that. */
@@ -183,6 +197,9 @@ export const useStore = create<Store>((set, get) => ({
   cursor: null,
   wallDraft: null,
   leftTab: 'levels',
+  planOpen: false,
+  drawRef: 'centre',
+  drawThickness: 0.125,
 
   project: () => get().hist.project,
 
@@ -211,7 +228,9 @@ export const useStore = create<Store>((set, get) => ({
   setView: (patch) => {
     const s = get();
     const view = { ...s.hist.project.view, ...patch };
-    set({ hist: { ...s.hist, project: { ...s.hist.project, view } }, save: { ...s.save, status: 'unsaved' } });
+    // picking any 3D camera (or walk) leaves the 2D plan
+    const leave2d = patch.mode !== undefined && s.planOpen ? { planOpen: false } : {};
+    set({ hist: { ...s.hist, project: { ...s.hist.project, view } }, save: { ...s.save, status: 'unsaved' }, ...leave2d });
   },
   select: (selection) => set({ selection, group: [], ...(selection ? {} : { addMode: false }) }),
   toggleInGroup: (it) => {
@@ -353,6 +372,7 @@ export const useStore = create<Store>((set, get) => ({
     }
     get().edit('Add wall', (d) => {
       d.walls[id] = wall;
+      syncRooms(d, levelId);
     });
     return id;
   },
@@ -392,9 +412,100 @@ export const useStore = create<Store>((set, get) => ({
     const L = wallLength(next);
     for (const o of ops) if (o.offset + o.width > L + 1e-6) errs.push(`The wall would be shorter than its ${o.kind} (${o.name ?? o.id}). Move or delete the ${o.kind} first.`);
     if (errs.length) return errs;
+    const geo = 'start' in patch || 'end' in patch || 'thickness' in patch || 'kind' in patch || 'levelId' in patch;
     get().edit('Edit wall', (d) => {
       Object.assign(d.walls[id], patch);
+      if (geo) {
+        syncRooms(d, w.levelId);
+        if (next.levelId !== w.levelId) syncRooms(d, next.levelId);
+      }
     }, key ? key + id : undefined);
+    return [];
+  },
+  setPlanOpen: (planOpen) => set({ planOpen, wallDraft: null, hover: null }),
+  planAddWalls: (levelId, pts, closed) => {
+    const s = get();
+    const p = s.hist.project;
+    if (pts.length < 2 || !p.levels[levelId]) return [];
+    const t = s.drawThickness;
+    // inside is the side the chain turns toward (left when it turns counter-clockwise in plan angle terms)
+    const turnsLeft = signedArea(pts) >= 0;
+    const side: 1 | -1 | 0 = s.drawRef === 'centre' ? 0 : (s.drawRef === 'inside') === turnsLeft ? 1 : -1;
+    const c = offsetPolyline(pts, t, side, closed);
+    const n = closed ? c.length : c.length - 1;
+    const ids: Id[] = [];
+    const errs: string[] = [];
+    s.edit(n > 1 ? `Draw ${n} walls` : 'Draw wall', (d) => {
+      for (let i = 0; i < n; i++) {
+        const a = c[i];
+        const b = c[(i + 1) % c.length];
+        if (Math.hypot(b.x - a.x, b.z - a.z) < 0.05) continue;
+        const id = nextId('w', d.walls);
+        const wall: Wall = {
+          id,
+          levelId,
+          start: { x: a.x, z: a.z },
+          end: { x: b.x, z: b.z },
+          thickness: t,
+          height: null,
+          kind: 'interior',
+          finishA: 'paint-warm-charcoal',
+          finishB: 'paint-warm-charcoal',
+          capMaterialId: 'paint-warm-charcoal',
+        };
+        const e = validateWall(wall);
+        if (e.length) {
+          errs.push(e[0]);
+          continue;
+        }
+        d.walls[id] = wall;
+        ids.push(id);
+      }
+      const split = splitChanged(d, levelId, new Set(ids));
+      for (const [old, pieces] of Object.entries(split)) {
+        const k = ids.indexOf(old);
+        if (k >= 0) ids.splice(k, 1, ...pieces);
+      }
+      syncRooms(d, levelId);
+    });
+    if (errs.length) s.toast('error', errs[0]);
+    if (ids.length) set({ selection: { kind: 'wall', id: ids[ids.length - 1] }, group: [] });
+    return ids;
+  },
+  planMoveCorner: (levelId, from, to, key) => {
+    const s = get();
+    const p = s.hist.project;
+    const walls = Object.values(p.walls).filter((w) => w.levelId === levelId);
+    const moved = moveCorner(walls.map((w) => ({ id: w.id, a: w.start, b: w.end, t: w.thickness })), from, to);
+    const errs: string[] = [];
+    for (const [id, m] of Object.entries(moved)) {
+      const w = p.walls[id];
+      if (w.locked) errs.push('A locked wall meets this corner. Unlock it first.');
+      const L = Math.hypot(m.b.x - m.a.x, m.b.z - m.a.z);
+      if (L < 0.05) errs.push('The corner would collapse a wall.');
+      // an opening keeps its distance from the end that did not move
+      const startMoved = Math.hypot(m.a.x - w.start.x, m.a.z - w.start.z) > 1e-9;
+      for (const o of Object.values(p.openings)) {
+        if (o.wallId !== id) continue;
+        const off = startMoved ? o.offset + (L - wallLength(w)) : o.offset;
+        if (off < -1e-6 || off + o.width > L + 1e-6) errs.push(`The ${o.kind} on that wall would no longer fit.`);
+      }
+    }
+    if (errs.length) return errs;
+    s.edit('Move corner', (d) => {
+      for (const [id, m] of Object.entries(moved)) {
+        const w = d.walls[id];
+        const oldL = wallLength(w);
+        const startMoved = Math.hypot(m.a.x - w.start.x, m.a.z - w.start.z) > 1e-9;
+        w.start = m.a;
+        w.end = m.b;
+        if (startMoved) {
+          const dL = wallLength(w) - oldL;
+          for (const o of Object.values(d.openings)) if (o.wallId === id) o.offset += dL;
+        }
+      }
+      syncRooms(d, levelId);
+    }, key);
     return [];
   },
 
@@ -434,11 +545,13 @@ export const useStore = create<Store>((set, get) => ({
       });
       const skipped = s.group.length - list.length;
       if (!list.length) return s.toast('info', 'Nothing in the selection can be deleted.');
+      const lv = new Set(list.filter((g) => g.kind === 'wall').map((g) => p.walls[g.id].levelId));
       s.edit(`Delete ${list.length} items`, (d) => {
         for (const g of list) {
           delete (d as any)[kindMap[g.kind]!][g.id];
           if (g.kind === 'wall') for (const o of Object.values(d.openings)) if (o.wallId === g.id) delete d.openings[o.id];
         }
+        for (const l of lv) syncRooms(d, l);
       });
       set({ selection: null, group: [] });
       if (skipped) s.toast('info', `${skipped} locked or fixed item${skipped > 1 ? 's were' : ' was'} kept.`);
@@ -460,7 +573,10 @@ export const useStore = create<Store>((set, get) => ({
     }
     s.edit('Delete ' + (ent.name ?? sel.kind), (d) => {
       delete (d as any)[coll][sel.id];
-      if (sel.kind === 'wall') for (const o of Object.values(d.openings)) if (o.wallId === sel.id) delete d.openings[o.id];
+      if (sel.kind === 'wall') {
+        for (const o of Object.values(d.openings)) if (o.wallId === sel.id) delete d.openings[o.id];
+        syncRooms(d, ent.levelId);
+      }
     });
     set({ selection: null, group: [] });
   },

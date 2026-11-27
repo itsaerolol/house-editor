@@ -1,0 +1,53 @@
+import { useStore } from '../store/store';
+import { LengthField } from '../ui/fields';
+import type { Door } from '../model/types';
+
+/** Floating bar on the 2D plan: units, and options for the current tool or selection. The floor rail picks the level. */
+export function PlanBar() {
+  const p = useStore((s) => s.hist.project);
+  const tool = useStore((s) => s.tool);
+  const sel = useStore((s) => s.selection);
+  const drawRef = useStore((s) => s.drawRef);
+  const thick = useStore((s) => s.drawThickness);
+  const setView = useStore((s) => s.setView);
+  const updateOpening = useStore((s) => s.updateOpening);
+  const toast = useStore((s) => s.toast);
+  const door = sel?.kind === 'opening' && p.openings[sel.id]?.kind === 'door' ? (p.openings[sel.id] as Door) : null;
+  const flip = (patch: Partial<Door>) => {
+    if (!door) return;
+    const errs = updateOpening(door.id, patch);
+    if (errs.length) toast('error', errs[0]);
+  };
+  return (
+    <div className="planbar" role="toolbar" aria-label="Plan options">
+      <div className="seg" role="group" aria-label="Units">
+        <button className={p.view.units === 'imperial' ? 'on' : ''} onClick={() => setView({ units: 'imperial' })} aria-pressed={p.view.units === 'imperial'}>
+          ft
+        </button>
+        <button className={p.view.units === 'metric' ? 'on' : ''} onClick={() => setView({ units: 'metric' })} aria-pressed={p.view.units === 'metric'}>
+          m
+        </button>
+      </div>
+      {tool === 'wall' && (
+        <>
+          <div className="seg" role="group" aria-label="Line you draw">
+            {(['centre', 'inside', 'outside'] as const).map((r) => (
+              <button key={r} className={drawRef === r ? 'on' : ''} onClick={() => useStore.setState({ drawRef: r })} aria-pressed={drawRef === r}>
+                {r === 'centre' ? 'Centre' : r === 'inside' ? 'Inside' : 'Outside'}
+              </button>
+            ))}
+          </div>
+          <div className="plan-thick">
+            <LengthField label="Thickness" value={thick} min={0.05} onCommit={(t) => void useStore.setState({ drawThickness: t })} />
+          </div>
+        </>
+      )}
+      {door && door.style !== 'garage' && door.style !== 'cased' && door.style !== 'sliding' && (
+        <div className="seg" role="group" aria-label="Door">
+          {door.style === 'single' && <button onClick={() => flip({ hinge: door.hinge === 'start' ? 'end' : 'start' })}>Flip hinge</button>}
+          <button onClick={() => flip({ swingFlip: !door.swingFlip })}>Flip swing</button>
+        </div>
+      )}
+    </div>
+  );
+}

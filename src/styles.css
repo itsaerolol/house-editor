@@ -555,3 +555,79 @@ summary { cursor: pointer; padding: 6px 2px; font-weight: 700; }
 .walk-card::after, .coach::after { content: ''; position: absolute; left: 22px; right: 22px; bottom: 0; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--accent), var(--accent-deep)); transform-origin: left; animation: tip-run 8s linear both; opacity: 0.8; }
 @keyframes tip-run { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .walk-card::after, .coach::after { animation: none; display: none; } }
+
+/* ---------------------------------------------------------------- 2D plan editor */
+.plan2d { position: absolute; inset: 0; z-index: 2; background: #15181d; touch-action: none; user-select: none; -webkit-user-select: none; }
+.plan-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.plan2d.tool-wall .plan-svg, .plan2d.tool-door .plan-svg, .plan2d.tool-window .plan-svg { cursor: crosshair; }
+.plan-svg .grid path { fill: none; vector-effect: non-scaling-stroke; }
+.plan-svg .grid .minor { stroke: rgba(255, 255, 255, 0.035); stroke-width: 1; }
+.plan-svg .grid .major { stroke: rgba(255, 255, 255, 0.075); stroke-width: 1; }
+.plan-svg .ghost path { fill: none; stroke: rgba(167, 174, 187, 0.22); stroke-width: 1; stroke-dasharray: 3 3; pointer-events: none; }
+.plan-svg .room { fill: rgba(255, 210, 154, 0.055); stroke: none; transition: fill 140ms ease-out; }
+.plan-svg .room.void { fill: rgba(255, 255, 255, 0.015); }
+.plan-svg .room:hover { fill: rgba(255, 210, 154, 0.09); }
+.plan-svg .room.sel { fill: rgba(255, 166, 61, 0.16); stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.plan-svg .furn { fill: rgba(236, 238, 242, 0.06); stroke: rgba(236, 238, 242, 0.35); stroke-width: 1; }
+.plan-svg .furn:hover { stroke: rgba(236, 238, 242, 0.7); }
+.plan-svg .furn.sel { stroke: var(--accent); fill: rgba(255, 166, 61, 0.14); stroke-width: 1.5; }
+.plan-svg .wall { fill: #d9dde4; stroke: transparent; stroke-width: 14; stroke-linejoin: round; pointer-events: all; paint-order: stroke; }
+.plan-svg .wall.exterior { fill: #eceef2; }
+.plan-svg .wall.rail { fill: #8b93a1; }
+.plan-svg .wall.hover { fill: #fff2df; }
+.plan-svg .wall.sel { fill: var(--accent); }
+.plan-svg .opening .gap { fill: #15181d; stroke: none; }
+.plan-svg .opening .jamb, .plan-svg .opening .leaf { stroke: #eceef2; stroke-width: 1.6; fill: none; stroke-linecap: round; }
+.plan-svg .opening .glass { stroke: #8fd5ff; stroke-width: 1.2; fill: none; }
+.plan-svg .opening .swing { stroke: rgba(236, 238, 242, 0.45); stroke-width: 1; fill: none; stroke-dasharray: 4 3; }
+.plan-svg .opening .garage { stroke: rgba(236, 238, 242, 0.6); stroke-width: 1.4; stroke-dasharray: 8 5; fill: none; }
+.plan-svg .opening { cursor: grab; }
+.plan-svg .opening.sel .jamb, .plan-svg .opening.sel .leaf, .plan-svg .opening.sel .glass { stroke: var(--accent); }
+.plan-svg .opening.sel .swing { stroke: rgba(255, 166, 61, 0.7); }
+.plan-svg .opening.preview { pointer-events: none; opacity: 0.85; }
+.plan-svg .opening.preview .gap { fill: rgba(127, 209, 139, 0.35); }
+.plan-svg .opening.preview.bad .gap { fill: rgba(255, 107, 94, 0.45); }
+.plan-svg .labels text { pointer-events: none; text-anchor: middle; fill: var(--text); paint-order: stroke; stroke: rgba(21, 24, 29, 0.85); stroke-width: 3px; }
+.plan-svg .room-label .name { font-size: 12.5px; font-weight: 700; }
+.plan-svg .room-label .area { font-size: 11.5px; fill: var(--accent2); font-variant-numeric: tabular-nums; }
+.plan-svg .room-label .dims { font-size: 10.5px; fill: var(--dim); font-variant-numeric: tabular-nums; }
+.plan-svg .dim path { stroke: rgba(167, 174, 187, 0.75); stroke-width: 1; fill: none; }
+.plan-svg .dim text { fill: #c9ced8; font-size: 10.5px; text-anchor: middle; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: #15181d; stroke-width: 3px; }
+.plan-svg .dims { pointer-events: none; }
+.plan-svg .facedims .dim path { stroke: var(--accent2); }
+.plan-svg .facedims .dim text { fill: var(--accent2); }
+.plan-svg .opdims .dim path { stroke: var(--accent); }
+.plan-svg .opdims .dim text { fill: var(--accent); font-weight: 600; }
+.plan-svg .dim.strong text { font-size: 12px; }
+.plan-svg .snap { pointer-events: none; }
+.plan-svg .guide { stroke: rgba(143, 213, 255, 0.55); stroke-width: 1; stroke-dasharray: 5 4; }
+.plan-svg .guide.wall { stroke: rgba(255, 166, 61, 0.6); stroke-dasharray: none; stroke-width: 2; }
+.plan-svg .mark { fill: none; stroke: #8fd5ff; stroke-width: 2; }
+.plan-svg .draft { pointer-events: none; }
+.plan-svg .draft path { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.plan-svg .draft circle { fill: var(--accent); }
+.plan-svg .draft circle.close { fill: none; stroke: var(--accent); stroke-width: 2; }
+.plan-svg .readout rect { fill: rgba(18, 20, 25, 0.9); stroke: var(--edge-hi); }
+.plan-svg .readout text { fill: var(--text); font-size: 12.5px; font-weight: 600; text-anchor: middle; font-variant-numeric: tabular-nums; }
+.plan-svg .handles .hit { fill: transparent; cursor: move; }
+.plan-svg .handles .dot { fill: #15181d; stroke: var(--accent); stroke-width: 2.5; pointer-events: none; }
+.planbar { position: absolute; top: calc(132px + var(--sat)); left: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; max-width: calc(100% - 28px - var(--sal) - var(--sar)); z-index: 3; animation: rise 550ms var(--spring-rise) both; }
+.planbar .seg { background: var(--glass); border: 1px solid var(--edge); box-shadow: var(--shadow); backdrop-filter: blur(16px); }
+.planbar .seg button { min-height: 36px; }
+.plan-thick { background: var(--glass); border: 1px solid var(--edge); border-radius: 999px; padding: 2px 12px; box-shadow: var(--shadow); backdrop-filter: blur(16px); }
+.plan-thick label { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--dim); }
+.plan-thick input { width: 84px; min-height: 32px; }
+.plan-draw { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(196px + var(--sab)); display: flex; gap: 8px; align-items: center; padding: 6px; border-radius: 999px; background: var(--glass); border: 1px solid var(--edge); box-shadow: var(--shadow); backdrop-filter: blur(16px); z-index: 3; animation: rise 550ms var(--spring-rise) both; }
+.plan-len { display: flex; align-items: center; gap: 8px; padding-left: 12px; color: var(--dim); font-size: 12px; }
+.plan-len input { width: 120px; min-height: 36px; border-radius: 999px; padding: 0 12px; font-variant-numeric: tabular-nums; }
+.plan-draw .pill-btn { min-height: 44px; padding: 0 16px; white-space: nowrap; }
+.plan-draw .pill-btn.primary { background: linear-gradient(180deg, var(--accent), var(--accent-deep)); color: var(--ink); border-color: transparent; }
+.plan-draw .pill-btn:disabled { opacity: 0.4; }
+@media (max-width: 699px) {
+  .planbar { top: calc(112px + var(--sat)); }
+  .plan-draw { bottom: calc(176px + var(--sab)); }
+  .plan-len input { width: 96px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .planbar, .plan-draw { animation: fade 200ms ease-out both; }
+}
