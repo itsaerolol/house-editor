@@ -68,4 +68,15 @@
 - Wall schedule CSV: every wall with level, kind, rooms on the left and right, start and end in feet (x east, y north), length, thickness, height at start, end and peak, top shape, slope (x/12) and its openings.
 - 3D: GLB (meters, Y up) and SketchUp COLLADA (.dae in feet, Z up, one node per wall, room, roof or piece of furniture, textures as PNGs alongside, zipped).
 - Import already covers v1 and v2 JSON and underlay images. The Floorplanner FML exporter waits on the owner (needs an Enterprise API key).
-- Tests: 104.
+- Tests: 103.
+
+### Phase 4: furnishing and finishes
+- 2D placement: pick a piece in Decorate, the plan shows its footprint under the cursor; near a wall it pulls flat against the face and turns to face the room (Alt places freely).
+- Dragging furniture on the plan snaps to walls the same way.
+- Clearance: door swings that hit furniture show in red on the plan (rugs and mats pass under); placing a piece in a swing says so.
+- Interior schemes (Settings, next to House style): Moody, Light and warm, Classic repaint walls, floors and ceilings by room kind; baths keep tile, garages and utility rooms are left alone, outside faces never change.
+- Catalog search and categories, rotate (Q / E) and duplicate (Ctrl D), per-slot materials were already there.
+- Tests: 107.
+
+### Phase 3: reference house
+- Waiting on the owner's trace PNGs, labeled plans, wall schedule and the live artifact link. The tools it needs are in place: underlay with calibration, wall chains with typed lengths, per-end heights and gable profiles, vaulted / capped / shed ceilings with exact spans, polygon roofs with cross gables, dormers and porch roofs, stairs with auto holes, arched portico openings, brick wainscot bands, the wall schedule export and the interior ray check.

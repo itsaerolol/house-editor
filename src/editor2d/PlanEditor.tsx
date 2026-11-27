@@ -14,6 +14,8 @@ import { pointInPolygon, polygonArea } from '../model/geometry2d';
 import { clearances, exteriorChains, faceLengths, wallStops, type DimChain } from './dims';
 import { nextId, roomWalls, segOf } from './planOps';
 import { stairBoxes, stairToWorld } from '../model/stairs';
+import { footprint, snapToWall, swingClashes, swingSectors } from './furnish';
+import { CATALOG_BY_ID } from '../model/catalog';
 import { isRoofV2, solidOf } from '../render/roofBuilder';
 import { faceRegion, type RoofSolid } from '../geometry/roofs';
 import { PlanBar } from './PlanBar';
@@ -111,6 +113,8 @@ export function PlanEditor() {
   const [dragging, setDragging] = useState<Id | null>(null);
   const [dimDraft, setDimDraft] = useState<{ a?: Vec2; b?: Vec2 }>({});
   const [stairFrom, setStairFrom] = useState<Vec2 | null>(null);
+  const placing = useStore((s) => s.placing);
+  const [placeAt, setPlaceAt] = useState<{ position: Vec2; rotationY: number } | null>(null);
   const [hoverW, setHoverW] = useState<Vec2 | null>(null);
   const calib = usePlanUi((u) => u.calib);
   const underlayMove = usePlanUi((u) => u.underlayMove);
@@ -407,7 +411,13 @@ export function PlanEditor() {
     }
     if (g?.kind === 'furniture') {
       if (!g.moved && Math.hypot(s.x - g.sx, s.y - g.sy) > TAP_SLOP) g.moved = true;
-      if (g.moved) st.moveFurniture(g.id, { x: wpt.x - g.grab.x, z: wpt.z - g.grab.z }, g.key);
+      if (g.moved) {
+        const f = p.furniture[g.id];
+        const target = { x: wpt.x - g.grab.x, z: wpt.z - g.grab.z };
+        const near = f && !e.altKey ? snapToWall(target, { w: f.size.w, d: f.size.d }, levelWalls) : null;
+        st.moveFurniture(g.id, near ? near.position : target, g.key);
+        if (near && f && Math.abs(near.rotationY - f.rotationY) > 1e-6) st.rotateFurniture(g.id, near.rotationY, g.key);
+      }
       return;
     }
     // hover
@@ -421,6 +431,12 @@ export function PlanEditor() {
     } else if (tool === 'dimension') {
       setHoverW(wpt);
       if (!dimDraft.b) setSnap(snapAt(wpt, touch, e.altKey, dimDraft.a ?? null));
+    } else if (tool === 'place' && placing) {
+      const item = CATALOG_BY_ID[placing.catalogId];
+      if (item) {
+        const near = e.altKey ? null : snapToWall(wpt, { w: item.size.w, d: item.size.d }, levelWalls);
+        setPlaceAt(near ? { position: near.position, rotationY: near.rotationY } : { position: wpt, rotationY: placing.rotationY });
+      }
     } else if (tool === 'stair') {
       setSnap(snapAt(wpt, touch, e.altKey, stairFrom));
     } else if (tool === 'calibrate') {
@@ -466,6 +482,18 @@ export function PlanEditor() {
         st.addDimension(levelId, dimDraft.a, dimDraft.b, dot(sub(wpt, dimDraft.a), leftOf(u)));
         setDimDraft({});
       }
+      return;
+    }
+    if (tool === 'place' && placing) {
+      const item = CATALOG_BY_ID[placing.catalogId];
+      if (!item) return;
+      const near = alt ? null : snapToWall(wpt, { w: item.size.w, d: item.size.d }, levelWalls);
+      const at = near ? { position: near.position, rotationY: near.rotationY } : { position: wpt, rotationY: placing.rotationY };
+      const before = swingClashes(st.hist.project, levelId).length;
+      st.addFurniture(placing.catalogId, levelId, at.position, at.rotationY);
+      if (swingClashes(useStore.getState().hist.project, levelId).length > before) st.toast('info', 'That piece is in the way of a door swing.');
+      setPlaceAt(null);
+      st.setTool('select');
       return;
     }
     if (tool === 'stair') {
@@ -514,6 +542,7 @@ export function PlanEditor() {
   const levelOpenings = useMemo(() => Object.values(p.openings).filter((o) => p.walls[o.wallId]?.levelId === levelId && !o.hidden), [p.openings, p.walls, levelId]);
   const levelRooms = useMemo(() => Object.values(p.rooms).filter((r) => r.levelId === levelId && !r.hidden), [p.rooms, levelId]);
   const roomOutlines = useMemo(() => levelRooms.map((r) => r.outline), [levelRooms]);
+  const clashes = useMemo(() => swingClashes(p, levelId), [p.openings, p.walls, p.furniture, p.rooms, levelId]); // eslint-disable-line react-hooks/exhaustive-deps
   const chains = useMemo(() => {
     const ext = new Set(levelWalls.filter((w) => w.kind === 'exterior').map((w) => w.id));
     const use = ext.size ? geo.pieces.filter((x) => ext.has(x.parentId)) : geo.pieces.filter((x) => p.walls[x.parentId]?.kind !== 'rail');
@@ -587,6 +616,29 @@ export function PlanEditor() {
               <path key={f.id} d={path(furnitureRect(f))} data-k="furniture" data-id={f.id} className={'furn' + (selection?.kind === 'furniture' && selection.id === f.id ? ' sel' : '')} />
             ))}
         </g>
+
+        {(() => {
+          if (!clashes.length) return null;
+          const rooms = roomOutlines;
+          const doors = [...new Set(clashes.map((c) => c.doorId))];
+          const furn = [...new Set(clashes.map((c) => c.furnitureId))];
+          return (
+            <g className="clash">
+              {doors.flatMap((id) => {
+                const o = p.openings[id];
+                const w = o && p.walls[o.wallId];
+                return o && w && o.kind === 'door' ? swingSectors(o, w, rooms).map((sec, i) => <path key={id + i} d={path(sec)} className="swing-bad" />) : [];
+              })}
+              {furn.map((id) => {
+                const f = p.furniture[id];
+                return f ? <path key={id} d={path(footprint(f.position, f.rotationY, f.size.w, f.size.d))} className="furn-bad" /> : null;
+              })}
+            </g>
+          );
+        })()}
+        {tool === 'place' && placing && placeAt && CATALOG_BY_ID[placing.catalogId] && (
+          <path d={path(footprint(placeAt.position, placeAt.rotationY, CATALOG_BY_ID[placing.catalogId].size.w, CATALOG_BY_ID[placing.catalogId].size.d))} className="place-ghost" />
+        )}
 
         <g className="stairs">
           {Object.values(p.stairs)

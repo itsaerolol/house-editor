@@ -10,7 +10,7 @@ Build output is one `dist/index.html` (vite-plugin-singlefile) plus PWA files fr
 
 - `npm run dev` : dev server
 - `npm run typecheck` : must stay clean
-- `npm test` : Vitest, 33 tests, must pass
+- `npm test` : Vitest, 107 tests, must pass
 - `npm run build` : writes `dist/`
 - Before finishing any change: typecheck, test, build.
 
@@ -37,6 +37,14 @@ Build output is one `dist/index.html` (vite-plugin-singlefile) plus PWA files fr
 - `src/ui/` HUD: `GameHud.tsx` (dock, camera, build/decorate bars, settings), `Home.tsx`, `Inspector.tsx`, `TouchWalk.tsx`, `WalkHud.tsx`, `MaterialPicker.tsx`, `device.ts` (touch and compact queries).
 - `public/` manifest, `sw.js` (bump `CACHE` when shipping), icons.
 - `scripts/` Playwright harnesses (see below). `docs/detail-log.md` logs each pass.
+
+## Floorplanner work (branch `floorplanner`)
+
+- `src/geometry/` pure plan geometry: snapping, wall graph and mitres (2D and 3D), room detection, wall joints, roof solids.
+- `src/editor2d/` the 2D plan editor (`PlanEditor.tsx`, `PlanBar.tsx`, `UnderlayPanel.tsx`) and its pure ops (plan, levels, dims, furnish).
+- `src/io/` exports: plan SVG/PNG/PDF, wall schedule CSV, GLB, COLLADA zip.
+- Meters stay inside the engine. Project files are v2 in feet (x east, y north, z up); v1 still opens (`model/formatV2.ts`).
+- `tests/interiorRays.test.ts` casts rays from every room; keep it passing.
 
 ## Rules that are easy to break
 

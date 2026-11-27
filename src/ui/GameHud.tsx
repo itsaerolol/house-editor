@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import { CATALOG, CATEGORIES } from '../model/catalog';
 import { serializeProject } from '../model/serialize';
 import { EXTERIOR_STYLES, applyExteriorStyle, currentExteriorStyle } from '../model/exteriorStyles';
+import { INTERIOR_SCHEMES, applyInteriorScheme } from '../model/interiorSchemes';
 import { formatLength } from '../model/units';
 import type { IsoCorner, ViewMode } from '../model/types';
 import { useStore } from '../store/store';
@@ -643,6 +644,20 @@ function SettingsPane() {
           <button key={t} className={'tod-btn tod-' + t + ((v.timeOfDay ?? 'day') === t ? ' on' : '')} aria-pressed={(v.timeOfDay ?? 'day') === t} onClick={() => s.setView({ timeOfDay: t })}>
             <span className="tod-sky" aria-hidden />
             {t === 'day' ? 'Daylight' : t[0].toUpperCase() + t.slice(1)}
+          </button>
+        ))}
+      </div>
+      <h4>Interior scheme</h4>
+      <div className="styles">
+        {INTERIOR_SCHEMES.map((st) => (
+          <button key={st.id} className="style-card" onClick={() => s.edit(`Interior: ${st.name}`, (d) => applyInteriorScheme(d, st.id))}>
+            <span className="chips">
+              {st.swatches.map((c) => (
+                <i key={c} style={{ background: c }} />
+              ))}
+            </span>
+            <b>{st.name}</b>
+            <small>{st.blurb}</small>
           </button>
         ))}
       </div>
