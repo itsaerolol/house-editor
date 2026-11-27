@@ -19,14 +19,20 @@ interface Row extends LibraryEntry {
 
 const DB = 'farmhouse-editor';
 const STORE = 'projects';
+/** undo history per house, kept apart so the project rows stay small */
+const HISTORY = 'history';
 let dbp: Promise<IDBDatabase> | null = null;
 
 function open(): Promise<IDBDatabase> {
   if (dbp) return dbp;
   dbp = new Promise((resolve, reject) => {
     if (typeof indexedDB === 'undefined') return reject(new Error('Storage unavailable'));
-    const req = indexedDB.open(DB, 1);
-    req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: 'id' });
+    const req = indexedDB.open(DB, 2);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' });
+      if (!db.objectStoreNames.contains(HISTORY)) db.createObjectStore(HISTORY, { keyPath: 'id' });
+    };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
@@ -34,13 +40,13 @@ function open(): Promise<IDBDatabase> {
   return dbp;
 }
 
-function run<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore, done: (v: T) => void) => void): Promise<T> {
+function run<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore, done: (v: T) => void) => void, store = STORE): Promise<T> {
   return open().then(
     (db) =>
       new Promise<T>((resolve, reject) => {
-        const tx = db.transaction(STORE, mode);
+        const tx = db.transaction(store, mode);
         let out: T;
-        fn(tx.objectStore(STORE), (v) => (out = v));
+        fn(tx.objectStore(store), (v) => (out = v));
         tx.oncomplete = () => resolve(out);
         tx.onerror = () => reject(tx.error);
         tx.onabort = () => reject(tx.error);
@@ -114,6 +120,38 @@ export async function deleteProject(id: string): Promise<void> {
     s.delete(id);
     done();
   });
+  await deleteHistory(id).catch(() => undefined);
+}
+
+/* ------------------------------------------------------------ undo history */
+
+export interface SavedHistory {
+  id: string;
+  /** fingerprint of the project the history ends at; history is only restored onto that exact project */
+  fp: string;
+  past: unknown[];
+  future: unknown[];
+}
+
+export async function putHistory(h: SavedHistory): Promise<void> {
+  await run<void>('readwrite', (s, done) => {
+    s.put(h);
+    done();
+  }, HISTORY);
+}
+
+export async function readHistory(id: string): Promise<SavedHistory | null> {
+  return run<SavedHistory | null>('readonly', (s, done) => {
+    const r = s.get(id);
+    r.onsuccess = () => done((r.result as SavedHistory | undefined) ?? null);
+  }, HISTORY);
+}
+
+export async function deleteHistory(id: string): Promise<void> {
+  await run<void>('readwrite', (s, done) => {
+    s.delete(id);
+    done();
+  }, HISTORY);
 }
 
 export async function renameProjectRow(id: string, name: string): Promise<void> {

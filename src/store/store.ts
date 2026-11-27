@@ -1,13 +1,13 @@
 import { create } from 'zustand';
 import { createStarterProject } from '../model/starter';
 import { DEFAULT_VIEW, parseProject, serializeProject } from '../model/serialize';
-import { newId, putProject } from './library';
+import { newId, putHistory, putProject, readHistory } from './library';
 import { thumbBus } from '../viewport/thumbBus';
 import { CATALOG_BY_ID } from '../model/catalog';
 import { validateOpening, validateWall } from '../model/validate';
 import { wallLength } from '../model/arch';
-import type { EntityKind, Id, Opening, Project, Selection, Vec2, ViewSettings, Wall } from '../model/types';
-import { commit, redo as histRedo, undo as histUndo, type HistoryState } from './history';
+import type { EntityKind, Id, Opening, Project, Selection, Underlay, Vec2, ViewSettings, Wall } from '../model/types';
+import { commit, projectFingerprint, redo as histRedo, reviveEntries, undo as histUndo, type HistoryState } from './history';
 import { formatLength } from '../model/units';
 import { offsetPolyline, splitChanged, syncRooms, nextId } from '../editor2d/planOps';
 import { moveCorner } from '../geometry/wallGraph';
@@ -15,7 +15,9 @@ import { signedArea } from '../geometry/vec';
 
 export const AUTOSAVE_KEY = 'farmhouse-editor.autosave.v1';
 
-export type Tool = 'select' | 'wall' | 'place' | 'door' | 'window';
+export type Tool = 'select' | 'wall' | 'place' | 'door' | 'window' | 'dimension' | 'calibrate';
+/** tools that only exist on the 2D plan */
+export const PLAN_TOOLS: Tool[] = ['dimension', 'calibrate'];
 export type SaveStatus = 'saved' | 'saving' | 'unsaved' | 'error';
 
 export interface Toast {
@@ -117,6 +119,11 @@ interface Store {
   planAddWalls: (levelId: Id, pts: Vec2[], closed: boolean) => Id[];
   /** drag a shared corner: every wall end at `from` on the level moves to `to` */
   planMoveCorner: (levelId: Id, from: Vec2, to: Vec2, key: string) => string[];
+  /** move several corners at once (dragging a whole wall moves both of its ends) */
+  planMoveCorners: (levelId: Id, moves: { from: Vec2; to: Vec2 }[], key: string, label?: string) => string[];
+  addDimension: (levelId: Id, a: Vec2, b: Vec2, offset: number) => Id | null;
+  /** create, change or (null) remove the underlay of a level */
+  setUnderlay: (levelId: Id, patch: Partial<Underlay> | null, key?: string, label?: string) => void;
 }
 
 /** First visit on a phone or tablet starts at Medium with a perspective camera; the settings are the person's after that. */
@@ -164,6 +171,7 @@ const kindMap: Record<EntityKind, keyof Project | null> = {
   stair: 'stairs',
   roof: 'roofs',
   furniture: 'furniture',
+  dimension: 'dimensions',
 };
 
 function uid(prefix: string, existing: Record<string, unknown>): Id {
@@ -284,6 +292,7 @@ export const useStore = create<Store>((set, get) => ({
       resetViewNonce: get().resetViewNonce + 1,
     });
     if (label) get().toast('success', label);
+    void restoreHistory(project);
   },
   resetToStarter: () => {
     const cur = get().hist.project;
@@ -422,7 +431,31 @@ export const useStore = create<Store>((set, get) => ({
     }, key ? key + id : undefined);
     return [];
   },
-  setPlanOpen: (planOpen) => set({ planOpen, wallDraft: null, hover: null }),
+  setPlanOpen: (planOpen) => set({ planOpen, wallDraft: null, hover: null, ...(!planOpen && PLAN_TOOLS.includes(get().tool) ? { tool: 'select' as Tool } : {}) }),
+  addDimension: (levelId, a, b, offset) => {
+    if (Math.hypot(b.x - a.x, b.z - a.z) < 0.01) return null;
+    const p = get().hist.project;
+    const id = nextId('dim', p.dimensions ?? {});
+    get().edit('Add dimension', (d) => {
+      d.dimensions ??= {};
+      d.dimensions[id] = { id, levelId, a: { ...a }, b: { ...b }, offset };
+    });
+    set({ selection: { kind: 'dimension', id }, group: [] });
+    return id;
+  },
+  setUnderlay: (levelId, patch, key, label) => {
+    get().edit(label ?? (patch ? 'Edit underlay' : 'Remove underlay'), (d) => {
+      if (!patch) {
+        if (d.underlays) delete d.underlays[levelId];
+        return;
+      }
+      d.underlays ??= {};
+      const cur = d.underlays[levelId];
+      if (cur) Object.assign(cur, patch);
+      else if (patch.src && patch.pxW && patch.pxH && patch.scale && patch.center)
+        d.underlays[levelId] = { levelId, src: patch.src, pxW: patch.pxW, pxH: patch.pxH, scale: patch.scale, center: patch.center, rotation: patch.rotation ?? 0, opacity: patch.opacity ?? 0.5, locked: patch.locked ?? false };
+    }, key ? key + levelId : undefined);
+  },
   planAddWalls: (levelId, pts, closed) => {
     const s = get();
     const p = s.hist.project;
@@ -472,34 +505,51 @@ export const useStore = create<Store>((set, get) => ({
     if (ids.length) set({ selection: { kind: 'wall', id: ids[ids.length - 1] }, group: [] });
     return ids;
   },
-  planMoveCorner: (levelId, from, to, key) => {
+  planMoveCorner: (levelId, from, to, key) => get().planMoveCorners(levelId, [{ from, to }], key),
+  planMoveCorners: (levelId, moves, key, label) => {
     const s = get();
     const p = s.hist.project;
     const walls = Object.values(p.walls).filter((w) => w.levelId === levelId);
-    const moved = moveCorner(walls.map((w) => ({ id: w.id, a: w.start, b: w.end, t: w.thickness })), from, to);
+    // apply every corner move to the same starting walls
+    const moved: Record<Id, { a: Vec2; b: Vec2 }> = {};
+    for (const m of moves) {
+      const segs = walls.map((w) => ({ id: w.id, a: moved[w.id]?.a ?? w.start, b: moved[w.id]?.b ?? w.end, t: w.thickness }));
+      const ends = walls.map((w) => ({ id: w.id, a: w.start, b: w.end, t: w.thickness }));
+      const r = moveCorner(ends, m.from, m.to);
+      for (const [id, e] of Object.entries(r)) {
+        const cur = segs.find((x) => x.id === id)!;
+        const w = p.walls[id];
+        moved[id] = {
+          a: Math.hypot(e.a.x - w.start.x, e.a.z - w.start.z) > 1e-9 ? e.a : cur.a,
+          b: Math.hypot(e.b.x - w.end.x, e.b.z - w.end.z) > 1e-9 ? e.b : cur.b,
+        };
+      }
+    }
     const errs: string[] = [];
     for (const [id, m] of Object.entries(moved)) {
       const w = p.walls[id];
       if (w.locked) errs.push('A locked wall meets this corner. Unlock it first.');
       const L = Math.hypot(m.b.x - m.a.x, m.b.z - m.a.z);
-      if (L < 0.05) errs.push('The corner would collapse a wall.');
+      if (L < 0.05) errs.push('That would collapse a wall.');
       // an opening keeps its distance from the end that did not move
       const startMoved = Math.hypot(m.a.x - w.start.x, m.a.z - w.start.z) > 1e-9;
+      const endMoved = Math.hypot(m.b.x - w.end.x, m.b.z - w.end.z) > 1e-9;
       for (const o of Object.values(p.openings)) {
         if (o.wallId !== id) continue;
-        const off = startMoved ? o.offset + (L - wallLength(w)) : o.offset;
+        const off = startMoved && !endMoved ? o.offset + (L - wallLength(w)) : o.offset;
         if (off < -1e-6 || off + o.width > L + 1e-6) errs.push(`The ${o.kind} on that wall would no longer fit.`);
       }
     }
     if (errs.length) return errs;
-    s.edit('Move corner', (d) => {
+    s.edit(label ?? 'Move corner', (d) => {
       for (const [id, m] of Object.entries(moved)) {
         const w = d.walls[id];
         const oldL = wallLength(w);
         const startMoved = Math.hypot(m.a.x - w.start.x, m.a.z - w.start.z) > 1e-9;
+        const endMoved = Math.hypot(m.b.x - w.end.x, m.b.z - w.end.z) > 1e-9;
         w.start = m.a;
         w.end = m.b;
-        if (startMoved) {
+        if (startMoved && !endMoved) {
           const dL = wallLength(w) - oldL;
           for (const o of Object.values(d.openings)) if (o.wallId === id) o.offset += dL;
         }
@@ -621,13 +671,41 @@ export async function saveNow(withThumb = false): Promise<void> {
     /* quota: the library copy below is the one that counts */
   }
   await putProject(p, thumb ? { thumb } : {});
+  const h = useStore.getState().hist;
+  if (h.project === p) {
+    // undo history survives a reload; it is only put back onto this exact project
+    try {
+      await putHistory({ id: p.id, fp: projectFingerprint(p), past: h.past, future: h.future });
+    } catch {
+      /* history is a convenience: never fail the save over it */
+    }
+  }
   useStore.getState().markSaved(Date.now());
+}
+
+/** Put back the saved undo history for `project`, if nothing was edited since it loaded and it matches. */
+export async function restoreHistory(project: Project): Promise<boolean> {
+  try {
+    const saved = await readHistory(project.id);
+    if (!saved) return false;
+    const s = useStore.getState();
+    if (s.hist.project !== project || s.hist.past.length || s.hist.future.length) return false;
+    if (saved.fp !== projectFingerprint(project)) return false;
+    const past = reviveEntries(saved.past);
+    const future = reviveEntries(saved.future);
+    if (!past.length && !future.length) return false;
+    useStore.setState({ hist: { project, past, future } });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Autosave: debounced write of the open house to the library (and a quick local copy for the next launch). */
 export function startAutosave(): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let last = useStore.getState().hist.project;
+  void restoreHistory(last);
   const write = async () => {
     try {
       await saveNow();

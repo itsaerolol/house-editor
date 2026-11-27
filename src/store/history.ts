@@ -79,3 +79,36 @@ export function redo(state: HistoryState): HistoryState {
 
 export const canUndo = (s: HistoryState) => s.past.length > 0;
 export const canRedo = (s: HistoryState) => s.future.length > 0;
+
+/** Cheap content fingerprint of a project, ignoring view settings (they change without history entries). */
+export function projectFingerprint(p: Project): string {
+  const json = canonical({ ...p, view: null });
+  let h1 = 0x811c9dc5;
+  let h2 = 0x01000193;
+  for (let i = 0; i < json.length; i++) {
+    const c = json.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193);
+    h2 = Math.imul(h2 ^ c, 0x5bd1e995);
+  }
+  return `${json.length.toString(36)}-${(h1 >>> 0).toString(36)}-${(h2 >>> 0).toString(36)}`;
+}
+
+/** Entries restored from storage: drop gesture keys so a new gesture never merges into an old step. */
+export function reviveEntries(list: unknown[]): HistoryEntry[] {
+  const out: HistoryEntry[] = [];
+  for (const e of list) {
+    if (!e || typeof e !== 'object') continue;
+    const r = e as Partial<HistoryEntry>;
+    if (typeof r.label !== 'string' || !Array.isArray(r.patches) || !Array.isArray(r.inverse)) continue;
+    out.push({ label: r.label, patches: r.patches, inverse: r.inverse, time: 0 });
+  }
+  return out;
+}
+
+/** JSON with sorted keys, so the same content always gives the same text whatever order keys were written in. */
+function canonical(v: unknown): string {
+  if (v === null || typeof v !== 'object') return JSON.stringify(v) ?? 'null';
+  if (Array.isArray(v)) return '[' + v.map(canonical).join(',') + ']';
+  const o = v as Record<string, unknown>;
+  return '{' + Object.keys(o).filter((k) => o[k] !== undefined).sort().map((k) => JSON.stringify(k) + ':' + canonical(o[k])).join(',') + '}';
+}

@@ -1,6 +1,8 @@
 import { useStore } from '../store/store';
 import { LengthField } from '../ui/fields';
 import type { Door } from '../model/types';
+import { usePlanUi } from './planUi';
+import { UnderlayPanel } from './UnderlayPanel';
 
 /** Floating bar on the 2D plan: units, and options for the current tool or selection. The floor rail picks the level. */
 export function PlanBar() {
@@ -12,6 +14,8 @@ export function PlanBar() {
   const setView = useStore((s) => s.setView);
   const updateOpening = useStore((s) => s.updateOpening);
   const toast = useStore((s) => s.toast);
+  const panel = usePlanUi((u) => u.underlayPanel);
+  const hasUnderlay = !!p.underlays?.[p.view.activeLevelId];
   const door = sel?.kind === 'opening' && p.openings[sel.id]?.kind === 'door' ? (p.openings[sel.id] as Door) : null;
   const flip = (patch: Partial<Door>) => {
     if (!door) return;
@@ -19,7 +23,16 @@ export function PlanBar() {
     if (errs.length) toast('error', errs[0]);
   };
   return (
+    <>
     <div className="planbar" role="toolbar" aria-label="Plan options">
+      <div className="seg" role="group" aria-label="Plan tools">
+        <button className={tool === 'dimension' ? 'on' : ''} aria-pressed={tool === 'dimension'} onClick={() => useStore.getState().setTool(tool === 'dimension' ? 'select' : 'dimension')}>
+          Measure
+        </button>
+        <button className={panel || tool === 'calibrate' ? 'on' : ''} aria-pressed={panel} onClick={() => usePlanUi.setState({ underlayPanel: !panel })}>
+          {hasUnderlay ? 'Underlay' : 'Add underlay'}
+        </button>
+      </div>
       <div className="seg" role="group" aria-label="Units">
         <button className={p.view.units === 'imperial' ? 'on' : ''} onClick={() => setView({ units: 'imperial' })} aria-pressed={p.view.units === 'imperial'}>
           ft
@@ -49,5 +62,8 @@ export function PlanBar() {
         </div>
       )}
     </div>
+    {/* the inspector owns the right edge while something is selected */}
+    {((panel && !sel) || tool === 'calibrate') && <UnderlayPanel />}
+    </>
   );
 }

@@ -335,6 +335,22 @@ export function Inspector() {
         </>
       );
     }
+    if (sel.kind === 'dimension') {
+      const dm = p.dimensions?.[sel.id];
+      if (!dm) return null;
+      return (
+        <>
+          <h4 className="insp-title">Dimension</h4>
+          <p className="note">{formatLength(Math.hypot(dm.b.x - dm.a.x, dm.b.z - dm.a.z), u, 16)} · {p.levels[dm.levelId]?.name}</p>
+          <LengthField label="Offset from the points" value={dm.offset} onCommit={(v) => void s.edit('Dimension offset', (d) => void (d.dimensions![dm.id].offset = v), 'dim-off' + dm.id)} />
+          <div className="actions">
+            <button className="danger" onClick={s.deleteSelected}>
+              Delete
+            </button>
+          </div>
+        </>
+      );
+    }
     return null;
   }
 }

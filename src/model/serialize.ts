@@ -70,6 +70,7 @@ export function validateProjectShape(p: unknown): string[] {
     if (!isObj(p[key])) errs.push(`project.${key} must be an object keyed by id`);
   }
   if (!Array.isArray(p.levelOrder) || p.levelOrder.length === 0) errs.push('project.levelOrder must be a non-empty list');
+  for (const key of ['dimensions', 'underlays']) if (p[key] !== undefined && !isObj(p[key])) errs.push(`project.${key} must be an object`);
   if (errs.length) return errs;
 
   const levels = p.levels as Record<string, any>;
@@ -158,6 +159,29 @@ export function validateProjectShape(p: unknown): string[] {
     if (typeof r.levelId !== 'string' || !levels[r.levelId]) errs.push(`${path}.levelId references a missing level`);
     checkPoly(r.outline, `${path}.outline`, errs);
     matOk(r.floorMaterialId, `${path}.floorMaterialId`);
+  }
+  for (const [id, dm] of Object.entries((p.dimensions ?? {}) as Record<string, any>)) {
+    const path = `dimensions["${id}"]`;
+    if (!isObj(dm)) {
+      errs.push(`${path} must be an object`);
+      continue;
+    }
+    if (typeof dm.levelId !== 'string' || !levels[dm.levelId]) errs.push(`${path}.levelId references a missing level`);
+    checkVec(dm.a, `${path}.a`, errs);
+    checkVec(dm.b, `${path}.b`, errs);
+    if (!isNum(dm.offset)) errs.push(`${path}.offset must be a number`);
+  }
+  for (const [id, u] of Object.entries((p.underlays ?? {}) as Record<string, any>)) {
+    const path = `underlays["${id}"]`;
+    if (!isObj(u)) {
+      errs.push(`${path} must be an object`);
+      continue;
+    }
+    if (!levels[id] || u.levelId !== id) errs.push(`${path} must be keyed by an existing level id`);
+    if (typeof u.src !== 'string' || !/^data:image\/(png|jpeg|webp);base64,/.test(u.src)) errs.push(`${path}.src must be a png, jpeg or webp data URL`);
+    for (const k of ['pxW', 'pxH', 'scale']) if (!isNum(u[k]) || u[k] <= 0) errs.push(`${path}.${k} must be positive`);
+    checkVec(u.center, `${path}.center`, errs);
+    if (!isNum(u.rotation) || !isNum(u.opacity)) errs.push(`${path}.rotation and opacity must be numbers`);
   }
   for (const [id, s] of Object.entries(p.stairs as Record<string, any>)) {
     const path = `stairs["${id}"]`;

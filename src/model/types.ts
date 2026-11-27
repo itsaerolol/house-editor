@@ -225,6 +225,33 @@ export interface Roof {
   hidden?: boolean;
 }
 
+/** A dimension line the person placed on a plan. `offset` moves the line off a->b, meters, positive to the left. */
+export interface DimensionLine {
+  id: Id;
+  levelId: Id;
+  a: Vec2;
+  b: Vec2;
+  offset: number;
+}
+
+/** A traced plan image under one level. Shown upright on screen when rotation is 0. */
+export interface Underlay {
+  levelId: Id;
+  /** data URL (png or jpeg) */
+  src: string;
+  pxW: number;
+  pxH: number;
+  /** meters per image pixel */
+  scale: number;
+  /** world position of the image centre */
+  center: Vec2;
+  /** degrees, counter-clockwise on screen */
+  rotation: number;
+  opacity: number;
+  locked: boolean;
+  hidden?: boolean;
+}
+
 export interface MaterialOverrides {
   [slot: string]: Id;
 }
@@ -317,6 +344,10 @@ export interface Project {
   roofs: Record<Id, Roof>;
   furniture: Record<Id, FurnitureInstance>;
   materials: Record<Id, MaterialDefinition>;
+  /** manual plan dimensions (optional: older files have none) */
+  dimensions?: Record<Id, DimensionLine>;
+  /** one underlay image per level, keyed by level id */
+  underlays?: Record<Id, Underlay>;
   site: SiteSettings;
   view: ViewSettings;
 }
@@ -329,7 +360,8 @@ export type EntityKind =
   | 'room'
   | 'stair'
   | 'roof'
-  | 'furniture';
+  | 'furniture'
+  | 'dimension';
 
 export interface Selection {
   kind: EntityKind;

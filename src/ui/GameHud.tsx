@@ -593,7 +593,9 @@ function HintLine() {
   if (!line && s.planOpen && !s.placing && !s.addMode && s.group.length < 2) {
     if (s.tool === 'wall') line = touch ? <>Tap each corner · tap the first corner to close · Done to stop</> : <>Click each corner · click the first corner to close · type a length · <Kbd k="Esc" /> finish</>;
     else if (s.tool === 'door' || s.tool === 'window') line = touch ? <>Tap a wall to set it in · red means it won't fit</> : <>Click a wall to set it in · red means it won't fit</>;
-    else if (s.selection?.kind === 'wall') line = touch ? <>Drag a round handle to move the corner</> : <>Drag a round handle to move the corner · <Kbd k="Del" /> remove</>;
+    else if (s.selection?.kind === 'wall') line = touch ? <>Drag the wall to move it · drag a round handle to move a corner</> : <>Drag the wall to move it · drag a round handle to move a corner · <Kbd k="Del" /> remove</>;
+    else if (s.tool === 'dimension') line = touch ? <>Tap two points, then tap where the line goes</> : <>Click two points, then click where the line goes · <Kbd k="Esc" /> stop</>;
+    else if (s.tool === 'calibrate') line = <>Tap both ends of a length you know, then type it in</>;
     else if (s.selection?.kind === 'opening') line = <>Drag it along the wall · flip it from the bar above</>;
     else if (!s.selection) line = touch ? <>Drag to move · pinch to zoom · double tap to frame</> : <>Drag to pan · scroll to zoom · double-click empty space to frame</>;
   }

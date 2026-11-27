@@ -32,4 +32,16 @@
 - Touch: one finger pans, pinch zooms, tap places points, double tap frames. Hint line and view tag explain 2D.
 - 7 more tests (59 total).
 
-Not done yet in Phase 1: manual dimension lines, underlay image with scale calibration, add/remove/rename/reorder levels, undo history that survives reload, dragging a whole wall, mitred joins in the 3D wall builder.
+- Committed as `88c9b81`.
+
+### Phase 1: rest of the editor
+- Undo history survives a reload: saved per house in IndexedDB (new `history` store, DB version 2) and only restored onto the exact project it ends at (canonical fingerprint). Gesture keys are dropped on restore so new drags never merge into old steps.
+- Levels: rename, floor-to-floor height (moves the levels above), add above or below (copies heights; adding under the bottom digs down), move up or down (restacks from the same base), remove (takes everything on the level, levels above drop, undo brings it back). In the Floors drawer.
+- Measure tool: click two snapped points, then where the line goes. Dimension lines save with the house, are selectable, have an offset field in the card, and delete with Del.
+- Underlay per level: add a PNG or JPG (large images are downscaled), default 40 px per foot, calibrate by tapping both ends of a known length and typing it (the first point stays put), opacity, turn, move, lock, hide, replace, remove. Saved in the house file.
+- Drag a selected wall to move it along its normal; walls joined at both ends follow, rooms re-detect, one undo step.
+- Model: optional `dimensions` and `underlays` on the project (older files stay valid), validated on import.
+- Plan panels centre with `translate` so the entrance spring does not slide them sideways.
+- 9 more tests (68 total).
+
+Still open for Phase 1: mitred joins in the 3D wall builder (2D is mitred), dollhouse wall cut is the existing cutaway.

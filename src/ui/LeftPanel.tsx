@@ -3,7 +3,8 @@ import { useMemo, useState } from 'react';
 import { CATALOG, CATEGORIES } from '../model/catalog';
 import { useStore } from '../store/store';
 import type { EntityKind, Id, Project } from '../model/types';
-import { Check, LengthField } from './fields';
+import { Check, LengthField, TextField } from './fields';
+import { addLevel, floorToFloor, moveLevel, removeLevel, setFloorToFloor } from '../editor2d/levelOps';
 import { formatLength } from '../model/units';
 import { THUMBS } from './thumbs';
 
@@ -48,6 +49,19 @@ export function LevelsTab() {
     return [];
   };
 
+  const addAt = (ref: Id, where: 'above' | 'below') => {
+    let id = '';
+    s.edit(where === 'above' ? 'Add level above' : 'Add level below', (d) => void (id = addLevel(d, ref, where)));
+    if (id) s.setView({ activeLevelId: id });
+  };
+  const removeActive = () => {
+    if (!active) return;
+    const name = active.name;
+    s.edit('Remove ' + name, (d) => void removeLevel(d, active.id));
+    s.select(null);
+    s.toast('info', `Removed ${name} and everything on it. Undo brings it back.`);
+  };
+
   return (
     <>
       <h4>Levels</h4>
@@ -70,8 +84,15 @@ export function LevelsTab() {
       </ul>
       {active && (
         <div className="box">
-          <h5>{active.name}</h5>
+          <TextField label="Name" value={active.name} onCommit={(x) => x.trim() && s.edit('Rename level', (d) => void (d.levels[active.id].name = x.trim()))} />
           <LengthField label="Floor elevation" value={active.elevation} onCommit={(x) => setElevation(active.id, x)} />
+          <LengthField
+            label="Floor to floor"
+            value={floorToFloor(p, active.id)}
+            min={2}
+            title="Height from this floor to the next floor up. Levels above move with it."
+            onCommit={(x) => void s.edit('Floor to floor', (d) => setFloorToFloor(d, active.id, x), 'level-ftf' + active.id)}
+          />
           <LengthField
             label="Ceiling height"
             value={active.ceilingHeight}
@@ -89,6 +110,19 @@ export function LevelsTab() {
             }}
           />
           <Check label="Move levels above" checked={shiftAbove} onChange={setShiftAbove} title="Shift upper levels by the same amount" />
+          <div className="level-actions">
+            <button onClick={() => addAt(active.id, 'above')}>Add above</button>
+            <button onClick={() => addAt(active.id, 'below')}>Add below</button>
+            <button disabled={p.levelOrder.indexOf(active.id) === p.levelOrder.length - 1} onClick={() => s.edit('Move level up', (d) => void moveLevel(d, active.id, 1))}>
+              Move up
+            </button>
+            <button disabled={p.levelOrder.indexOf(active.id) === 0} onClick={() => s.edit('Move level down', (d) => void moveLevel(d, active.id, -1))}>
+              Move down
+            </button>
+            <button className="danger" disabled={p.levelOrder.length < 2} onClick={() => removeActive()}>
+              Remove level
+            </button>
+          </div>
         </div>
       )}
       <h4>Visibility</h4>

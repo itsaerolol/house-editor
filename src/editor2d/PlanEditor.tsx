@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useStore } from '../store/store';
-import type { Door, Id, Opening, Project, Vec2, Wall } from '../model/types';
+import type { DimensionLine, Door, Id, Opening, Project, Underlay, Vec2, Wall } from '../model/types';
 import { buildGraph, splitAtCrossings, wallOutlines, type SplitPiece, type WallFaces } from '../geometry/wallGraph';
 import { detectRooms, labelPoint, orientedDims, type DetectedRoom } from '../geometry/rooms';
 import { pointAtLength, snapPoint, type SnapResult, type SnapSegment } from '../geometry/snap';
-import { dist, projectToSegment } from '../geometry/vec';
+import { dist, dot, left as leftOf, norm, projectToSegment, sub } from '../geometry/vec';
 import { formatArea, formatLength, parseLength } from '../model/units';
 import { openingOutside, swingDirection } from '../model/openingSide';
 import { newOpening } from '../model/openingDefaults';
@@ -14,6 +14,7 @@ import { pointInPolygon, polygonArea } from '../model/geometry2d';
 import { clearances, exteriorChains, faceLengths, wallStops, type DimChain } from './dims';
 import { nextId, roomWalls, segOf } from './planOps';
 import { PlanBar } from './PlanBar';
+import { planView, usePlanUi } from './planUi';
 
 /**
  * Floorplanner-style 2D plan. Same project model as 3D and walk: every edit goes through the store.
@@ -61,7 +62,9 @@ type Gesture =
   | { kind: 'pinch'; d0: number; view0: View; mid: Vec2 }
   | { kind: 'corner'; last: Vec2; key: string; levelId: Id; exclude: Set<Id>; touch: boolean }
   | { kind: 'opening'; id: Id; key: string; grab: number }
-  | { kind: 'furniture'; id: Id; key: string; grab: Vec2; sx: number; sy: number; moved: boolean };
+  | { kind: 'furniture'; id: Id; key: string; grab: Vec2; sx: number; sy: number; moved: boolean }
+  | { kind: 'wall'; id: Id; key: string; grab: Vec2; a0: Vec2; b0: Vec2; a: Vec2; b: Vec2; n: Vec2; levelId: Id }
+  | { kind: 'underlay'; key: string; grab: Vec2; c0: Vec2 };
 
 let gestureSeq = 0;
 
@@ -103,6 +106,11 @@ export function PlanEditor() {
   const [hoverWall, setHoverWall] = useState<Id | null>(null);
   const [preview, setPreview] = useState<{ op: Opening; errors: string[] } | null>(null);
   const [dragging, setDragging] = useState<Id | null>(null);
+  const [dimDraft, setDimDraft] = useState<{ a?: Vec2; b?: Vec2 }>({});
+  const [hoverW, setHoverW] = useState<Vec2 | null>(null);
+  const calib = usePlanUi((u) => u.calib);
+  const underlayMove = usePlanUi((u) => u.underlayMove);
+  const underlay = p.underlays?.[levelId];
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const gesture = useRef<Gesture | null>(null);
   const lastTap = useRef(0);
@@ -127,6 +135,9 @@ export function PlanEditor() {
     };
     for (const poly of Object.values(geo.outlines)) poly.forEach(add);
     if (!Number.isFinite(minX)) for (const r of Object.values(p.rooms)) if (r.levelId === levelId) r.outline.forEach(add);
+    // an empty level frames the level below it (what you will trace over), then the whole house
+    if (!Number.isFinite(minX) && ghost) for (const poly of Object.values(ghost.outlines)) poly.forEach(add);
+    if (!Number.isFinite(minX)) for (const w of Object.values(p.walls)) [w.start, w.end].forEach(add);
     if (!Number.isFinite(minX)) {
       minX = -6; maxX = 6; minZ = -5; maxZ = 5;
     }
@@ -144,9 +155,12 @@ export function PlanEditor() {
     setSnap(null);
     setLenText('');
     setPreview(null);
+    setDimDraft({});
+    if (tool !== 'calibrate') usePlanUi.setState({ calib: {} });
   }, [tool, levelId]);
 
   const v = view ?? { cx: 0, cz: 0, k: 40 };
+  planView.center = { x: v.cx, z: v.cz };
   const W = size.w;
   const H = size.h;
   const toS = (q: Vec2) => ({ x: W / 2 - (q.x - v.cx) * v.k, y: H / 2 - (q.z - v.cz) * v.k });
@@ -271,6 +285,18 @@ export function PlanEditor() {
     const st = useStore.getState();
     const touch = e.pointerType === 'touch';
     const wpt = toW(s.x, s.y, vv);
+    if (tool === 'select' && underlayMove && underlay && !underlay.locked) {
+      gesture.current = { kind: 'underlay', key: `g:ul${++gestureSeq}`, grab: wpt, c0: { ...underlay.center } };
+      return;
+    }
+    if (tool === 'select' && hit?.k === 'wall' && st.selection?.kind === 'wall' && st.selection.id === hit.id) {
+      const w = p.walls[hit.id];
+      if (w && !w.locked) {
+        const n = leftOf(norm(sub(w.end, w.start)));
+        gesture.current = { kind: 'wall', id: w.id, key: `g:wall${++gestureSeq}`, grab: wpt, a0: { ...w.start }, b0: { ...w.end }, a: { ...w.start }, b: { ...w.end }, n, levelId };
+        return;
+      }
+    }
     if (tool === 'select' && hit) {
       if (hit.k === 'corner') {
         const at = { x: +hit.el.getAttribute('data-x')!, z: +hit.el.getAttribute('data-z')! };
@@ -345,6 +371,24 @@ export function PlanEditor() {
       st.updateOpening(op.id, { offset: off }, g.key);
       return;
     }
+    if (g?.kind === 'wall') {
+      let d = dot(sub(wpt, g.grab), g.n);
+      if (p.view.snapEnabled && !e.altKey) d = Math.round(d / 0.0254) * 0.0254;
+      const a = { x: g.a0.x + g.n.x * d, z: g.a0.z + g.n.z * d };
+      const b = { x: g.b0.x + g.n.x * d, z: g.b0.z + g.n.z * d };
+      if (dist(a, g.a) > 1e-6) {
+        const errs = st.planMoveCorners(g.levelId, [{ from: g.a, to: a }, { from: g.b, to: b }], g.key, 'Move wall');
+        if (!errs.length) {
+          g.a = a;
+          g.b = b;
+        } else st.setHint(errs[0]);
+      }
+      return;
+    }
+    if (g?.kind === 'underlay') {
+      st.setUnderlay(levelId, { center: { x: g.c0.x + wpt.x - g.grab.x, z: g.c0.z + wpt.z - g.grab.z } }, g.key, 'Move underlay');
+      return;
+    }
     if (g?.kind === 'furniture') {
       if (!g.moved && Math.hypot(s.x - g.sx, s.y - g.sy) > TAP_SLOP) g.moved = true;
       if (g.moved) st.moveFurniture(g.id, { x: wpt.x - g.grab.x, z: wpt.z - g.grab.z }, g.key);
@@ -358,6 +402,11 @@ export function PlanEditor() {
       setSnap(snapAt(wpt, touch, e.altKey, list.length ? list[list.length - 1] : null));
     } else if (tool === 'door' || tool === 'window') {
       setPreview(hit?.k === 'wall' ? openingAt(hit.id, wpt) : null);
+    } else if (tool === 'dimension') {
+      setHoverW(wpt);
+      if (!dimDraft.b) setSnap(snapAt(wpt, touch, e.altKey, dimDraft.a ?? null));
+    } else if (tool === 'calibrate') {
+      setSnap(snapPoint(wpt, { anchor: calib.a ?? null, segments: [], grid: 0, angleStep: e.shiftKey ? 15 : 0, radius: 0 }));
     }
   };
 
@@ -370,10 +419,12 @@ export function PlanEditor() {
     }
     gesture.current = null;
     setDragging(null);
+    if (g && g.kind !== 'pan') useStore.getState().setHint('');
     if (g?.kind === 'corner') {
       setSnap(null);
       return;
     }
+    if (g?.kind === 'wall' || g?.kind === 'underlay') return;
     if (g?.kind !== 'pan' || g.moved) return;
     const s = local(e);
     const wpt = toW(s.x, s.y);
@@ -387,6 +438,23 @@ export function PlanEditor() {
       placePoint(snapAt(wpt, touch, alt, list.length ? list[list.length - 1] : null).p);
       return;
     }
+    if (tool === 'dimension') {
+      const q = snapAt(wpt, touch, alt, dimDraft.a ?? null).p;
+      if (!dimDraft.a) setDimDraft({ a: q });
+      else if (!dimDraft.b) {
+        if (dist(q, dimDraft.a) > 0.01) setDimDraft({ a: dimDraft.a, b: q });
+      } else {
+        const u = norm(sub(dimDraft.b, dimDraft.a));
+        st.addDimension(levelId, dimDraft.a, dimDraft.b, dot(sub(wpt, dimDraft.a), leftOf(u)));
+        setDimDraft({});
+      }
+      return;
+    }
+    if (tool === 'calibrate') {
+      if (!calib.a || calib.b) usePlanUi.setState({ calib: { a: wpt } });
+      else if (dist(wpt, calib.a) > 0.01) usePlanUi.setState({ calib: { a: calib.a, b: snapRef.current?.p ?? wpt } });
+      return;
+    }
     if (tool === 'door' || tool === 'window') {
       const pr = hit?.k === 'wall' ? openingAt(hit.id, wpt) : null;
       if (!pr) return st.setHint(`Tap a wall to place a ${tool}.`);
@@ -396,7 +464,7 @@ export function PlanEditor() {
       setPreview(null);
       return;
     }
-    if (hit && ['wall', 'room', 'opening', 'furniture'].includes(hit.k)) {
+    if (hit && ['wall', 'room', 'opening', 'furniture', 'dimension'].includes(hit.k)) {
       st.select({ kind: hit.k as 'wall', id: hit.id });
       return;
     }
@@ -452,6 +520,8 @@ export function PlanEditor() {
           {grid.minor && <path d={grid.minor} className="minor" />}
           <path d={grid.major} className="major" />
         </g>
+
+        {underlay && !underlay.hidden && <UnderlayImage u={underlay} toS={toS} k={v.k} />}
 
         {ghost && (
           <g className="ghost">
@@ -529,12 +599,34 @@ export function PlanEditor() {
           {chains.map((c) => (
             <ChainDims key={c.side} c={c} toS={toS} k={k} fmt={fmt} />
           ))}
+          {dimDraft.a && (dimDraft.b || cursor) && (
+            <ManualDim
+              d={{ id: '', levelId, a: dimDraft.a, b: dimDraft.b ?? cursor!, offset: dimDraft.b && hoverW ? dot(sub(hoverW, dimDraft.a), leftOf(norm(sub(dimDraft.b, dimDraft.a)))) : 0 }}
+              toS={toS}
+              k={k}
+              fmt={fmt}
+              draft
+            />
+          )}
+          {tool === 'calibrate' && calib.a && (calib.b || cursor) && (
+            <DimLine a={calib.a} b={calib.b ?? cursor!} label={`${fmt(dist(calib.a, calib.b ?? cursor!))} now`} toS={toS} strong />
+          )}
           {hoverWall && hoverWall !== selWall?.id && p.walls[hoverWall] && <FaceDims wall={p.walls[hoverWall]} geo={geo} toS={toS} fmt={fmt} />}
           {selWall && selWall.levelId === levelId && <FaceDims wall={selWall} geo={geo} toS={toS} fmt={fmt} />}
           {selOp && p.walls[selOp.wallId]?.levelId === levelId && <OpeningDims op={selOp} wall={p.walls[selOp.wallId]} project={p} toS={toS} fmt={fmt} strong={dragging === selOp.id} />}
         </g>
 
-        {(drafting || (tool === 'wall' && cursor) || gesture.current?.kind === 'corner') && snap && (
+        <g className="manual-dims">
+          {Object.values(p.dimensions ?? {})
+            .filter((d) => d.levelId === levelId)
+            .map((d) => (
+              <g key={d.id} data-k="dimension" data-id={d.id} className={selection?.kind === 'dimension' && selection.id === d.id ? 'sel' : ''}>
+                <ManualDim d={d} toS={toS} k={k} fmt={fmt} />
+              </g>
+            ))}
+        </g>
+
+        {(drafting || ((tool === 'wall' || tool === 'dimension' || tool === 'calibrate') && cursor) || gesture.current?.kind === 'corner') && snap && (
           <g className="snap">
             {snap.guides.map((gd, i) => {
               const a = toS(gd.a);
@@ -800,6 +892,44 @@ function OpeningDims({ op, wall, project, toS, fmt, strong }: { op: Opening; wal
       {c.before > 0.005 && <DimLine a={at(c.from)} b={at(s0)} label={fmt(c.before)} toS={toS} off={off} strong={strong} />}
       <DimLine a={at(s0)} b={at(s1)} label={fmt(op.width)} toS={toS} off={off} strong={strong} />
       {c.after > 0.005 && <DimLine a={at(s1)} b={at(c.to)} label={fmt(c.after)} toS={toS} off={off} strong={strong} />}
+    </g>
+  );
+}
+
+function UnderlayImage({ u, toS, k }: { u: Underlay; toS: ToS; k: number }) {
+  const c = toS(u.center);
+  const sc = u.scale * k;
+  return (
+    <image
+      className="underlay"
+      href={u.src}
+      x={0}
+      y={0}
+      width={u.pxW}
+      height={u.pxH}
+      opacity={u.opacity}
+      preserveAspectRatio="none"
+      transform={`translate(${c.x.toFixed(2)} ${c.y.toFixed(2)}) rotate(${(-u.rotation).toFixed(3)}) scale(${sc.toFixed(6)}) translate(${(-u.pxW / 2).toFixed(2)} ${(-u.pxH / 2).toFixed(2)})`}
+    />
+  );
+}
+
+function ManualDim({ d, toS, k, fmt, draft }: { d: DimensionLine; toS: ToS; k: number; fmt: (m: number) => string; draft?: boolean }) {
+  const L = dist(d.a, d.b);
+  if (L < 1e-4) return null;
+  const n = leftOf(norm(sub(d.b, d.a)));
+  const a2 = { x: d.a.x + n.x * d.offset, z: d.a.z + n.z * d.offset };
+  const b2 = { x: d.b.x + n.x * d.offset, z: d.b.z + n.z * d.offset };
+  const sa = toS(d.a);
+  const sb = toS(d.b);
+  const sa2 = toS(a2);
+  const sb2 = toS(b2);
+  void k;
+  return (
+    <g className={'manual' + (draft ? ' draft' : '')}>
+      <line x1={sa2.x} y1={sa2.y} x2={sb2.x} y2={sb2.y} className="hitline" />
+      <path d={`M${sa.x.toFixed(1)} ${sa.y.toFixed(1)}L${sa2.x.toFixed(1)} ${sa2.y.toFixed(1)}M${sb.x.toFixed(1)} ${sb.y.toFixed(1)}L${sb2.x.toFixed(1)} ${sb2.y.toFixed(1)}`} className="ext" />
+      <DimLine a={a2} b={b2} label={fmt(L)} toS={toS} strong />
     </g>
   );
 }

@@ -133,3 +133,39 @@ describe('plan dimensions', () => {
     expect(zmin.ticks.some((t) => Math.abs(t - 6.1) < 1e-9 || Math.abs(t - 5.9) < 1e-9)).toBe(true);
   });
 });
+
+import { commit as histCommit, projectFingerprint, reviveEntries, undo as histUndo } from '../src/store/history';
+import { parseProject, serializeProject } from '../src/model/serialize';
+
+describe('undo history across reload', () => {
+  it('fingerprint survives a save and load round trip, and revived history undoes the edit', () => {
+    const p0 = createStarterProject();
+    let h = { project: p0, past: [], future: [] } as Parameters<typeof histCommit>[0];
+    h = histCommit(h, 'Move wall', (d) => {
+      const w = Object.values(d.walls)[0];
+      w.start.x += 0.5;
+    }, { key: 'g:corner1' });
+    const r = parseProject(serializeProject(h.project, true));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(projectFingerprint(r.project)).toBe(projectFingerprint(h.project));
+    const revived = reviveEntries(JSON.parse(JSON.stringify(h.past)));
+    expect(revived[0].key).toBeUndefined();
+    const back = histUndo({ project: r.project, past: revived, future: [] });
+    expect(projectFingerprint(back.project)).toBe(projectFingerprint(p0));
+  });
+});
+
+import { calibrate } from '../src/editor2d/planUi';
+
+describe('underlay calibration', () => {
+  it('scales around the first point so a-b becomes the real length', () => {
+    const u = { scale: 0.01, center: { x: 10, z: 0 } };
+    const a = { x: 0, z: 0 };
+    const b = { x: 26 * 0.3048, z: 0 };
+    const r = calibrate(u, a, b, 20 * 0.3048)!;
+    expect(r.scale).toBeCloseTo(0.01 * (20 / 26), 12);
+    expect(r.center.x).toBeCloseTo(10 * (20 / 26), 12);
+    expect(calibrate(u, a, a, 1)).toBeNull();
+  });
+});
