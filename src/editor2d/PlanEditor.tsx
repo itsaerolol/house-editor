@@ -187,10 +187,10 @@ export function PlanEditor() {
   /* ---------------- drawing ---------------- */
   const commitChain = (list: Vec2[], closed: boolean) => {
     const st = useStore.getState();
-    if (tool === 'roof') {
-      // roofs only make sense as closed outlines
+    if (tool === 'roof' || tool === 'slab') {
+      // roofs and slabs only make sense as closed outlines
       if (closed && list.length >= 3) {
-        if (st.addRoof(levelId, list)) st.setTool('select');
+        if (tool === 'roof' ? st.addRoof(levelId, list) : st.addSlab(levelId, list)) st.setTool('select');
         else return;
       }
       setPts([]);
@@ -222,7 +222,7 @@ export function PlanEditor() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tl = useStore.getState().tool;
-      if (tl !== 'wall' && tl !== 'roof') return;
+      if (tl !== 'wall' && tl !== 'roof' && tl !== 'slab') return;
       const list = ptsRef.current;
       const inLen = e.target === lenRef.current;
       const inOther = !inLen && (e.target as HTMLElement)?.closest?.('input,select,textarea');
@@ -413,7 +413,7 @@ export function PlanEditor() {
     // hover
     const hit = hitOf(e.target);
     setHoverWall(hit?.k === 'wall' ? hit.id : null);
-    if (tool === 'wall' || tool === 'roof') {
+    if (tool === 'wall' || tool === 'roof' || tool === 'slab') {
       const list = ptsRef.current;
       setSnap(snapAt(wpt, touch, e.altKey, list.length ? list[list.length - 1] : null));
     } else if (tool === 'door' || tool === 'window') {
@@ -451,7 +451,7 @@ export function PlanEditor() {
 
   const tap = (hit: Hit | null, wpt: Vec2, touch: boolean, alt: boolean) => {
     const st = useStore.getState();
-    if (tool === 'wall' || tool === 'roof') {
+    if (tool === 'wall' || tool === 'roof' || tool === 'slab') {
       const list = ptsRef.current;
       placePoint(snapAt(wpt, touch, alt, list.length ? list[list.length - 1] : null).p);
       return;
@@ -494,7 +494,7 @@ export function PlanEditor() {
       setPreview(null);
       return;
     }
-    if (hit && ['wall', 'room', 'opening', 'furniture', 'dimension', 'stair', 'roof'].includes(hit.k)) {
+    if (hit && ['wall', 'room', 'opening', 'furniture', 'dimension', 'stair', 'roof', 'slab'].includes(hit.k)) {
       st.select({ kind: hit.k as 'wall', id: hit.id });
       return;
     }
@@ -506,7 +506,7 @@ export function PlanEditor() {
 
   const onContext = (e: React.MouseEvent) => {
     e.preventDefault();
-    if ((tool === 'wall' || tool === 'roof') && ptsRef.current.length) commitChain(ptsRef.current, tool === 'roof');
+    if ((tool === 'wall' || tool === 'roof' || tool === 'slab') && ptsRef.current.length) commitChain(ptsRef.current, tool !== 'wall');
   };
 
   /* ---------------- derived drawing data ---------------- */
@@ -526,7 +526,7 @@ export function PlanEditor() {
   /* ---------------- render ---------------- */
   const grid = gridLines(v, W, H, units, toS);
   const k = v.k;
-  const drafting = (tool === 'wall' || tool === 'roof') && pts.length > 0;
+  const drafting = (tool === 'wall' || tool === 'roof' || tool === 'slab') && pts.length > 0;
   const last = pts[pts.length - 1];
   const cursor = snap?.p;
 
@@ -565,6 +565,14 @@ export function PlanEditor() {
             ))}
           </g>
         )}
+
+        <g className="slabs">
+          {Object.values(p.slabs)
+            .filter((sl) => sl.levelId === levelId && !sl.hidden)
+            .map((sl) => (
+              <path key={sl.id} d={path(sl.outline)} data-k="slab" data-id={sl.id} className={'slab ' + sl.kind + (selection?.kind === 'slab' && selection.id === sl.id ? ' sel' : '')} />
+            ))}
+        </g>
 
         <g className="rooms">
           {levelRooms.map((r) => (
@@ -702,7 +710,7 @@ export function PlanEditor() {
             ))}
         </g>
 
-        {(drafting || ((tool === 'wall' || tool === 'roof' || tool === 'dimension' || tool === 'calibrate' || tool === 'stair') && cursor) || gesture.current?.kind === 'corner') && snap && (
+        {(drafting || ((tool === 'wall' || tool === 'roof' || tool === 'slab' || tool === 'dimension' || tool === 'calibrate' || tool === 'stair') && cursor) || gesture.current?.kind === 'corner') && snap && (
           <g className="snap">
             {snap.guides.map((gd, i) => {
               const a = toS(gd.a);
@@ -741,7 +749,7 @@ export function PlanEditor() {
 
       <PlanBar />
 
-      {(tool === 'wall' || tool === 'roof') && (
+      {(tool === 'wall' || tool === 'roof' || tool === 'slab') && (
         <div className="plan-draw" role="group" aria-label="Wall drawing">
           <label className="plan-len">
             <span>Length</span>
@@ -758,7 +766,7 @@ export function PlanEditor() {
           <button className="pill-btn" disabled={!pts.length} onClick={() => setPts(pts.slice(0, -1))}>
             Undo point
           </button>
-          <button className="pill-btn primary" disabled={pts.length < (tool === 'roof' ? 3 : 2)} onClick={() => commitChain(pts, tool === 'roof')}>
+          <button className="pill-btn primary" disabled={pts.length < (tool === 'wall' ? 2 : 3)} onClick={() => commitChain(pts, tool !== 'wall')}>
             Done
           </button>
         </div>

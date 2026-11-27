@@ -677,3 +677,7 @@ summary { cursor: pointer; padding: 6px 2px; font-weight: 700; }
 .roof-edges { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .roof-edges li { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; color: var(--dim); }
 .roof-edges .seg button { min-height: 36px; }
+.plan-svg .slab { fill: rgba(255, 255, 255, 0.025); stroke: rgba(255, 255, 255, 0.12); stroke-width: 1; pointer-events: stroke; }
+.plan-svg .slab.deck, .plan-svg .slab.patio { fill: rgba(196, 150, 100, 0.08); stroke-dasharray: 4 3; pointer-events: fill; }
+.plan-svg .slab.sel { stroke: var(--accent); stroke-width: 2; }
+.plan2d.tool-slab .plan-svg { cursor: crosshair; }

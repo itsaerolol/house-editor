@@ -177,7 +177,9 @@ export function Inspector() {
             <LengthField label="End v" value={w.end.z} onCommit={(v) => err(s.updateWall(w.id, { end: { x: w.end.x, z: v } }, 'wall-pt'))} />
           </div>
           <LengthField label="Thickness" value={w.thickness} min={0.02} onCommit={(v) => err(s.updateWall(w.id, { thickness: v }, 'wall-th'))} />
-          <LengthField label="Height (blank = level)" value={w.height ?? p.levels[w.levelId].ceilingHeight} min={0.3} onCommit={(v) => err(s.updateWall(w.id, { height: v, topLevelId: undefined }, 'wall-h'))} />
+          <LengthField label={w.heightEnd != null ? 'Height at start' : 'Height (blank = level)'} value={w.height ?? p.levels[w.levelId].ceilingHeight} min={0.3} onCommit={(v) => err(s.updateWall(w.id, { height: v, topLevelId: undefined, topProfile: undefined }, 'wall-h'))} />
+          <LengthField label="Height at end (same = flat)" value={w.heightEnd ?? w.height ?? p.levels[w.levelId].ceilingHeight} min={0.3} onCommit={(v) => err(s.updateWall(w.id, { heightEnd: Math.abs(v - (w.height ?? p.levels[w.levelId].ceilingHeight)) < 1e-6 ? undefined : v, topLevelId: undefined, topProfile: undefined }, 'wall-he'))} />
+          <WallTopFields wallId={w.id} />
           <label className="field">
             <span>Kind</span>
             <select value={w.kind} onChange={(e) => s.edit('Wall kind', (d) => void (d.walls[w.id].kind = e.target.value as any))}>
@@ -540,5 +542,43 @@ function RoofV2Fields({ roofId }: { roofId: string }) {
         <button className="danger" onClick={s.deleteSelected}>Delete roof</button>
       </div>
     </>
+  );
+}
+
+/** Gable peak and cladding bands for a wall. Ceilings can also raise walls on their own (vaults). */
+function WallTopFields({ wallId }: { wallId: string }) {
+  const s = useApp();
+  const p = s.hist.project;
+  const w = p.walls[wallId];
+  if (!w) return null;
+  const lv = p.levels[w.levelId];
+  const L = Math.hypot(w.end.x - w.start.x, w.end.z - w.start.z);
+  const base = w.height ?? lv.ceilingHeight;
+  const peak = w.topProfile && w.topProfile.length === 3 ? w.topProfile[1][1] : null;
+  const cl = w.cladding;
+  const setCl = (c: typeof cl) => s.updateWall(w.id, { cladding: c });
+  return (
+    <div className="box">
+      <LengthField
+        label="Gable peak in the middle (0 = none)"
+        value={peak ?? 0}
+        min={0}
+        onCommit={(v) => void s.updateWall(w.id, v > base + 1e-3 ? { topProfile: [[0, base], [L / 2, v], [L, base]], heightEnd: undefined } : { topProfile: undefined }, 'wall-peak')}
+      />
+      <label className="field">
+        <span>Lower band (wainscot)</span>
+        <select value={cl ? cl.side : ''} onChange={(e) => setCl(e.target.value ? { side: e.target.value as 'A' | 'B', zones: cl?.zones.length ? cl.zones : [{ z0: -lv.slabThickness, z1: 1.0, materialId: 'brick-red' }] } : undefined)}>
+          <option value="">None</option>
+          <option value="A">On side A</option>
+          <option value="B">On side B</option>
+        </select>
+      </label>
+      {cl && cl.zones[0] && (
+        <>
+          <LengthField label="Band top above the floor" value={cl.zones[0].z1} min={0.05} onCommit={(v) => void setCl({ ...cl, zones: [{ ...cl.zones[0], z1: v }, ...cl.zones.slice(1)] })} />
+          <MaterialSelect label="Band material" value={cl.zones[0].materialId} onChange={(id) => setCl({ ...cl, zones: [{ ...cl.zones[0], materialId: id }, ...cl.zones.slice(1)] })} />
+        </>
+      )}
+    </div>
   );
 }

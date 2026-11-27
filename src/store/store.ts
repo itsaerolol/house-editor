@@ -16,9 +16,9 @@ import { isConvex } from '../geometry/roofs';
 
 export const AUTOSAVE_KEY = 'farmhouse-editor.autosave.v1';
 
-export type Tool = 'select' | 'wall' | 'place' | 'door' | 'window' | 'dimension' | 'calibrate' | 'stair' | 'roof';
+export type Tool = 'select' | 'wall' | 'place' | 'door' | 'window' | 'dimension' | 'calibrate' | 'stair' | 'roof' | 'slab';
 /** tools that only exist on the 2D plan */
-export const PLAN_TOOLS: Tool[] = ['dimension', 'calibrate', 'stair', 'roof'];
+export const PLAN_TOOLS: Tool[] = ['dimension', 'calibrate', 'stair', 'roof', 'slab'];
 export type SaveStatus = 'saved' | 'saving' | 'unsaved' | 'error';
 
 export interface Toast {
@@ -129,6 +129,8 @@ interface Store {
   addStair: (levelId: Id, origin: Vec2, dir: Vec2, side: Vec2) => Id | null;
   /** a roof over a convex outline drawn on the wall centre lines; rectangles get a gable, other shapes a hip */
   addRoof: (levelId: Id, footprint: Vec2[]) => Id | null;
+  /** a floor slab (or deck, patio) over an outline drawn on the plan */
+  addSlab: (levelId: Id, outline: Vec2[]) => Id | null;
   /** create, change or (null) remove the underlay of a level */
   setUnderlay: (levelId: Id, patch: Partial<Underlay> | null, key?: string, label?: string) => void;
 }
@@ -473,6 +475,17 @@ export const useStore = create<Store>((set, get) => ({
       };
     });
     set({ selection: { kind: 'stair', id }, group: [] });
+    return id;
+  },
+  addSlab: (levelId, outline) => {
+    const s = get();
+    const p = s.hist.project;
+    if (outline.length < 3 || !p.levels[levelId] || Math.abs(signedArea(outline)) < 0.05) return null;
+    const id = nextId('slab', p.slabs);
+    s.edit('Add floor slab', (d) => {
+      d.slabs[id] = { id, name: 'Floor slab', levelId, kind: 'floor', outline: outline.map((q) => ({ x: q.x, z: q.z })), holes: [], thickness: null, topOffset: 0, topMaterialId: 'concrete-floor', sideMaterialId: 'slab-edge' };
+    });
+    set({ selection: { kind: 'slab', id }, group: [] });
     return id;
   },
   addRoof: (levelId, footprint) => {

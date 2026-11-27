@@ -51,3 +51,14 @@
 - `buildWall` draws each face to its own length with trapezoid caps. Walls only rebuild when their own joint changes.
 - Known limit: two old walls crossing in an X without being split still overlap inside each other (new walls are auto-split).
 - 5 more tests (73 total). Dollhouse mode is the existing cutaway.
+
+### Phase 2: model and geometry
+- Walls: per-end heights (`heightEnd`), top profiles (`topProfile`, gable peaks, raked and clipped tops), exterior cladding bands (`cladding`, e.g. brick wainscot under board and batten; bands meet at mitred corners). New column builder: every piece a trapezoid; handles profiles, bands, plinth, plan cut, mitres and arches. Wall card: end height, gable peak, wainscot band.
+- Ceilings: flat, gable vault (ridge axis, pitch, optional flat top, optional inside span), shed, tray, follow roof. Walls fill up to them automatically, so gable ends form without manual profiles. Room card: ceiling shape.
+- Stairs: straight, L, U and switchback. Editor stairs cut the floor above automatically where headroom runs out (slab, room floor and walk physics). 2D Stair tool sizes risers to the floor height.
+- Roofs: convex polygon roofs with per-edge eave or gable, pitch and overhang. Faces are the lower envelope of the eave planes; overlapping roofs clip each other, so cross gables meet in valleys and dormers cut their host. Fascia, boxed soffits, rake boards, gable ends flush with the outer wall face, dormer cheek walls. 2D Roof tool (rectangles get a gable, other shapes a hip), roof card with per-edge toggles and "Dormer on". Old rectangle roofs keep their builder; an edge that runs into a taller part of the house no longer overhangs into it.
+- Openings: arched heads (wall cut follows the arc), door transoms, louvered vents, 2 to 4 panel sliders, multi-bay garage doors, cased openings at any sill.
+- File format v2: feet, plan x east / y north, z up, openings nested in walls, wall faces named left and right. v1 files open and migrate. Meters stay inside the engine.
+- Floor tool: draw a slab outline.
+- Interior ray check (`tests/interiorRays.test.ts`): rays from every room fail on roofing, siding, sky or a back face. Starter: no roof, siding or sky hits; two known back-face quirks (slab edge in a double-height window, one jamb at a junction).
+- Tests: 99.
