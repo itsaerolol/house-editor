@@ -69,7 +69,7 @@ const MITRE_LIMIT = 4;
  * Corner points of edge `e` at node `n`: [left face point, right face point], relative to e.dir.
  * Left faces meet the next edge counter-clockwise (higher angle); right faces meet the previous one.
  */
-function cornerPoints(n: GraphNode, k: number): { l: Vec2; r: Vec2; bevel: boolean } {
+export function cornerPoints(n: GraphNode, k: number): { l: Vec2; r: Vec2; bevel: boolean } {
   const e = n.edges[k];
   const h = e.t / 2;
   const pl = add(n.p, scale(left(e.dir), h));

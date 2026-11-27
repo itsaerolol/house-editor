@@ -44,4 +44,10 @@
 - Plan panels centre with `translate` so the entrance spring does not slide them sideways.
 - 9 more tests (68 total).
 
-Still open for Phase 1: mitred joins in the 3D wall builder (2D is mitred), dollhouse wall cut is the existing cutaway.
+- Committed as `a3c3ec9`.
+
+### Phase 1: 3D mitred walls
+- `geometry/wallJoints.ts`: per-face end offsets from the same corner graph as the 2D plan. L corners mitre exactly; T stems stop at the through wall's face; three or more walls ending at one point get a filled core; a wall taller than its neighbours closes its own mitre above them. Ends buried in a wall off its centre line keep the old half-thickness extension.
+- `buildWall` draws each face to its own length with trapezoid caps. Walls only rebuild when their own joint changes.
+- Known limit: two old walls crossing in an X without being split still overlap inside each other (new walls are auto-split).
+- 5 more tests (73 total). Dollhouse mode is the existing cutaway.

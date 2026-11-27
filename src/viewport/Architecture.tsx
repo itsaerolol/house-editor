@@ -1,7 +1,8 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { wallEndsFree, wallVec } from '../model/arch';
+import { wallVec } from '../model/arch';
+import { jointKey, wallJoints, type WallJoint } from '../geometry/wallJoints';
 import { pointInPoly } from '../model/physics';
 import { openingOutside } from '../model/openingSide';
 import { CATALOG_BY_ID } from '../model/catalog';
@@ -89,7 +90,7 @@ const WallItem = memo(function WallItem({
   ops,
   level,
   levels,
-  free,
+  joint,
   cutY,
   mats,
   ghost,
@@ -98,22 +99,26 @@ const WallItem = memo(function WallItem({
   ops: Opening[];
   level: Level;
   levels: Record<Id, Level>;
-  free: [boolean, boolean];
+  joint: WallJoint;
   cutY?: number;
   mats: Mats;
   ghost: boolean;
 }) {
   const opsKey = ops.map((o) => oid(o)).join(',');
   const built = useMemo(
-    () => (wall.kind === 'rail' && !ghost ? buildRailDetailed(wall, level, levels, 2) : null) ?? buildWall(wall, ops, level, levels, free, cutY),
+    () => (wall.kind === 'rail' && !ghost ? buildRailDetailed(wall, level, levels, 2) : null) ?? buildWall(wall, ops, level, levels, joint, cutY),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [wall, opsKey, level, levels, free[0], free[1], cutY, ghost],
+    [wall, opsKey, level, levels, jointKey(joint), cutY, ghost],
   );
   if (wall.hidden) return null;
   return <BuiltMesh built={built} mats={mats} kind="wall" id={wall.id} ghost={ghost} />;
 });
 
 const NO_ROOMS: Vec2[][] = [];
+const FREE_JOINT = (w: Wall): WallJoint => {
+  const L = Math.hypot(w.end.x - w.start.x, w.end.z - w.start.z);
+  return { startA: 0, startB: 0, endA: L, endB: L, joinedStart: false, joinedEnd: false, capStart: false, capEnd: false };
+};
 const OpeningItem = memo(function OpeningItem({ op, wall, level, mats, quality, q, rooms }: { op: Opening; wall: Wall; level: Level; mats: Mats; quality: boolean; q: number; rooms: Vec2[][] }) {
   // the exterior is the side whose sample point is not inside any room of this level (shared with the 2D plan)
   const outside = useMemo((): 1 | -1 => openingOutside(op, wall, rooms), [op, wall, rooms]);
@@ -283,7 +288,7 @@ export function Architecture() {
   const q = project.view.quality;
   const qn = q === 'high' ? 2 : q === 'medium' ? 1 : 0;
 
-  const free = useMemo(() => wallEndsFree(Object.values(project.walls)), [project.walls]);
+  const joints = useMemo(() => wallJoints(Object.values(project.walls), project.levels), [project.walls, project.levels]);
   const roomsByLevel = useMemo(() => {
     const out: Record<Id, Vec2[][]> = {};
     for (const r of Object.values(project.rooms)) (out[r.levelId] ??= []).push(r.outline);
@@ -333,7 +338,7 @@ export function Architecture() {
             ops={getOps(w.id)}
             level={lv(w.levelId)}
             levels={project.levels}
-            free={free[w.id] ?? [true, true]}
+            joint={joints[w.id] ?? FREE_JOINT(w)}
             cutY={cut}
             mats={mats}
             ghost={st === 'ghost'}
