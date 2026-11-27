@@ -327,12 +327,24 @@ export function Inspector() {
       return (
         <>
           <h4>{st.name ?? 'Stair'}</h4>
-          <p className="note">U-shaped with a landing, serving {st.levelIds.map((id) => p.levels[id]?.name).join(' → ')}.</p>
+          <p className="note">Serving {st.levelIds.map((id) => p.levels[id]?.name).join(' → ')}.</p>
+          <label className="field">
+            <span>Layout</span>
+            <select value={st.type ?? 'switchback'} onChange={(e) => s.edit('Stair layout', (d) => void (d.stairs[st.id].type = e.target.value as NonNullable<typeof st.type>))}>
+              <option value="straight">Straight</option>
+              <option value="L">L (one turn)</option>
+              <option value="U">U (landing, turn back)</option>
+              <option value="switchback">Switchback (stacked U)</option>
+            </select>
+          </label>
+          <div className="actions">
+            <button onClick={() => s.edit('Flip stair side', (d) => void (d.stairs[st.id].side = { x: -st.side.x, z: -st.side.z }))}>Turn the other way</button>
+          </div>
           <IntField label="Risers per flight" value={st.risersPerFlight} min={4} max={14} onCommit={(v) => s.edit('Stair risers', (d) => void (d.stairs[st.id].risersPerFlight = v), 'stair-r')} />
           <LengthField label="Tread depth" value={st.treadDepth} min={0.2} onCommit={(v) => void s.edit('Stair tread', (d) => void (d.stairs[st.id].treadDepth = v), 'stair-t')} />
           <LengthField label="Lane width" value={st.laneWidth} min={0.6} onCommit={(v) => void s.edit('Stair width', (d) => void (d.stairs[st.id].laneWidth = v), 'stair-w')} />
           <MaterialSelect label="Material" value={st.materialId} onChange={(id) => s.edit('Stair material', (d) => void (d.stairs[st.id].materialId = id))} />
-          <p className="note">Floor openings above the stair are separate slab holes. Resizing the stair does not resize them.</p>
+          <p className="note">{st.autoHole ? 'The floor above opens over the stair by itself.' : 'Floor openings above this stair are separate slab holes. Resizing the stair does not resize them.'}</p>
         </>
       );
     }

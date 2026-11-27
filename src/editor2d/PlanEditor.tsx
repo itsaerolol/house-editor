@@ -13,6 +13,7 @@ import { sortedLevels } from '../model/arch';
 import { pointInPolygon, polygonArea } from '../model/geometry2d';
 import { clearances, exteriorChains, faceLengths, wallStops, type DimChain } from './dims';
 import { nextId, roomWalls, segOf } from './planOps';
+import { stairBoxes, stairToWorld } from '../model/stairs';
 import { PlanBar } from './PlanBar';
 import { planView, usePlanUi } from './planUi';
 
@@ -107,6 +108,7 @@ export function PlanEditor() {
   const [preview, setPreview] = useState<{ op: Opening; errors: string[] } | null>(null);
   const [dragging, setDragging] = useState<Id | null>(null);
   const [dimDraft, setDimDraft] = useState<{ a?: Vec2; b?: Vec2 }>({});
+  const [stairFrom, setStairFrom] = useState<Vec2 | null>(null);
   const [hoverW, setHoverW] = useState<Vec2 | null>(null);
   const calib = usePlanUi((u) => u.calib);
   const underlayMove = usePlanUi((u) => u.underlayMove);
@@ -156,6 +158,7 @@ export function PlanEditor() {
     setLenText('');
     setPreview(null);
     setDimDraft({});
+    setStairFrom(null);
     if (tool !== 'calibrate') usePlanUi.setState({ calib: {} });
   }, [tool, levelId]);
 
@@ -405,6 +408,8 @@ export function PlanEditor() {
     } else if (tool === 'dimension') {
       setHoverW(wpt);
       if (!dimDraft.b) setSnap(snapAt(wpt, touch, e.altKey, dimDraft.a ?? null));
+    } else if (tool === 'stair') {
+      setSnap(snapAt(wpt, touch, e.altKey, stairFrom));
     } else if (tool === 'calibrate') {
       setSnap(snapPoint(wpt, { anchor: calib.a ?? null, segments: [], grid: 0, angleStep: e.shiftKey ? 15 : 0, radius: 0 }));
     }
@@ -450,6 +455,18 @@ export function PlanEditor() {
       }
       return;
     }
+    if (tool === 'stair') {
+      const q = snapAt(wpt, touch, alt, stairFrom).p;
+      if (!stairFrom) return setStairFrom(q);
+      if (dist(q, stairFrom) < 0.1) return;
+      const dir = norm(sub(q, stairFrom));
+      // turns and the second lane go to the left of the climb as seen on the plan
+      const side = { x: dir.z, z: -dir.x };
+      st.addStair(levelId, stairFrom, dir, side);
+      setStairFrom(null);
+      st.setTool('select');
+      return;
+    }
     if (tool === 'calibrate') {
       if (!calib.a || calib.b) usePlanUi.setState({ calib: { a: wpt } });
       else if (dist(wpt, calib.a) > 0.01) usePlanUi.setState({ calib: { a: calib.a, b: snapRef.current?.p ?? wpt } });
@@ -464,7 +481,7 @@ export function PlanEditor() {
       setPreview(null);
       return;
     }
-    if (hit && ['wall', 'room', 'opening', 'furniture', 'dimension'].includes(hit.k)) {
+    if (hit && ['wall', 'room', 'opening', 'furniture', 'dimension', 'stair'].includes(hit.k)) {
       st.select({ kind: hit.k as 'wall', id: hit.id });
       return;
     }
@@ -516,6 +533,11 @@ export function PlanEditor() {
         role="application"
         aria-label="2D floor plan"
       >
+        <defs>
+          <marker id="plan-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0L10 5L0 10Z" fill="currentColor" />
+          </marker>
+        </defs>
         <g className="grid">
           {grid.minor && <path d={grid.minor} className="minor" />}
           <path d={grid.major} className="major" />
@@ -543,6 +565,29 @@ export function PlanEditor() {
             .map((f) => (
               <path key={f.id} d={path(furnitureRect(f))} data-k="furniture" data-id={f.id} className={'furn' + (selection?.kind === 'furniture' && selection.id === f.id ? ' sel' : '')} />
             ))}
+        </g>
+
+        <g className="stairs">
+          {Object.values(p.stairs)
+            .filter((stp) => !stp.hidden && stp.levelIds.includes(levelId))
+            .map((stp) => {
+              const pair = stp.levelIds.indexOf(levelId);
+              const boxes = stairBoxes(stp, p.levels);
+              const mine = boxes.filter((b) => b.pair === pair);
+              const below = boxes.filter((b) => b.pair === pair - 1);
+              const rect = (b: (typeof boxes)[number]) => path([stairToWorld(stp, b.a0, b.c0), stairToWorld(stp, b.a1, b.c0), stairToWorld(stp, b.a1, b.c1), stairToWorld(stp, b.a0, b.c1)]);
+              const sel = selection?.kind === 'stair' && selection.id === stp.id;
+              // walking line through the tread centres, in climbing order
+              const walk = mine.map((b) => stairToWorld(stp, (b.a0 + b.a1) / 2, (b.c0 + b.c1) / 2));
+              return (
+                <g key={stp.id} data-k="stair" data-id={stp.id} className={'stair' + (sel ? ' sel' : '')}>
+                  {below.map((b, i) => <path key={'b' + i} d={rect(b)} className="above" />)}
+                  {mine.map((b, i) => <path key={i} d={rect(b)} className={b.kind} />)}
+                  {walk.length > 1 && <path d={path(walk, false)} className="walkline" markerEnd="url(#plan-arrow)" />}
+                </g>
+              );
+            })}
+          {tool === 'stair' && stairFrom && cursor && <path d={path([stairFrom, cursor], false)} className="stair-draft" markerEnd="url(#plan-arrow)" />}
         </g>
 
         <g className="walls">
@@ -626,7 +671,7 @@ export function PlanEditor() {
             ))}
         </g>
 
-        {(drafting || ((tool === 'wall' || tool === 'dimension' || tool === 'calibrate') && cursor) || gesture.current?.kind === 'corner') && snap && (
+        {(drafting || ((tool === 'wall' || tool === 'dimension' || tool === 'calibrate' || tool === 'stair') && cursor) || gesture.current?.kind === 'corner') && snap && (
           <g className="snap">
             {snap.guides.map((gd, i) => {
               const a = toS(gd.a);

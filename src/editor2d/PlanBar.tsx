@@ -11,6 +11,7 @@ export function PlanBar() {
   const sel = useStore((s) => s.selection);
   const drawRef = useStore((s) => s.drawRef);
   const thick = useStore((s) => s.drawThickness);
+  const stairType = useStore((s) => s.stairType);
   const setView = useStore((s) => s.setView);
   const updateOpening = useStore((s) => s.updateOpening);
   const toast = useStore((s) => s.toast);
@@ -29,6 +30,9 @@ export function PlanBar() {
         <button className={tool === 'dimension' ? 'on' : ''} aria-pressed={tool === 'dimension'} onClick={() => useStore.getState().setTool(tool === 'dimension' ? 'select' : 'dimension')}>
           Measure
         </button>
+        <button className={tool === 'stair' ? 'on' : ''} aria-pressed={tool === 'stair'} onClick={() => useStore.getState().setTool(tool === 'stair' ? 'select' : 'stair')}>
+          Stair
+        </button>
         <button className={panel || tool === 'calibrate' ? 'on' : ''} aria-pressed={panel} onClick={() => usePlanUi.setState({ underlayPanel: !panel })}>
           {hasUnderlay ? 'Underlay' : 'Add underlay'}
         </button>
@@ -41,6 +45,15 @@ export function PlanBar() {
           m
         </button>
       </div>
+      {tool === 'stair' && (
+        <div className="seg" role="group" aria-label="Stair layout">
+          {(['straight', 'L', 'U'] as const).map((t) => (
+            <button key={t} className={stairType === t ? 'on' : ''} aria-pressed={stairType === t} onClick={() => useStore.setState({ stairType: t })}>
+              {t === 'straight' ? 'Straight' : t === 'L' ? 'L' : 'U'}
+            </button>
+          ))}
+        </div>
+      )}
       {tool === 'wall' && (
         <>
           <div className="seg" role="group" aria-label="Line you draw">

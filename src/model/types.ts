@@ -198,9 +198,15 @@ export interface Room {
   hidden?: boolean;
 }
 
+export type StairType = 'switchback' | 'straight' | 'L' | 'U';
+
 export interface Stair {
   id: Id;
   name?: string;
+  /** layout; older files are switchback (two flights, landing, stacked per level) */
+  type?: StairType;
+  /** cut the floor above automatically (stairs made in the editor) */
+  autoHole?: boolean;
   /** consecutive levels (bottom to top) this stacked U-stair connects */
   levelIds: Id[];
   /** corner of lane A at the arrival edge, world plan coords */

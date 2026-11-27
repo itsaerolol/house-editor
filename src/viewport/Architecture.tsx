@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { wallVec } from '../model/arch';
 import { jointKey, wallJoints, type WallJoint } from '../geometry/wallJoints';
 import { effectiveProfiles } from '../model/wallFill';
+import { stairHoles } from '../model/stairs';
 import type { ProfilePt } from '../model/wallProfile';
 import { pointInPoly } from '../model/physics';
 import { openingOutside } from '../model/openingSide';
@@ -153,14 +154,15 @@ const OpeningItem = memo(function OpeningItem({ op, wall, level, mats, quality, 
 
 /* ---------------------------------------------------------------- slabs, rooms, stairs, roofs */
 
-const SlabItem = memo(function SlabItem({ slab, level, mats, ghost }: { slab: Slab; level: Level; mats: Mats; ghost: boolean }) {
-  const built = useMemo(() => buildSlab(slab, level), [slab, level]);
+const NO_HOLES: Vec2[][] = [];
+const SlabItem = memo(function SlabItem({ slab, level, mats, ghost, holes }: { slab: Slab; level: Level; mats: Mats; ghost: boolean; holes: Vec2[][] }) {
+  const built = useMemo(() => buildSlab(slab, level, holes), [slab, level, holes]);
   if (slab.hidden) return null;
   return <BuiltMesh built={built} mats={mats} kind="slab" id={slab.id} ghost={ghost} />;
 });
 
-const RoomItem = memo(function RoomItem({ room, level, levels, mats, ceilings }: { room: Room; level: Level; levels: Record<Id, Level>; mats: Mats; ceilings: boolean }) {
-  const floor = useMemo(() => buildRoomFloor(room, level), [room, level]);
+const RoomItem = memo(function RoomItem({ room, level, levels, mats, ceilings, holes }: { room: Room; level: Level; levels: Record<Id, Level>; mats: Mats; ceilings: boolean; holes: Vec2[][] }) {
+  const floor = useMemo(() => buildRoomFloor(room, level, holes), [room, level, holes]);
   const ceil = useMemo(() => (ceilings ? buildRoomCeiling(room, level, levels) : null), [room, level, levels, ceilings]);
   if (room.hidden) return null;
   return (
@@ -293,6 +295,7 @@ export function Architecture() {
   const qn = q === 'high' ? 2 : q === 'medium' ? 1 : 0;
 
   const joints = useMemo(() => wallJoints(Object.values(project.walls), project.levels), [project.walls, project.levels]);
+  const autoHoles = useMemo(() => stairHoles(Object.values(project.stairs), project.levels), [project.stairs, project.levels]);
   const profiles = useMemo(() => effectiveProfiles(project), [project.walls, project.rooms, project.levels]); // eslint-disable-line react-hooks/exhaustive-deps
   const roomsByLevel = useMemo(() => {
     const out: Record<Id, Vec2[][]> = {};
@@ -330,7 +333,7 @@ export function Architecture() {
         const st = state(s.levelId);
         if (st === 'hidden' || !lv(s.levelId)) return null;
         if (vis.plan && st === 'full' && s.kind !== 'floor' && false) return null;
-        return <SlabItem key={s.id} slab={s} level={lv(s.levelId)} mats={mats} ghost={st === 'ghost'} />;
+        return <SlabItem key={s.id} slab={s} level={lv(s.levelId)} mats={mats} ghost={st === 'ghost'} holes={autoHoles[s.levelId] ?? NO_HOLES} />;
       })}
       {Object.values(project.walls).map((w) => {
         const st = state(w.levelId);
@@ -361,7 +364,7 @@ export function Architecture() {
       })}
       {Object.values(project.rooms).map((r) => {
         if (state(r.levelId) !== 'full' || !lv(r.levelId)) return null;
-        return <RoomItem key={r.id} room={r} level={lv(r.levelId)} levels={project.levels} mats={mats} ceilings={vis.ceilings && !vis.plan && vis.cutY === undefined} />;
+        return <RoomItem key={r.id} room={r} level={lv(r.levelId)} levels={project.levels} mats={mats} ceilings={vis.ceilings && !vis.plan && vis.cutY === undefined} holes={autoHoles[r.levelId] ?? NO_HOLES} />;
       })}
       {Object.values(project.stairs).map((s) => {
         const visible = s.levelIds.some((id) => state(id) === 'full');

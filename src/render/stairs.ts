@@ -51,6 +51,29 @@ export function buildStairDetailed(st: Stair, levels: Record<Id, Level>, q: numb
   const parts: Part[] = [];
   const boxes = stairBoxes(st, levels);
   if (!boxes.length) return null;
+  const type = st.type ?? 'switchback';
+  if (type === 'straight' || type === 'L') {
+    // generic flights: tread, riser on the low edge, carriage below
+    const tt = 0.032;
+    const n = st.risersPerFlight;
+    for (const b of boxes) {
+      const lo = levels[st.levelIds[b.pair]];
+      const hi = levels[st.levelIds[b.pair + 1]];
+      const rise = (hi.elevation - lo.elevation) / (2 * n);
+      const ca = (b.a0 + b.a1) / 2;
+      const cc = (b.c0 + b.c1) / 2;
+      const da = b.a1 - b.a0;
+      const dc = b.c1 - b.c0;
+      parts.push(rbox(ca, b.top - tt / 2, cc, da + (b.kind === 'tread' ? 0.025 : 0), tt, dc, 0.008, 'primary'));
+      parts.push(box(ca, b.top - tt - 0.14, cc, da - 0.01, 0.24, dc - 0.01, 'secondary', { tint: [0.85, 0.85, 0.85] }));
+      if (b.kind !== 'tread') continue;
+      // second flight of an L runs along `side`: its risers face the c direction
+      const alongC = type === 'L' && b.c0 >= st.laneWidth - 1e-6;
+      if (alongC) parts.push(box(ca, b.top - tt - (rise - tt) / 2, b.c0, da - 0.004, rise - tt, 0.018, 'secondary'));
+      else parts.push(box(b.a0, b.top - tt - (rise - tt) / 2, cc, 0.018, rise - tt, dc - 0.004, 'secondary'));
+    }
+    return finishStairParts(st, parts, q);
+  }
   const W = st.laneWidth;
   const C = W * 2 + st.gap;
   const nose = 0.025;
@@ -124,7 +147,11 @@ export function buildStairDetailed(st: Stair, levels: Record<Id, Level>, q: numb
     void la;
     void ly;
   }
-  // stair-local -> world
+  return finishStairParts(st, parts, q);
+}
+
+/** Stair-local parts to world geometry. */
+function finishStairParts(st: Stair, parts: Part[], q: number): Built | null {
   const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(st.dir.x, 0, st.dir.z), new THREE.Vector3(0, 1, 0), new THREE.Vector3(st.side.x, 0, st.side.z));
   m.setPosition(st.origin.x, 0, st.origin.z);
   return assemble(parts, q, { primary: st.materialId, secondary: 'paint-warm-charcoal', metal: 'black-metal' }, m);

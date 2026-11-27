@@ -75,8 +75,14 @@ function addPolygonFace(mb: MeshBuilder, m: number, outline: Vec2[], holes: Vec2
 
 /* ------------------------------------------------------------------ slabs */
 
-export function buildSlab(slab: Slab, level: Level): Built | null {
+/** Holes from auto-hole stairs that fall inside this outline. */
+export function holesInside(outline: Vec2[], holes: Vec2[][] = []): Vec2[][] {
+  return holes.filter((h) => h.every((p) => pointInPolygon(p, outline)));
+}
+
+export function buildSlab(slab: Slab, level: Level, stairHoles: Vec2[][] = []): Built | null {
   if (slab.outline.length < 3) return null;
+  if (stairHoles.length && slab.kind === 'floor') slab = { ...slab, holes: [...slab.holes, ...holesInside(slab.outline, stairHoles)] };
   const th = slab.thickness ?? level.slabThickness;
   const yTop = level.elevation + slab.topOffset;
   const yBot = yTop - th;
@@ -101,10 +107,10 @@ export function buildSlab(slab: Slab, level: Level): Built | null {
 
 /* ------------------------------------------------------------------ rooms */
 
-export function buildRoomFloor(room: Room, level: Level): Built | null {
+export function buildRoomFloor(room: Room, level: Level, stairHoles: Vec2[][] = []): Built | null {
   if (!room.hasFloor || room.outline.length < 3) return null;
   const mb = new MeshBuilder();
-  addPolygonFace(mb, 0, room.outline, [], level.elevation + 0.004, true);
+  addPolygonFace(mb, 0, room.outline, holesInside(room.outline, stairHoles), level.elevation + 0.004, true);
   return done(mb, [room.floorMaterialId]);
 }
 

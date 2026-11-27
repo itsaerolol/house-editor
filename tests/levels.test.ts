@@ -57,3 +57,33 @@ describe('level operations', () => {
     expect(p.levels.L2.elevation).toBeCloseTo(p0.levels.L2.elevation + 0.3, 9);
   });
 });
+
+import { rectUnion, stairBoxes, stairHoles } from '../src/model/stairs';
+import type { Stair } from '../src/model/types';
+
+describe('stairs', () => {
+  const p0 = createStarterProject();
+  const mk = (type: Stair['type']): Stair => ({ id: 's', type, levelIds: ['L1', 'L2'], origin: { x: 0, z: 0 }, dir: { x: 1, z: 0 }, side: { x: 0, z: 1 }, laneWidth: 0.9, gap: 0.15, treadDepth: 0.28, landingDepth: 0.9, risersPerFlight: 8, materialId: 'oak-smoked', autoHole: true });
+  it('every layout climbs exactly to the next floor', () => {
+    for (const t of ['straight', 'L', 'U', 'switchback'] as const) {
+      const b = stairBoxes(mk(t), p0.levels);
+      const top = Math.max(...b.map((x) => x.top));
+      const rise = (p0.levels.L2.elevation - p0.levels.L1.elevation) / 16;
+      expect(top).toBeCloseTo(p0.levels.L2.elevation - rise, 9);
+      expect(b.filter((x) => x.kind === 'tread')).toHaveLength(t === 'straight' ? 15 : 14);
+    }
+  });
+  it('rectangle union traces an L as one six-corner loop', () => {
+    const loops = rectUnion([[0, 0, 4, 1], [3, 0, 4, 3]]);
+    expect(loops).toHaveLength(1);
+    expect(loops[0]).toHaveLength(6);
+  });
+  it('auto hole opens the upper floor where headroom runs out', () => {
+    const holes = stairHoles([mk('straight')], p0.levels);
+    expect(holes.L2).toHaveLength(1);
+    const xs = holes.L2[0].map((q) => q.x);
+    // the lowest treads keep the floor above (plenty of headroom); the top of the run is open
+    expect(Math.min(...xs)).toBeGreaterThan(0.5);
+    expect(Math.max(...xs)).toBeCloseTo(15 * 0.28, 6);
+  });
+});

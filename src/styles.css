@@ -659,3 +659,12 @@ summary { cursor: pointer; padding: 6px 2px; font-weight: 700; }
 .underlay-panel .calib input { min-height: 40px; }
 @media (max-width: 699px) { .underlay-panel { top: auto; right: auto; left: 50%; translate: -50% 0; bottom: calc(176px + var(--sab)); } }
 @media (prefers-reduced-motion: reduce) { .underlay-panel { animation: fade 200ms ease-out both; } }
+.plan-svg .stair { color: rgba(236, 238, 242, 0.75); }
+.plan-svg .stair path.tread, .plan-svg .stair path.landing { fill: rgba(236, 238, 242, 0.08); stroke: rgba(236, 238, 242, 0.55); stroke-width: 1; }
+.plan-svg .stair path.above { fill: none; stroke: rgba(236, 238, 242, 0.25); stroke-dasharray: 4 4; stroke-width: 1; }
+.plan-svg .stair .walkline { fill: none; stroke: currentColor; stroke-width: 1.4; }
+.plan-svg .stair.sel { color: var(--accent); }
+.plan-svg .stair.sel path.tread, .plan-svg .stair.sel path.landing { stroke: var(--accent); fill: rgba(255, 166, 61, 0.12); }
+.plan-svg .stair-draft { stroke: var(--accent); stroke-width: 2.5; fill: none; color: var(--accent); pointer-events: none; }
+.plan-svg .stair-draft { stroke-dasharray: 6 4; }
+.plan2d.tool-stair .plan-svg { cursor: crosshair; }

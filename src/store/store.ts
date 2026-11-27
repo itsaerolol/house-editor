@@ -6,7 +6,7 @@ import { thumbBus } from '../viewport/thumbBus';
 import { CATALOG_BY_ID } from '../model/catalog';
 import { validateOpening, validateWall } from '../model/validate';
 import { wallLength } from '../model/arch';
-import type { EntityKind, Id, Opening, Project, Selection, Underlay, Vec2, ViewSettings, Wall } from '../model/types';
+import type { EntityKind, Id, Opening, Project, Selection, StairType, Underlay, Vec2, ViewSettings, Wall } from '../model/types';
 import { commit, projectFingerprint, redo as histRedo, reviveEntries, undo as histUndo, type HistoryState } from './history';
 import { formatLength } from '../model/units';
 import { offsetPolyline, splitChanged, syncRooms, nextId } from '../editor2d/planOps';
@@ -15,9 +15,9 @@ import { signedArea } from '../geometry/vec';
 
 export const AUTOSAVE_KEY = 'farmhouse-editor.autosave.v1';
 
-export type Tool = 'select' | 'wall' | 'place' | 'door' | 'window' | 'dimension' | 'calibrate';
+export type Tool = 'select' | 'wall' | 'place' | 'door' | 'window' | 'dimension' | 'calibrate' | 'stair';
 /** tools that only exist on the 2D plan */
-export const PLAN_TOOLS: Tool[] = ['dimension', 'calibrate'];
+export const PLAN_TOOLS: Tool[] = ['dimension', 'calibrate', 'stair'];
 export type SaveStatus = 'saved' | 'saving' | 'unsaved' | 'error';
 
 export interface Toast {
@@ -69,6 +69,8 @@ interface Store {
   drawRef: 'centre' | 'inside' | 'outside';
   /** thickness for newly drawn walls, meters */
   drawThickness: number;
+  /** layout for the stair tool */
+  stairType: StairType;
 
   // derived
   project: () => Project;
@@ -122,6 +124,8 @@ interface Store {
   /** move several corners at once (dragging a whole wall moves both of its ends) */
   planMoveCorners: (levelId: Id, moves: { from: Vec2; to: Vec2 }[], key: string, label?: string) => string[];
   addDimension: (levelId: Id, a: Vec2, b: Vec2, offset: number) => Id | null;
+  /** a stair from `levelId` up to the next level, starting at `origin`, climbing along `dir`, turning or widening toward `side` */
+  addStair: (levelId: Id, origin: Vec2, dir: Vec2, side: Vec2) => Id | null;
   /** create, change or (null) remove the underlay of a level */
   setUnderlay: (levelId: Id, patch: Partial<Underlay> | null, key?: string, label?: string) => void;
 }
@@ -208,6 +212,7 @@ export const useStore = create<Store>((set, get) => ({
   planOpen: false,
   drawRef: 'centre',
   drawThickness: 0.125,
+  stairType: 'straight',
 
   project: () => get().hist.project,
 
@@ -432,6 +437,41 @@ export const useStore = create<Store>((set, get) => ({
     return [];
   },
   setPlanOpen: (planOpen) => set({ planOpen, wallDraft: null, hover: null, ...(!planOpen && PLAN_TOOLS.includes(get().tool) ? { tool: 'select' as Tool } : {}) }),
+  addStair: (levelId, origin, dir, side) => {
+    const s = get();
+    const p = s.hist.project;
+    const i = p.levelOrder.indexOf(levelId);
+    if (i < 0 || i + 1 >= p.levelOrder.length) {
+      s.toast('error', 'A stair needs a level above this one. Add a level first.');
+      return null;
+    }
+    const lo = p.levels[levelId];
+    const hi = p.levels[p.levelOrder[i + 1]];
+    const rise = hi.elevation - lo.elevation;
+    const total = Math.max(4, Math.ceil(rise / 0.1905));
+    const n = Math.ceil(total / 2);
+    const id = nextId('st', p.stairs);
+    s.edit('Add stair', (d) => {
+      d.stairs[id] = {
+        id,
+        name: s.stairType === 'straight' ? 'Straight stair' : s.stairType === 'L' ? 'L stair' : 'U stair',
+        type: s.stairType,
+        levelIds: [levelId, hi.id],
+        origin: { ...origin },
+        dir: { ...dir },
+        side: { ...side },
+        laneWidth: 0.914,
+        gap: 0.15,
+        treadDepth: 0.2794,
+        landingDepth: 0.914,
+        risersPerFlight: n,
+        materialId: 'oak-smoked',
+        autoHole: true,
+      };
+    });
+    set({ selection: { kind: 'stair', id }, group: [] });
+    return id;
+  },
   addDimension: (levelId, a, b, offset) => {
     if (Math.hypot(b.x - a.x, b.z - a.z) < 0.01) return null;
     const p = get().hist.project;

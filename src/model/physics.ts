@@ -1,6 +1,6 @@
 import { computeWallBoxes, wallVec } from './arch';
 import { CATALOG_BY_ID } from './catalog';
-import { stairBoxes, stairToWorld } from './stairs';
+import { stairBoxes, stairHoles, stairToWorld } from './stairs';
 import { terrainHeight } from './site';
 import type { Id, Project, Vec2 } from './types';
 
@@ -101,12 +101,14 @@ export function buildWalkWorld(p: Project): WalkWorld {
     });
   }
 
+  const autoHoles = stairHoles(Object.values(p.stairs), p.levels);
   for (const s of Object.values(p.slabs)) {
     const lv = p.levels[s.levelId];
     if (!lv || s.hidden) continue;
     const th = s.thickness ?? lv.slabThickness;
     const top = lv.elevation + s.topOffset;
-    supports.push({ outline: s.outline, holes: s.holes, top, bottom: top - th });
+    const extra = s.kind === 'floor' ? (autoHoles[s.levelId] ?? []).filter((h) => h.every((q) => pointInPoly(q.x, q.z, s.outline))) : [];
+    supports.push({ outline: s.outline, holes: [...s.holes, ...extra], top, bottom: top - th });
   }
 
   // Stair treads become small blocks: low ones can be stepped onto, so they are also supports.
