@@ -78,11 +78,8 @@ describe('serialization', () => {
     const r = parseProject(text);
     expect(r.ok).toBe(true);
     if (r.ok) {
-      expect(r.project.walls).toEqual(p.walls);
-      expect(r.project.openings).toEqual(p.openings);
-      expect(r.project.furniture).toEqual(p.furniture);
-      expect(r.project.levels).toEqual(p.levels);
-      expect(r.project.rooms).toEqual(p.rooms);
+      // the file is in feet now: values come back to within float round-off
+      for (const k of ['walls', 'openings', 'furniture', 'levels', 'rooms', 'slabs', 'stairs', 'roofs', 'site'] as const) expectClose(r.project[k], p[k], k);
       expect(Object.keys(r.project.furniture)).toEqual(Object.keys(p.furniture));
     }
   });
@@ -98,8 +95,8 @@ describe('serialization', () => {
     expect(b.ok).toBe(false);
     if (!b.ok) expect(b.errors[0]).toMatch(/newer/);
   });
-  it('reports broken references with paths', () => {
-    const p = JSON.parse(serializeProject(mk()));
+  it('reports broken references with paths (v1 files still load)', () => {
+    const p = { format: 'farmhouse-editor.project', version: 1, project: JSON.parse(JSON.stringify(mk())) };
     const firstOpening = Object.keys(p.project.openings)[0];
     p.project.openings[firstOpening].wallId = 'nope';
     const firstFurn = Object.keys(p.project.furniture)[0];
@@ -112,6 +109,21 @@ describe('serialization', () => {
     }
   });
 });
+
+function expectClose(a: unknown, b: unknown, path: string) {
+  if (typeof a === 'number' && typeof b === 'number') {
+    if (Math.abs(a - b) > 1e-9 * Math.max(1, Math.abs(b))) throw new Error(`${path}: ${a} != ${b}`);
+    return;
+  }
+  if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') {
+    expect(a, path).toEqual(b);
+    return;
+  }
+  const ka = Object.keys(a as object).sort();
+  const kb = Object.keys(b as object).sort();
+  expect(ka, path).toEqual(kb);
+  for (const k of ka) expectClose((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k], `${path}.${k}`);
+}
 
 describe('opening validation', () => {
   const p = mk();

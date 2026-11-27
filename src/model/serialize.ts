@@ -1,8 +1,10 @@
 import type { Project, ViewSettings } from './types';
 import { buildMaterialRecord } from './materials';
+import { fromV2, toV2, type ProjectV2 } from './formatV2';
 
 export const FORMAT = 'farmhouse-editor.project';
-export const SCHEMA_VERSION = 1;
+/** v2: feet, plan x east / y north, z up, openings nested in walls (see formatV2.ts). v1 files (meters) still open. */
+export const SCHEMA_VERSION = 2;
 
 export const DEFAULT_VIEW: ViewSettings = {
   units: 'imperial',
@@ -32,12 +34,14 @@ export const DEFAULT_VIEW: ViewSettings = {
 export interface ProjectFile {
   format: typeof FORMAT;
   version: number;
+  units?: 'ft';
+  axes?: string;
   savedAt: string;
-  project: Project;
+  project: ProjectV2;
 }
 
 export function serializeProject(project: Project, compact = false): string {
-  const file: ProjectFile = { format: FORMAT, version: SCHEMA_VERSION, savedAt: new Date().toISOString(), project };
+  const file: ProjectFile = { format: FORMAT, version: SCHEMA_VERSION, units: 'ft', axes: 'x east, y north, z up', savedAt: new Date().toISOString(), project: toV2(project) };
   return compact ? JSON.stringify(file) : JSON.stringify(file, null, 2);
 }
 
@@ -241,9 +245,19 @@ export function parseProject(text: string): ParseResult {
   if (!isNum(raw.version)) return { ok: false, errors: ['Missing numeric "version" field'] };
   if (raw.version > SCHEMA_VERSION)
     return { ok: false, errors: [`File version ${raw.version} is newer than this editor supports (${SCHEMA_VERSION}). Update the editor.`] };
-  const errs = validateProjectShape(raw.project);
+  // v1 files are already in the editor's own units; v2 files convert from feet
+  let candidate: unknown = raw.project;
+  if (raw.version >= 2) {
+    if (!isObj(raw.project) || !isObj(raw.project.walls) || !isObj(raw.project.levels)) return { ok: false, errors: ['project must have levels and walls'] };
+    try {
+      candidate = fromV2(raw.project as unknown as ProjectV2);
+    } catch (e) {
+      return { ok: false, errors: [`This v2 file has a part the editor cannot read (${(e as Error).message}).`] };
+    }
+  }
+  const errs = validateProjectShape(candidate);
   if (errs.length) return { ok: false, errors: errs.slice(0, 25).concat(errs.length > 25 ? [`...and ${errs.length - 25} more problems`] : []) };
-  const project = raw.project as Project;
+  const project = candidate as Project;
   const warnings: string[] = [];
   const view = { ...DEFAULT_VIEW, ...(isObj(project.view) ? (project.view as Partial<ViewSettings>) : {}) };
   if (!project.levels[view.activeLevelId]) {

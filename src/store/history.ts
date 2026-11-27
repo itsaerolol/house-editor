@@ -107,6 +107,8 @@ export function reviveEntries(list: unknown[]): HistoryEntry[] {
 
 /** JSON with sorted keys, so the same content always gives the same text whatever order keys were written in. */
 function canonical(v: unknown): string {
+  // numbers to 0.1 micrometre: a save in feet and a load back in meters must give the same fingerprint
+  if (typeof v === 'number') return JSON.stringify(Math.round(v * 1e7) / 1e7);
   if (v === null || typeof v !== 'object') return JSON.stringify(v) ?? 'null';
   if (Array.isArray(v)) return '[' + v.map(canonical).join(',') + ']';
   const o = v as Record<string, unknown>;
