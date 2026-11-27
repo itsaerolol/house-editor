@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { computeWallBoxes, wallVec } from '../model/arch';
+import { wallBase, wallTop, wallVec } from '../model/arch';
 import { pitPolygons, terrainHeight } from '../model/site';
 import { stairBoxes, stairToWorld } from '../model/stairs';
 import { pointInPolygon } from '../model/geometry2d';
@@ -205,6 +205,38 @@ export function buildStair(stair: Stair, levels: Record<Id, Level>): Built | nul
 
 /** How far the faces of the walls under a roof stand outside the roof's footprint line.
  *  `along` picks walls that run with the ridge (eave lines) or across it (gable ends). */
+/**
+ * Does the roof edge on this side run into a wall that keeps going above the roof there?
+ * along: the eave side (sign picks which); otherwise the gable end. Walls on any level count.
+ */
+function edgeAgainstTallerWall(roof: Roof, walls: Wall[], levels: Record<Id, Level>, along: boolean, sign: 1 | -1, yb: number): boolean {
+  const alongX = roof.ridgeAxis === 'x';
+  const sizeR = alongX ? roof.size.x : roof.size.z;
+  const sizeS = alongX ? roof.size.z : roof.size.x;
+  const line = along ? (sign * sizeS) / 2 : (sign * sizeR) / 2;
+  const span = (along ? sizeR : sizeS) / 2;
+  for (const w of walls) {
+    if (w.kind === 'rail') continue;
+    const lv = levels[w.levelId];
+    if (!lv) continue;
+    const dx = w.end.x - w.start.x;
+    const dz = w.end.z - w.start.z;
+    const len = Math.hypot(dx, dz) || 1;
+    const dr = Math.abs(alongX ? dx : dz) / len;
+    if (along ? dr < 0.98 : dr > 0.02) continue;
+    const mx = (w.start.x + w.end.x) / 2 - roof.center.x;
+    const mz = (w.start.z + w.end.z) / 2 - roof.center.z;
+    const r = alongX ? mx : mz;
+    const sv = alongX ? mz : mx;
+    const across = along ? sv : r;
+    const other = along ? r : sv;
+    if (Math.abs(across - line) > w.thickness / 2 + 0.05 || Math.abs(other) > span) continue;
+    // the wall must stand clear above the roof edge
+    if (wallTop(w, lv, levels) > yb + 0.3 && wallBase(w, lv) < yb + 0.1) return true;
+  }
+  return false;
+}
+
 function wallReach(roof: Roof, walls: Wall[], along: boolean, sign: 1 | -1): number {
   const alongX = roof.ridgeAxis === 'x';
   const sizeR = alongX ? roof.size.x : roof.size.z;
@@ -239,7 +271,16 @@ export function buildRoof(roof: Roof, level: Level, levels: Record<Id, Level>, w
   const sizeR = alongX ? roof.size.x : roof.size.z; // along the ridge
   const sizeS = alongX ? roof.size.z : roof.size.x; // across the ridge
   const hs = sizeS / 2;
+  // an edge that runs into a taller part of the house gets no overhang (it would poke into the rooms there)
+  const ybTop = level.elevation + level.ceilingHeight + roof.baseOffset;
+  const blocked = (along: boolean, sign: 1 | -1) => edgeAgainstTallerWall(roof, walls, levels, along, sign, ybTop);
+  const rakeP = blocked(false, 1) ? 0 : roof.rakeOverhang;
+  const rakeN = blocked(false, -1) ? 0 : roof.rakeOverhang;
+  const eP = blocked(true, 1) ? 0 : roof.eaveOverhang;
+  const eN = blocked(true, -1) ? 0 : roof.eaveOverhang;
   const Lr = sizeR / 2 + roof.rakeOverhang;
+  const LrP = sizeR / 2 + rakeP;
+  const LrN = sizeR / 2 + rakeN;
   const e = roof.eaveOverhang;
   const thV = roof.thickness * Math.sqrt(1 + roof.pitch * roof.pitch);
   void levels;
@@ -268,9 +309,11 @@ export function buildRoof(roof: Roof, level: Level, levels: Record<Id, Level>, w
 
   if (roof.kind === 'gable') {
     const yr = yb + hs * roof.pitch;
-    const ye = yb - e * roof.pitch;
-    slope([W(-Lr, 0, yr), W(Lr, 0, yr), W(Lr, hs + e, ye), W(-Lr, hs + e, ye)]);
-    slope([W(Lr, 0, yr), W(-Lr, 0, yr), W(-Lr, -(hs + e), ye), W(Lr, -(hs + e), ye)]);
+    const yeP = yb - eP * roof.pitch;
+    const yeN = yb - eN * roof.pitch;
+    slope([W(-LrN, 0, yr), W(LrP, 0, yr), W(LrP, hs + eP, yeP), W(-LrN, hs + eP, yeP)]);
+    slope([W(LrP, 0, yr), W(-LrN, 0, yr), W(-LrN, -(hs + eN), yeN), W(LrP, -(hs + eN), yeN)]);
+    void Lr;
     if (roof.gableEnds) {
       // gable infill: a solid panel as thick as the wall below, flush with its outer face (no recess, no wall top showing)
       const hb = hs + eaveReach;

@@ -325,6 +325,9 @@ export function Architecture() {
     return m;
   }, [project.walls]);
   const wallsOfLevel = (id: Id): Wall[] => wallsByLevel[id] ?? NO_WALLS;
+  void wallsOfLevel;
+  // roofs look at every level's walls: an edge against a taller part of the house drops its overhang
+  const allWalls = useMemo(() => Object.values(project.walls), [project.walls]);
   const getOps = (wid: Id): Opening[] => {
     const next = opsByWall[wid] ?? EMPTY;
     const prev = stable.get(wid);
@@ -380,7 +383,7 @@ export function Architecture() {
         const visible = s.levelIds.some((id) => state(id) === 'full');
         return visible ? <StairItem key={s.id} stair={s} levels={project.levels} mats={mats} q={qn} /> : null;
       })}
-      {vis.roofs && Object.values(project.roofs).map((r) => (state(r.levelId) === 'full' && lv(r.levelId) ? <RoofItem key={r.id} roof={r} level={lv(r.levelId)} levels={project.levels} walls={wallsOfLevel(r.levelId)} mats={mats} set={roofSet} /> : null))}
+      {vis.roofs && Object.values(project.roofs).map((r) => (state(r.levelId) === 'full' && lv(r.levelId) ? <RoofItem key={r.id} roof={r} level={lv(r.levelId)} levels={project.levels} walls={allWalls} mats={mats} set={roofSet} /> : null))}
       {vis.furniture &&
         Object.values(project.furniture).map((f) => {
           if (state(f.levelId) !== 'full' || !lv(f.levelId)) return null;
