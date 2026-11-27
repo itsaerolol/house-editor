@@ -1,3 +1,4 @@
+import { baseProfile, profileMax } from './wallProfile';
 import type { Id, Level, Opening, Project, Stair, Vec2, Wall } from './types';
 
 export function wallVec(w: Wall) {
@@ -17,12 +18,9 @@ export function wallBase(w: Wall, level: Level): number {
   return level.elevation + off;
 }
 
+/** Highest point of the wall top (world y). Sloped and profiled walls use their peak. */
 export function wallTop(w: Wall, level: Level, levels: Record<Id, Level>): number {
-  if (w.topLevelId && levels[w.topLevelId]) {
-    const t = levels[w.topLevelId];
-    return t.elevation + t.ceilingHeight;
-  }
-  return level.elevation + (w.height ?? level.ceilingHeight);
+  return profileMax(baseProfile(w, level, levels));
 }
 
 /** Wall height measured from the level floor (what the user edits). */

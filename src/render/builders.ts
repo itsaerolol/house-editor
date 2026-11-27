@@ -6,6 +6,8 @@ import { pointInPolygon } from '../model/geometry2d';
 import type { Id, Level, Opening, Project, Room, Roof, Slab, Stair, Vec2, Wall } from '../model/types';
 import { MeshBuilder } from './meshBuilder';
 import type { WallJoint } from '../geometry/wallJoints';
+import { buildWallColumns } from './wallBuilder';
+import type { ProfilePt } from '../model/wallProfile';
 
 type V3 = [number, number, number];
 
@@ -31,73 +33,15 @@ export function buildWall(
   levels: Record<Id, Level>,
   joint: WallJoint | [boolean, boolean],
   cutY?: number,
+  profile?: ProfilePt[],
 ): Built | null {
-  const { len, tx, tz, nx, nz } = wallVec(wall);
-  if (len < 1e-4) return null;
+  const len = wallVec(wall).len;
   const h = wall.thickness / 2;
   // legacy callers pass free-end flags: joined ends extend by half a thickness
   const j: WallJoint = Array.isArray(joint)
     ? { startA: joint[0] ? 0 : -h, startB: joint[0] ? 0 : -h, endA: joint[1] ? len : len + h, endB: joint[1] ? len : len + h, joinedStart: !joint[0], joinedEnd: !joint[1], capStart: false, capEnd: false }
     : joint;
-  const P = (a: number, s: number, y: number): V3 => [wall.start.x + tx * a + nx * s, y, wall.start.z + tz * a + nz * s];
-  const mb = new MeshBuilder();
-  const boxes = computeWallBoxes(wall, ops, level, levels, { cutY });
-  const A = 0;
-  const B = 1;
-  const CAP = 2;
-  const PLINTH = 3;
-  const CUT = 4;
-  const base = boxes.length ? Math.min(...boxes.map((b) => b.y0)) : 0;
-
-  for (const b of boxes) {
-    if (b.kind !== 'solid') continue;
-    const isPl = b.mat === 'plinth';
-    const clipped = cutY !== undefined && Math.abs(b.y1 - cutY) < 1e-6;
-    const atStart = b.a0 <= 1e-6;
-    const atEnd = b.a1 >= len - 1e-6;
-    // each face ends where its mitre says; jamb edges inside the wall stay square
-    const a0A = atStart ? j.startA : b.a0;
-    const a0B = atStart ? j.startB : b.a0;
-    const a1A = atEnd ? j.endA : b.a1;
-    const a1B = atEnd ? j.endB : b.a1;
-    const { y0, y1 } = b;
-    const sa = isPl ? PLINTH : A;
-    const sb = isPl ? PLINTH : B;
-    mb.quad(sa, [P(a0A, h, y0), P(a1A, h, y0), P(a1A, h, y1), P(a0A, h, y1)], [nx, 0, nz]);
-    mb.quad(sb, [P(a0B, -h, y0), P(a1B, -h, y0), P(a1B, -h, y1), P(a0B, -h, y1)], [-nx, 0, -nz]);
-    const topM = isPl ? null : clipped ? CUT : CAP;
-    if (topM !== null) mb.quad(topM, [P(a0B, -h, y1), P(a1B, -h, y1), P(a1A, h, y1), P(a0A, h, y1)], [0, 1, 0]);
-    if (y0 > base + 1e-4) mb.quad(CAP, [P(a0B, -h, y0), P(a1B, -h, y0), P(a1A, h, y0), P(a0A, h, y0)], [0, -1, 0]);
-    // end faces: square at jambs and free ends, along the mitre line where it closes a taller wall
-    const endLo = !atStart || !j.joinedStart || j.capStart;
-    const endHi = !atEnd || !j.joinedEnd || j.capEnd;
-    if (endLo) {
-      const ex = a0A - a0B;
-      const nl = Math.hypot(ex, 2 * h) || 1;
-      // outward normal of the (possibly slanted) end face
-      const ax = -(2 * h) / nl;
-      const as = ex / nl;
-      mb.quad(CAP, [P(a0B, -h, y0), P(a0A, h, y0), P(a0A, h, y1), P(a0B, -h, y1)], [tx * ax + nx * as, 0, tz * ax + nz * as]);
-    }
-    if (endHi) {
-      const ex = a1A - a1B;
-      const nl = Math.hypot(ex, 2 * h) || 1;
-      const ax = (2 * h) / nl;
-      const as = -ex / nl;
-      mb.quad(CAP, [P(a1B, -h, y0), P(a1A, h, y0), P(a1A, h, y1), P(a1B, -h, y1)], [tx * ax + nx * as, 0, tz * ax + nz * as]);
-    }
-  }
-
-  // junction core: fills the middle where three or more walls end at one point
-  if (j.core && boxes.length) {
-    const c = j.core;
-    const y1 = cutY !== undefined ? Math.min(c.y1, cutY) : c.y1;
-    if (y1 > c.y0 + 1e-4) {
-      addPolygonFace(mb, cutY !== undefined && y1 === cutY ? CUT : CAP, c.poly, [], y1, true);
-    }
-  }
-
-  return done(mb, [wall.finishA, wall.finishB, wall.capMaterialId, wall.plinth?.materialId ?? wall.finishA, CUT_ID]);
+  return buildWallColumns(wall, ops, level, levels, j, cutY, profile);
 }
 
 /* ------------------------------------------------------------------ polygons */

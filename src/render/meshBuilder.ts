@@ -25,6 +25,17 @@ export class MeshBuilder {
     return grp;
   }
 
+  /** flat horizontal polygon (plan points x, z) at height y, facing up or down; holes allowed */
+  polygon(m: number, outline: { x: number; z: number }[], y: number, up: boolean, holes: { x: number; z: number }[][] = []) {
+    const contour = outline.map((p) => new THREE.Vector2(p.x, p.z));
+    const hs = holes.map((h) => h.map((p) => new THREE.Vector2(p.x, p.z)));
+    const all = [...contour, ...hs.flat()];
+    for (const f of THREE.ShapeUtils.triangulateShape(contour, hs)) {
+      const [a, b, c] = f.map((i) => all[i]);
+      this.tri(m, [[a.x, y, a.y], [b.x, y, b.y], [c.x, y, c.y]], [0, up ? 1 : -1, 0]);
+    }
+  }
+
   /** quad p0..p3 (a loop). outward: direction the visible face should point. */
   quad(m: number, p: [V3, V3, V3, V3], outward?: V3, uvs?: [number, number][]) {
     let pts = p;

@@ -87,6 +87,12 @@ export interface Wall {
   height: number | null;
   /** when set, the wall top follows that level's ceiling (double-height walls) */
   topLevelId?: Id;
+  /** clear height at the end point (sloped top); omitted = same as the start */
+  heightEnd?: number | null;
+  /** top breakpoints [s, h]: s meters from the start along the wall, h meters above the level floor. Overrides the heights. */
+  topProfile?: [number, number][];
+  /** exterior cladding bands on one face; heights above the level floor (brick wainscot under board and batten) */
+  cladding?: { side: 'A' | 'B'; zones: { z0: number; z1: number; materialId: Id }[] };
   kind: WallKind;
   /** material on the left of start->end ("side A") and right ("side B") */
   finishA: Id;

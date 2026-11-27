@@ -1,3 +1,4 @@
+import { baseProfile, profileMinOver } from './wallProfile';
 import { wallClearHeight, wallLength } from './arch';
 import type { Id, Level, Opening, Wall } from './types';
 
@@ -35,7 +36,9 @@ export function validateOpening(
   const L = wallLength(wall);
   if (op.offset + op.width > L + 1e-6)
     errors.push(`Opening ends ${fmt(op.offset + op.width - L)} past the end of the wall (wall length ${fmt(L)})`);
-  const H = wallClearHeight(wall, level, levels);
+  // the opening must fit under the lowest part of the wall top above it
+  const H = profileMinOver(baseProfile(wall, level, levels), op.offset, op.offset + op.width) - level.elevation;
+  void wallClearHeight;
   if (op.sill + op.height > H + 1e-6)
     errors.push(`Opening top (${fmt(op.sill + op.height)}) is above the wall height (${fmt(H)})`);
   for (const o of others) {
