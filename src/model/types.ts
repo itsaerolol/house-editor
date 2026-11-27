@@ -250,6 +250,16 @@ export interface Roof {
   gableMaterialId: Id;
   /** gable end infill (false for roofs that rest on a wall) */
   gableEnds: boolean;
+  /** v2: convex footprint on the wall centre lines (overrides center, size, ridgeAxis and kind) */
+  footprint?: Vec2[];
+  /** v2: one per footprint edge (edge i runs footprint[i] -> footprint[i+1]) */
+  edgeSpecs?: { type: 'eave' | 'gable'; pitch: number; overhang: number }[];
+  /** v2: the roof bears this far outside the drawn line (the outer wall face); default 0.15 */
+  wallOffset?: number;
+  /** v2: a dormer standing on this roof; it cuts the host and gets cheek walls */
+  dormerOf?: Id;
+  /** v2 dormers: cheek and front wall material */
+  wallMaterialId?: Id;
   hidden?: boolean;
 }
 

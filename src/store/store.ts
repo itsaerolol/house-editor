@@ -12,12 +12,13 @@ import { formatLength } from '../model/units';
 import { offsetPolyline, splitChanged, syncRooms, nextId } from '../editor2d/planOps';
 import { moveCorner } from '../geometry/wallGraph';
 import { signedArea } from '../geometry/vec';
+import { isConvex } from '../geometry/roofs';
 
 export const AUTOSAVE_KEY = 'farmhouse-editor.autosave.v1';
 
-export type Tool = 'select' | 'wall' | 'place' | 'door' | 'window' | 'dimension' | 'calibrate' | 'stair';
+export type Tool = 'select' | 'wall' | 'place' | 'door' | 'window' | 'dimension' | 'calibrate' | 'stair' | 'roof';
 /** tools that only exist on the 2D plan */
-export const PLAN_TOOLS: Tool[] = ['dimension', 'calibrate', 'stair'];
+export const PLAN_TOOLS: Tool[] = ['dimension', 'calibrate', 'stair', 'roof'];
 export type SaveStatus = 'saved' | 'saving' | 'unsaved' | 'error';
 
 export interface Toast {
@@ -126,6 +127,8 @@ interface Store {
   addDimension: (levelId: Id, a: Vec2, b: Vec2, offset: number) => Id | null;
   /** a stair from `levelId` up to the next level, starting at `origin`, climbing along `dir`, turning or widening toward `side` */
   addStair: (levelId: Id, origin: Vec2, dir: Vec2, side: Vec2) => Id | null;
+  /** a roof over a convex outline drawn on the wall centre lines; rectangles get a gable, other shapes a hip */
+  addRoof: (levelId: Id, footprint: Vec2[]) => Id | null;
   /** create, change or (null) remove the underlay of a level */
   setUnderlay: (levelId: Id, patch: Partial<Underlay> | null, key?: string, label?: string) => void;
 }
@@ -470,6 +473,56 @@ export const useStore = create<Store>((set, get) => ({
       };
     });
     set({ selection: { kind: 'stair', id }, group: [] });
+    return id;
+  },
+  addRoof: (levelId, footprint) => {
+    const s = get();
+    const p = s.hist.project;
+    if (footprint.length < 3 || !p.levels[levelId]) return null;
+    if (!isConvex(footprint)) {
+      s.toast('error', 'Draw each roof as a convex shape. For an L-shaped house, draw two roofs that overlap; they meet in a valley.');
+      return null;
+    }
+    const n = footprint.length;
+    const lens = footprint.map((q, i) => Math.hypot(footprint[(i + 1) % n].x - q.x, footprint[(i + 1) % n].z - q.z));
+    // a rectangle gets a gable roof along its long sides; anything else a hip
+    const rect = n === 4 && footprint.every((q, i) => {
+      const a = footprint[(i + n - 1) % n];
+      const b = footprint[(i + 1) % n];
+      return Math.abs((q.x - a.x) * (b.x - q.x) + (q.z - a.z) * (b.z - q.z)) < 1e-3 * lens[i] * lens[(i + n - 1) % n] + 1e-9;
+    });
+    const longSides = rect && lens[0] >= lens[1] ? [0, 2] : [1, 3];
+    const pitch = 8 / 12;
+    const edgeSpecs = footprint.map((_, i) => (rect && !longSides.includes(i) ? { type: 'gable' as const, pitch, overhang: 0.45 } : { type: 'eave' as const, pitch, overhang: 0.5 }));
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const q of footprint) {
+      minX = Math.min(minX, q.x); maxX = Math.max(maxX, q.x);
+      minZ = Math.min(minZ, q.z); maxZ = Math.max(maxZ, q.z);
+    }
+    const id = nextId('roof', p.roofs);
+    s.edit('Add roof', (d) => {
+      d.roofs[id] = {
+        id,
+        name: rect ? 'Gable roof' : 'Hip roof',
+        levelId,
+        baseOffset: 0,
+        kind: 'gable',
+        center: { x: (minX + maxX) / 2, z: (minZ + maxZ) / 2 },
+        size: { x: Math.max(0.1, maxX - minX), z: Math.max(0.1, maxZ - minZ) },
+        ridgeAxis: maxX - minX >= maxZ - minZ ? 'x' : 'z',
+        pitch,
+        eaveOverhang: 0.5,
+        rakeOverhang: 0.45,
+        thickness: 0.16,
+        shedHigh: 1,
+        materialId: 'roof-shingle',
+        gableMaterialId: 'siding-black',
+        gableEnds: true,
+        footprint: footprint.map((q) => ({ x: q.x, z: q.z })),
+        edgeSpecs,
+      };
+    });
+    set({ selection: { kind: 'roof', id }, group: [] });
     return id;
   },
   addDimension: (levelId, a, b, offset) => {

@@ -306,6 +306,7 @@ export function Inspector() {
     if (sel.kind === 'roof') {
       const r = p.roofs[sel.id];
       if (!r) return null;
+      if (r.footprint && r.footprint.length >= 3) return <RoofV2Fields roofId={r.id} />;
       return (
         <>
           <h4>{r.name ?? 'Roof'}</h4>
@@ -466,5 +467,73 @@ function CeilingFields({ roomId }: { roomId: string }) {
         </>
       )}
     </div>
+  );
+}
+
+/** Polygon roof: pitch and overhang for every eave, each edge as eave or gable, dormer host, finishes. */
+function RoofV2Fields({ roofId }: { roofId: string }) {
+  const s = useApp();
+  const p = s.hist.project;
+  const r = p.roofs[roofId];
+  if (!r || !r.footprint) return null;
+  const fp = r.footprint;
+  const specs = fp.map((_, i) => r.edgeSpecs?.[i] ?? { type: 'eave' as const, pitch: r.pitch, overhang: r.eaveOverhang });
+  const setSpecs = (fn: (sp: typeof specs) => typeof specs, key?: string) => s.edit('Roof edges', (d) => void (d.roofs[roofId].edgeSpecs = fn(specs.map((x) => ({ ...x })))), key ? key + roofId : undefined);
+  const hosts = Object.values(p.roofs).filter((o) => o.id !== roofId && o.levelId === r.levelId && o.footprint && !o.dormerOf);
+  const u = p.view.units;
+  return (
+    <>
+      <h4>{r.name ?? 'Roof'}</h4>
+      <p className="note">{fp.length} sides · {specs.filter((x) => x.type === 'eave').length} slopes{r.dormerOf ? ' · dormer' : ''}</p>
+      <TextField label="Name" value={r.name ?? ''} onCommit={(v) => s.edit('Rename roof', (d) => void (d.roofs[roofId].name = v))} />
+      <label className="field">
+        <span>Pitch for every slope (rise / 12)</span>
+        <input type="number" min={0.5} max={24} step={0.5} value={Math.round((specs.find((x) => x.type === 'eave')?.pitch ?? r.pitch) * 12 * 10) / 10} onChange={(e) => { const k = Math.max(0.04, Number(e.target.value) / 12); setSpecs((sp) => sp.map((x) => ({ ...x, pitch: k })), 'roof-p'); }} />
+      </label>
+      <LengthField label="Eave overhang" value={specs.find((x) => x.type === 'eave')?.overhang ?? r.eaveOverhang} min={0} onCommit={(v) => void setSpecs((sp) => sp.map((x) => (x.type === 'eave' ? { ...x, overhang: v } : x)), 'roof-o')} />
+      <LengthField label="Rake overhang" value={specs.find((x) => x.type === 'gable')?.overhang ?? r.rakeOverhang} min={0} onCommit={(v) => void setSpecs((sp) => sp.map((x) => (x.type === 'gable' ? { ...x, overhang: v } : x)), 'roof-g')} />
+      <LengthField label="Height above the level top" value={r.baseOffset} onCommit={(v) => void s.edit('Roof height', (d) => void (d.roofs[roofId].baseOffset = v), 'roof-b' + roofId)} />
+      <div className="box">
+        <h5>Edges</h5>
+        <ul className="roof-edges">
+          {specs.map((x, i) => {
+            const a = fp[i];
+            const b = fp[(i + 1) % fp.length];
+            return (
+              <li key={i}>
+                <span>
+                  {i + 1} · {formatLength(Math.hypot(b.x - a.x, b.z - a.z), u)}
+                </span>
+                <div className="seg" role="group" aria-label={`Edge ${i + 1}`}>
+                  {(['eave', 'gable'] as const).map((t) => (
+                    <button key={t} className={x.type === t ? 'on' : ''} aria-pressed={x.type === t} onClick={() => setSpecs((sp) => sp.map((y, j) => (j === i ? { ...y, type: t, overhang: t === 'gable' ? r.rakeOverhang : r.eaveOverhang } : y)))}>
+                      {t === 'eave' ? 'Slope' : 'Gable'}
+                    </button>
+                  ))}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <Check label="Close gable ends" checked={r.gableEnds} onChange={(x) => s.edit('Gable ends', (d) => void (d.roofs[roofId].gableEnds = x))} />
+      {hosts.length > 0 && (
+        <label className="field">
+          <span>Dormer on</span>
+          <select value={r.dormerOf ?? ''} onChange={(e) => s.edit('Dormer', (d) => { if (e.target.value) d.roofs[roofId].dormerOf = e.target.value; else delete d.roofs[roofId].dormerOf; })}>
+            <option value="">Not a dormer</option>
+            {hosts.map((h) => (
+              <option key={h.id} value={h.id}>{h.name ?? h.id}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      <MaterialSelect label="Roofing" value={r.materialId} onChange={(id) => s.edit('Roof material', (d) => void (d.roofs[roofId].materialId = id))} />
+      <MaterialSelect label="Gable ends" value={r.gableMaterialId} onChange={(id) => s.edit('Gable material', (d) => void (d.roofs[roofId].gableMaterialId = id))} />
+      {r.dormerOf && <MaterialSelect label="Dormer walls" value={r.wallMaterialId ?? r.gableMaterialId} onChange={(id) => s.edit('Dormer walls', (d) => void (d.roofs[roofId].wallMaterialId = id))} />}
+      <div className="actions">
+        <button className="danger" onClick={s.deleteSelected}>Delete roof</button>
+      </div>
+    </>
   );
 }

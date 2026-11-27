@@ -30,6 +30,9 @@ export function PlanBar() {
         <button className={tool === 'dimension' ? 'on' : ''} aria-pressed={tool === 'dimension'} onClick={() => useStore.getState().setTool(tool === 'dimension' ? 'select' : 'dimension')}>
           Measure
         </button>
+        <button className={tool === 'roof' ? 'on' : ''} aria-pressed={tool === 'roof'} onClick={() => useStore.getState().setTool(tool === 'roof' ? 'select' : 'roof')}>
+          Roof
+        </button>
         <button className={tool === 'stair' ? 'on' : ''} aria-pressed={tool === 'stair'} onClick={() => useStore.getState().setTool(tool === 'stair' ? 'select' : 'stair')}>
           Stair
         </button>

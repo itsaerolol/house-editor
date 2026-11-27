@@ -14,6 +14,8 @@ import { pointInPolygon, polygonArea } from '../model/geometry2d';
 import { clearances, exteriorChains, faceLengths, wallStops, type DimChain } from './dims';
 import { nextId, roomWalls, segOf } from './planOps';
 import { stairBoxes, stairToWorld } from '../model/stairs';
+import { isRoofV2, solidOf } from '../render/roofBuilder';
+import { faceRegion, type RoofSolid } from '../geometry/roofs';
 import { PlanBar } from './PlanBar';
 import { planView, usePlanUi } from './planUi';
 
@@ -185,6 +187,16 @@ export function PlanEditor() {
   /* ---------------- drawing ---------------- */
   const commitChain = (list: Vec2[], closed: boolean) => {
     const st = useStore.getState();
+    if (tool === 'roof') {
+      // roofs only make sense as closed outlines
+      if (closed && list.length >= 3) {
+        if (st.addRoof(levelId, list)) st.setTool('select');
+        else return;
+      }
+      setPts([]);
+      setLenText('');
+      return;
+    }
     if (list.length >= 2 && (!closed || list.length >= 3)) st.planAddWalls(levelId, list, closed);
     setPts([]);
     setLenText('');
@@ -209,7 +221,8 @@ export function PlanEditor() {
   /* ---------------- keyboard ---------------- */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (useStore.getState().tool !== 'wall') return;
+      const tl = useStore.getState().tool;
+      if (tl !== 'wall' && tl !== 'roof') return;
       const list = ptsRef.current;
       const inLen = e.target === lenRef.current;
       const inOther = !inLen && (e.target as HTMLElement)?.closest?.('input,select,textarea');
@@ -400,7 +413,7 @@ export function PlanEditor() {
     // hover
     const hit = hitOf(e.target);
     setHoverWall(hit?.k === 'wall' ? hit.id : null);
-    if (tool === 'wall') {
+    if (tool === 'wall' || tool === 'roof') {
       const list = ptsRef.current;
       setSnap(snapAt(wpt, touch, e.altKey, list.length ? list[list.length - 1] : null));
     } else if (tool === 'door' || tool === 'window') {
@@ -438,7 +451,7 @@ export function PlanEditor() {
 
   const tap = (hit: Hit | null, wpt: Vec2, touch: boolean, alt: boolean) => {
     const st = useStore.getState();
-    if (tool === 'wall') {
+    if (tool === 'wall' || tool === 'roof') {
       const list = ptsRef.current;
       placePoint(snapAt(wpt, touch, alt, list.length ? list[list.length - 1] : null).p);
       return;
@@ -481,7 +494,7 @@ export function PlanEditor() {
       setPreview(null);
       return;
     }
-    if (hit && ['wall', 'room', 'opening', 'furniture', 'dimension', 'stair'].includes(hit.k)) {
+    if (hit && ['wall', 'room', 'opening', 'furniture', 'dimension', 'stair', 'roof'].includes(hit.k)) {
       st.select({ kind: hit.k as 'wall', id: hit.id });
       return;
     }
@@ -493,7 +506,7 @@ export function PlanEditor() {
 
   const onContext = (e: React.MouseEvent) => {
     e.preventDefault();
-    if (tool === 'wall' && ptsRef.current.length) commitChain(ptsRef.current, false);
+    if ((tool === 'wall' || tool === 'roof') && ptsRef.current.length) commitChain(ptsRef.current, tool === 'roof');
   };
 
   /* ---------------- derived drawing data ---------------- */
@@ -513,7 +526,7 @@ export function PlanEditor() {
   /* ---------------- render ---------------- */
   const grid = gridLines(v, W, H, units, toS);
   const k = v.k;
-  const drafting = tool === 'wall' && pts.length > 0;
+  const drafting = (tool === 'wall' || tool === 'roof') && pts.length > 0;
   const last = pts[pts.length - 1];
   const cursor = snap?.p;
 
@@ -606,6 +619,24 @@ export function PlanEditor() {
           })}
         </g>
 
+        <g className="roofs">
+          {Object.values(p.roofs)
+            .filter((r) => r.levelId === levelId && !r.hidden && isRoofV2(r))
+            .map((r) => {
+              const sel = selection?.kind === 'roof' && selection.id === r.id;
+              const sol = solidOf(r, p.levels[r.levelId]);
+              const lines = sel ? roofLines(sol) : [];
+              return (
+                <g key={r.id} data-k="roof" data-id={r.id} className={'roof' + (sel ? ' sel' : '') + (r.dormerOf ? ' dormer' : '')}>
+                  <path d={path(sol.outer)} className="outline" />
+                  {lines.map((l, i) => (
+                    <path key={i} d={path(l, false)} className="ridge" />
+                  ))}
+                </g>
+              );
+            })}
+        </g>
+
         <g className="openings">
           {levelOpenings.map((o) => {
             const w = p.walls[o.wallId];
@@ -671,7 +702,7 @@ export function PlanEditor() {
             ))}
         </g>
 
-        {(drafting || ((tool === 'wall' || tool === 'dimension' || tool === 'calibrate' || tool === 'stair') && cursor) || gesture.current?.kind === 'corner') && snap && (
+        {(drafting || ((tool === 'wall' || tool === 'roof' || tool === 'dimension' || tool === 'calibrate' || tool === 'stair') && cursor) || gesture.current?.kind === 'corner') && snap && (
           <g className="snap">
             {snap.guides.map((gd, i) => {
               const a = toS(gd.a);
@@ -710,7 +741,7 @@ export function PlanEditor() {
 
       <PlanBar />
 
-      {tool === 'wall' && (
+      {(tool === 'wall' || tool === 'roof') && (
         <div className="plan-draw" role="group" aria-label="Wall drawing">
           <label className="plan-len">
             <span>Length</span>
@@ -727,7 +758,7 @@ export function PlanEditor() {
           <button className="pill-btn" disabled={!pts.length} onClick={() => setPts(pts.slice(0, -1))}>
             Undo point
           </button>
-          <button className="pill-btn primary" disabled={pts.length < 2} onClick={() => commitChain(pts, false)}>
+          <button className="pill-btn primary" disabled={pts.length < (tool === 'roof' ? 3 : 2)} onClick={() => commitChain(pts, tool === 'roof')}>
             Done
           </button>
         </div>
@@ -977,4 +1008,26 @@ function ManualDim({ d, toS, k, fmt, draft }: { d: DimensionLine; toS: ToS; k: n
       <DimLine a={a2} b={b2} label={fmt(L)} toS={toS} strong />
     </g>
   );
+}
+
+/** Hips, ridges and valleys of a roof for the plan: the edges of each face that are not on its outline. */
+function roofLines(s: RoofSolid): Vec2[][] {
+  const out: Vec2[][] = [];
+  const onOuter = (a: Vec2, b: Vec2) =>
+    s.outer.some((p, i) => {
+      const q = s.outer[(i + 1) % s.outer.length];
+      const L = Math.hypot(q.x - p.x, q.z - p.z) || 1;
+      const d = (v: Vec2) => Math.abs((q.x - p.x) * (v.z - p.z) - (q.z - p.z) * (v.x - p.x)) / L;
+      return d(a) < 1e-6 && d(b) < 1e-6;
+    });
+  s.planes.forEach((pl, i) => {
+    if (!pl) return;
+    const f = faceRegion(s, i);
+    for (let k = 0; k < f.length; k++) {
+      const a = f[k];
+      const b = f[(k + 1) % f.length];
+      if (!onOuter(a, b)) out.push([a, b]);
+    }
+  });
+  return out;
 }
