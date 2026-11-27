@@ -3,6 +3,8 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { wallVec } from '../model/arch';
 import { jointKey, wallJoints, type WallJoint } from '../geometry/wallJoints';
+import { effectiveProfiles } from '../model/wallFill';
+import type { ProfilePt } from '../model/wallProfile';
 import { pointInPoly } from '../model/physics';
 import { openingOutside } from '../model/openingSide';
 import { CATALOG_BY_ID } from '../model/catalog';
@@ -91,6 +93,7 @@ const WallItem = memo(function WallItem({
   level,
   levels,
   joint,
+  profile,
   cutY,
   mats,
   ghost,
@@ -100,15 +103,16 @@ const WallItem = memo(function WallItem({
   level: Level;
   levels: Record<Id, Level>;
   joint: WallJoint;
+  profile?: ProfilePt[];
   cutY?: number;
   mats: Mats;
   ghost: boolean;
 }) {
   const opsKey = ops.map((o) => oid(o)).join(',');
   const built = useMemo(
-    () => (wall.kind === 'rail' && !ghost ? buildRailDetailed(wall, level, levels, 2) : null) ?? buildWall(wall, ops, level, levels, joint, cutY),
+    () => (wall.kind === 'rail' && !ghost ? buildRailDetailed(wall, level, levels, 2) : null) ?? buildWall(wall, ops, level, levels, joint, cutY, profile),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [wall, opsKey, level, levels, jointKey(joint), cutY, ghost],
+    [wall, opsKey, level, levels, jointKey(joint), cutY, ghost, profile ? profile.map((p) => `${p.a.toFixed(4)},${p.y.toFixed(4)}`).join(';') : ''],
   );
   if (wall.hidden) return null;
   return <BuiltMesh built={built} mats={mats} kind="wall" id={wall.id} ghost={ghost} />;
@@ -289,6 +293,7 @@ export function Architecture() {
   const qn = q === 'high' ? 2 : q === 'medium' ? 1 : 0;
 
   const joints = useMemo(() => wallJoints(Object.values(project.walls), project.levels), [project.walls, project.levels]);
+  const profiles = useMemo(() => effectiveProfiles(project), [project.walls, project.rooms, project.levels]); // eslint-disable-line react-hooks/exhaustive-deps
   const roomsByLevel = useMemo(() => {
     const out: Record<Id, Vec2[][]> = {};
     for (const r of Object.values(project.rooms)) (out[r.levelId] ??= []).push(r.outline);
@@ -339,6 +344,7 @@ export function Architecture() {
             level={lv(w.levelId)}
             levels={project.levels}
             joint={joints[w.id] ?? FREE_JOINT(w)}
+            profile={profiles[w.id]}
             cutY={cut}
             mats={mats}
             ghost={st === 'ghost'}

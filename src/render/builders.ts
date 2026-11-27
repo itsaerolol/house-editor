@@ -7,6 +7,7 @@ import type { Id, Level, Opening, Project, Room, Roof, Slab, Stair, Vec2, Wall }
 import { MeshBuilder } from './meshBuilder';
 import type { WallJoint } from '../geometry/wallJoints';
 import { buildWallColumns } from './wallBuilder';
+import { ceilingAt, ceilingPieces, roomCeiling, type RoofUnderside } from '../model/ceilings';
 import type { ProfilePt } from '../model/wallProfile';
 
 type V3 = [number, number, number];
@@ -108,18 +109,79 @@ export function buildRoomFloor(room: Room, level: Level): Built | null {
 }
 
 export function roomCeilingY(room: Room, level: Level, levels: Record<Id, Level>): number {
-  if (room.ceilingLevelId && levels[room.ceilingLevelId]) {
-    const l = levels[room.ceilingLevelId];
-    return l.elevation + l.ceilingHeight;
-  }
-  return level.elevation + (room.ceilingHeight ?? level.ceilingHeight);
+  return level.elevation + roomCeiling(room, level, levels).base;
 }
 
-export function buildRoomCeiling(room: Room, level: Level, levels: Record<Id, Level>): Built | null {
+/** Ceiling surface: flat, or plane pieces of a vault / shed / roof-following ceiling, or a tray with its step. */
+export function buildRoomCeiling(room: Room, level: Level, levels: Record<Id, Level>, roof?: RoofUnderside): Built | null {
   if (!room.showCeiling || room.outline.length < 3) return null;
   const mb = new MeshBuilder();
-  addPolygonFace(mb, 0, room.outline, [], roomCeilingY(room, level, levels) - 0.004, false);
+  const c = roomCeiling(room, level, levels);
+  const drop = 0.004; // a hair below the wall tops so the two never share a plane
+  if (c.kind === 'flat') {
+    addPolygonFace(mb, 0, room.outline, [], level.elevation + c.base - drop, false);
+  } else if (c.kind === 'tray') {
+    const y0 = level.elevation + c.base - drop;
+    const y1 = y0 + (c.rise ?? 0.3);
+    const inner = insetPolygon(room.outline, c.inset ?? 0.6);
+    if (inner.length >= 3) {
+      addPolygonFace(mb, 0, room.outline, [inner], y0, false);
+      addPolygonFace(mb, 0, inner, [], y1, false);
+      for (let i = 0; i < inner.length; i++) {
+        const p = inner[i];
+        const q = inner[(i + 1) % inner.length];
+        const cx = (p.x + q.x) / 2;
+        const cz = (p.z + q.z) / 2;
+        const ctr = polyCentroid(inner);
+        mb.quad(0, [[p.x, y0, p.z], [q.x, y0, q.z], [q.x, y1, q.z], [p.x, y1, p.z]], [ctr.x - cx, 0, ctr.z - cz]);
+      }
+    } else addPolygonFace(mb, 0, room.outline, [], y0, false);
+  } else {
+    const pieces = c.kind === 'followRoof' ? [room.outline] : ceilingPieces(room, level, levels);
+    for (const piece of pieces) {
+      const { all, faces } = triangulate(piece, []);
+      for (const f of faces) {
+        const pts = f.map((i) => all[i]).map((v) => [v.x, ceilingAt(room, level, levels, { x: v.x, z: v.y }, roof) - drop, v.y] as V3);
+        mb.tri(0, pts as [V3, V3, V3], [0, -1, 0]);
+      }
+    }
+  }
   return done(mb, [room.ceilingMaterialId]);
+}
+
+function polyCentroid(poly: Vec2[]): Vec2 {
+  let x = 0, z = 0;
+  for (const p of poly) (x += p.x), (z += p.z);
+  return { x: x / poly.length, z: z / poly.length };
+}
+
+/** Offset a simple polygon inward by d (straight edges, mitred corners). */
+export function insetPolygon(poly: Vec2[], d: number): Vec2[] {
+  const s = Math.sign(signedArea(poly)) || 1;
+  const n = poly.length;
+  const lines = poly.map((p, i) => {
+    const q = poly[(i + 1) % n];
+    const L = Math.hypot(q.x - p.x, q.z - p.z) || 1;
+    const ux = (q.x - p.x) / L;
+    const uz = (q.z - p.z) / L;
+    // inward normal is to the left for a counter-clockwise (positive) loop
+    const nx = -uz * s;
+    const nz = ux * s;
+    return { p: { x: p.x + nx * d, z: p.z + nz * d }, u: { x: ux, z: uz } };
+  });
+  const out: Vec2[] = [];
+  for (let i = 0; i < n; i++) {
+    const a = lines[(i - 1 + n) % n];
+    const b = lines[i];
+    const den = a.u.x * b.u.z - a.u.z * b.u.x;
+    if (Math.abs(den) < 1e-9) {
+      out.push(b.p);
+      continue;
+    }
+    const t = ((b.p.x - a.p.x) * b.u.z - (b.p.z - a.p.z) * b.u.x) / den;
+    out.push({ x: a.p.x + a.u.x * t, z: a.p.z + a.u.z * t });
+  }
+  return Math.sign(signedArea(out)) === s && Math.abs(signedArea(out)) > 1e-4 ? out : [];
 }
 
 /* ------------------------------------------------------------------ stairs */

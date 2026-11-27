@@ -162,6 +162,20 @@ export interface Slab {
   hidden?: boolean;
 }
 
+/** Ceiling shape of a room; heights in meters above the level floor. See model/ceilings.ts. */
+export interface RoomCeiling {
+  kind: 'flat' | 'gableVault' | 'shed' | 'tray' | 'followRoof';
+  base: number;
+  rise?: number;
+  /** plan angle of the ridge (gable) or of the rise direction (shed), radians */
+  ridgeAxis?: number;
+  pitch?: number;
+  /** tray border width */
+  inset?: number;
+  /** vault: inside width the slopes span (wall face to wall face); default is the room outline's width */
+  span?: number;
+}
+
 export interface Room {
   id: Id;
   name: string;
@@ -174,6 +188,8 @@ export interface Room {
   ceilingHeight: number | null;
   /** ceiling follows that level's ceiling (double height rooms) */
   ceilingLevelId?: Id;
+  /** shaped ceiling (vault, shed, tray, follow roof); overrides ceilingHeight */
+  ceiling?: RoomCeiling;
   showCeiling: boolean;
   /** false = no floor finish mesh (stairwells, voids) */
   hasFloor: boolean;

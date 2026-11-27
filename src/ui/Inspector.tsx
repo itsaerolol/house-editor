@@ -297,6 +297,7 @@ export function Inspector() {
           <MaterialSelect label="Floor" value={r.floorMaterialId} onChange={(id) => s.edit('Floor material', (d) => void (d.rooms[r.id].floorMaterialId = id))} />
           <MaterialSelect label="Ceiling" value={r.ceilingMaterialId} onChange={(id) => s.edit('Ceiling material', (d) => void (d.rooms[r.id].ceilingMaterialId = id))} />
           <Check label="Show ceiling" checked={r.showCeiling} onChange={(x) => s.edit('Ceiling', (d) => void (d.rooms[r.id].showCeiling = x))} />
+          <CeilingFields roomId={r.id} />
           <RoomWalls roomId={r.id} />
         </>
       );
@@ -393,5 +394,65 @@ function RoomWalls({ roomId }: { roomId: string }) {
         </button>
       </div>
     </>
+  );
+}
+
+/** Ceiling shape for a room: flat, vault, shed, tray or following the roof. Walls fill up to it on their own. */
+function CeilingFields({ roomId }: { roomId: string }) {
+  const s = useApp();
+  const p = s.hist.project;
+  const r = p.rooms[roomId];
+  if (!r) return null;
+  const lv = p.levels[r.levelId];
+  const cur = r.ceiling ?? { kind: 'flat' as const, base: r.ceilingHeight ?? lv.ceilingHeight };
+  const set = (patch: Partial<NonNullable<typeof r.ceiling>>, key?: string) =>
+    s.edit('Ceiling shape', (d) => {
+      const room = d.rooms[roomId];
+      room.ceiling = { ...cur, ...patch };
+      if (room.ceiling.kind === 'flat' && patch.kind === 'flat' && !r.ceiling) delete room.ceiling;
+    }, key ? key + roomId : undefined);
+  const sloped = cur.kind === 'gableVault' || cur.kind === 'shed';
+  return (
+    <div className="box">
+      <label className="field">
+        <span>Ceiling shape</span>
+        <select
+          value={cur.kind}
+          onChange={(e) => {
+            const kind = e.target.value as typeof cur.kind;
+            set({ kind, pitch: cur.pitch ?? (kind === 'shed' ? 0.25 : 0.5), ridgeAxis: cur.ridgeAxis ?? 0, ...(kind === 'tray' ? { rise: cur.rise ?? 0.3, inset: cur.inset ?? 0.6 } : {}) });
+          }}
+        >
+          <option value="flat">Flat</option>
+          <option value="gableVault">Vaulted (gable)</option>
+          <option value="shed">Shed (one slope)</option>
+          <option value="tray">Tray</option>
+          <option value="followRoof">Follow the roof</option>
+        </select>
+      </label>
+      <LengthField label={sloped ? 'Height at the walls' : 'Height'} value={cur.base} min={1.2} onCommit={(v) => void set({ base: v }, 'ceil-b')} />
+      {sloped && (
+        <>
+          <label className="field">
+            <span>Pitch (rise / 12)</span>
+            <input type="number" min={0.5} max={24} step={0.25} value={Math.round((cur.pitch ?? 0.5) * 12 * 100) / 100} onChange={(e) => set({ pitch: Math.max(0.02, Number(e.target.value) / 12) }, 'ceil-p')} />
+          </label>
+          <div className="seg wide" role="group" aria-label={cur.kind === 'shed' ? 'Rises toward' : 'Ridge runs'}>
+            {[0, Math.PI / 2, Math.PI, -Math.PI / 2].slice(0, cur.kind === 'shed' ? 4 : 2).map((ang, i) => (
+              <button key={i} className={Math.abs((cur.ridgeAxis ?? 0) - ang) < 1e-6 ? 'on' : ''} onClick={() => set({ ridgeAxis: ang })}>
+                {cur.kind === 'shed' ? ['West', 'North', 'East', 'South'][i] : ['East-west', 'North-south'][i]}
+              </button>
+            ))}
+          </div>
+          <LengthField label="Flat top above the walls (0 = none)" value={cur.rise ?? 0} min={0} onCommit={(v) => void set({ rise: v > 0 ? v : undefined }, 'ceil-r')} />
+        </>
+      )}
+      {cur.kind === 'tray' && (
+        <>
+          <LengthField label="Tray raise" value={cur.rise ?? 0.3} min={0.05} onCommit={(v) => void set({ rise: v }, 'ceil-r')} />
+          <LengthField label="Tray border" value={cur.inset ?? 0.6} min={0.1} onCommit={(v) => void set({ inset: v }, 'ceil-i')} />
+        </>
+      )}
+    </div>
   );
 }
