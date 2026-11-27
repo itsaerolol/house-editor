@@ -62,3 +62,10 @@
 - Floor tool: draw a slab outline.
 - Interior ray check (`tests/interiorRays.test.ts`): rays from every room fail on roofing, siding, sky or a back face. Starter: no roof, siding or sky hits; two known back-face quirks (slab edge in a double-height window, one jamb at a junction).
 - Tests: 99.
+
+### Phase 5: export and import
+- Export dialog: floor plan of the active level as SVG, PNG or PDF (print window, true scale) at 1/4", 1/8" or 1/2" = 1 ft, with walls, door swings, windows, room names, areas, inside sizes, outside dimension strings, title and north arrow.
+- Wall schedule CSV: every wall with level, kind, rooms on the left and right, start and end in feet (x east, y north), length, thickness, height at start, end and peak, top shape, slope (x/12) and its openings.
+- 3D: GLB (meters, Y up) and SketchUp COLLADA (.dae in feet, Z up, one node per wall, room, roof or piece of furniture, textures as PNGs alongside, zipped).
+- Import already covers v1 and v2 JSON and underlay images. The Floorplanner FML exporter waits on the owner (needs an Enterprise API key).
+- Tests: 104.

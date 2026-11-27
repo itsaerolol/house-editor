@@ -1,6 +1,7 @@
 import { useApp } from '../store/useApp';
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../store/store';
+import { saveFile } from '../store/files';
 
 /** Keeps the last dialog mounted for the 180 ms exit so close is never an instant cut. Input stays live; a reopen cancels the exit. */
 function useExit<T>(value: T | null, ms = 180): { shown: T | null; closing: boolean } {
@@ -86,8 +87,9 @@ export function Dialogs() {
             )}
             {shown === 'export' && (
               <>
-                <h3 id="dlg-title">Export image</h3>
-                <p>Saves the current view as a PNG.</p>
+                <h3 id="dlg-title">Export</h3>
+                <ExportMore close={() => s.setDialog(null)} />
+                <p>Current view as a PNG:</p>
                 <div className="actions">
                   {[1, 2, 3].map((k) => (
                     <button
@@ -150,5 +152,57 @@ function Help({ close }: { close: () => void }) {
         </button>
       </div>
     </>
+  );
+}
+
+/** Plan drawings, the wall schedule and 3D models. Everything derives from the project model. */
+function ExportMore({ close }: { close: () => void }) {
+  const p = useStore((st) => st.hist.project);
+  const toast = useStore((st) => st.toast);
+  const [scale, setScale] = useState(4);
+  const [busy, setBusy] = useState('');
+  const base = p.name.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'house';
+  const lv = p.view.activeLevelId;
+  const lvSlug = (p.levels[lv]?.name ?? lv).replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+  const run = async (label: string, fn: () => Promise<unknown>) => {
+    setBusy(label);
+    try {
+      await fn();
+    } catch (e) {
+      toast('error', e instanceof Error ? e.message : 'Export failed');
+    } finally {
+      setBusy('');
+    }
+  };
+  const plan = async () => (await import('../io/planSvg')).planSvg(p, lv, scale);
+  const scene = () => (window as unknown as { __three?: { get: () => { scene: import('three').Scene } } }).__three?.get().scene;
+  return (
+    <div className="export-more">
+      <h5>Floor plan · {p.levels[lv]?.name}</h5>
+      <div className="seg wide" role="group" aria-label="Plan scale">
+        {[[4, '1/4" = 1 ft'], [8, '1/8" = 1 ft'], [2, '1/2" = 1 ft']].map(([k, l]) => (
+          <button key={k} className={scale === k ? 'on' : ''} aria-pressed={scale === k} onClick={() => setScale(k as number)}>
+            {l}
+          </button>
+        ))}
+      </div>
+      <div className="actions">
+        <button disabled={!!busy} onClick={() => run('svg', async () => { const r = await plan(); await saveFile(`${base}-${lvSlug}.svg`, r.svg, 'image/svg+xml'); })}>SVG</button>
+        <button disabled={!!busy} onClick={() => run('png', async () => { const r = await plan(); const { svgToPng } = await import('../io/planSvg'); await saveFile(`${base}-${lvSlug}.png`, await svgToPng(r.svg, r.widthIn, r.heightIn), 'image/png'); })}>PNG</button>
+        <button disabled={!!busy} onClick={() => run('pdf', async () => { const r = await plan(); const { printPlan } = await import('../io/planSvg'); if (!printPlan(r.svg, r.widthIn, r.heightIn, p.name)) toast('error', 'Allow pop-ups to print the plan.'); })}>PDF (print)</button>
+      </div>
+      <h5>Wall schedule</h5>
+      <div className="actions">
+        <button disabled={!!busy} onClick={() => run('csv', async () => { const { wallScheduleCsv } = await import('../io/schedule'); await saveFile(`${base}-walls.csv`, wallScheduleCsv(p), 'text/csv'); })}>CSV</button>
+      </div>
+      <h5>3D model</h5>
+      <div className="actions">
+        <button disabled={!!busy} onClick={() => run('glb', async () => { const sc = scene(); if (!sc) throw new Error('Open the 3D view once first.'); const m = await import('../io/model3d'); await saveFile(`${base}.glb`, await m.exportGlb(m.collectExportItems(sc)), 'model/gltf-binary'); })}>GLB</button>
+        <button disabled={!!busy} onClick={() => run('dae', async () => { const sc = scene(); if (!sc) throw new Error('Open the 3D view once first.'); const m = await import('../io/model3d'); await saveFile(`${base}-sketchup.zip`, await m.exportDaeZip(m.collectExportItems(sc), p.name), 'application/zip'); })}>SketchUp (.dae)</button>
+      </div>
+      {busy && <p className="note">Exporting…</p>}
+      <p className="note">3D exports include what is showing now. Turn on the roof and every floor first for the whole house.</p>
+      {void close}
+    </div>
   );
 }

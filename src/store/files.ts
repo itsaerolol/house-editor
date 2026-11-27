@@ -1,7 +1,7 @@
 import { isTouch } from '../ui/device';
 
 /** Hand a file to the person: the share sheet on phones (Save to Files), a download elsewhere. */
-export async function saveFile(name: string, text: string, type = 'application/json'): Promise<'shared' | 'downloaded' | 'cancelled'> {
+export async function saveFile(name: string, text: string | Blob, type = 'application/json'): Promise<'shared' | 'downloaded' | 'cancelled'> {
   const nav = navigator as Navigator & { canShare?: (d: { files: File[] }) => boolean };
   try {
     const file = new File([text], name, { type });
@@ -13,7 +13,7 @@ export async function saveFile(name: string, text: string, type = 'application/j
     if ((e as Error)?.name === 'AbortError') return 'cancelled';
   }
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.href = URL.createObjectURL(text instanceof Blob ? text : new Blob([text], { type }));
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
