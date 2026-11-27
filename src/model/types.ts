@@ -117,6 +117,8 @@ export interface OpeningBase {
   /** height of opening bottom above the wall's floor */
   sill: number;
   frameMaterialId: Id;
+  /** arched head: the arc rises this far above the springline (width / 2 is a half round); the top of the arc is sill + height */
+  arch?: number;
   locked?: boolean;
   hidden?: boolean;
 }
@@ -127,13 +129,17 @@ export interface Door extends OpeningBase {
   kind: 'door';
   style: DoorStyle;
   hinge: 'start' | 'end';
+  /** fixed glass light over the leaf, this tall (part of the height) */
+  transom?: number;
+  /** sliding: number of panels (2 to 4); garage: number of bays across */
+  panels?: number;
   /** mirror the swing to the other side of the wall (default opens toward the exterior side) */
   swingFlip?: boolean;
   open: boolean;
   leafMaterialId: Id;
 }
 
-export type WindowStyle = 'fixed' | 'casement' | 'transom';
+export type WindowStyle = 'fixed' | 'casement' | 'transom' | 'vent';
 
 export interface Window extends OpeningBase {
   kind: 'window';

@@ -79,16 +79,20 @@ export function buildWallColumns(
       a1: Math.max(0, Math.min(len, o.offset + o.width)),
       y0: Math.max(base, level.elevation + o.sill),
       y1: level.elevation + o.sill + o.height,
+      arch: o.arch && o.arch > 1e-4 ? Math.min(o.arch, o.height) : 0,
     }))
     .filter((o) => o.a1 - o.a0 > 1e-4 && o.y1 - o.y0 > 1e-4);
 
   // horizontal heights a sloped top may cross
   const H = new Set<number>([base]);
   for (const b of [...bandsA, ...bandsB]) for (const v of [b.lo, b.hi]) if (Number.isFinite(v)) H.add(v);
-  for (const o of opsR) H.add(o.y0), H.add(o.y1);
+  for (const o of opsR) H.add(o.y0), H.add(o.y1), o.arch && H.add(o.y1 - o.arch);
   if (cutY !== undefined) H.add(cutY);
 
-  let xs = [0, len, ...prof.map((p) => p.a).filter((a) => a > 0 && a < len), ...opsR.flatMap((o) => [o.a0, o.a1])];
+  // arched heads are cut in slices so each column sees a straight piece of the arc
+  const ARCH_SLICES = 16;
+  const archCols = opsR.filter((o) => o.arch).flatMap((o) => Array.from({ length: ARCH_SLICES - 1 }, (_, k) => o.a0 + ((o.a1 - o.a0) * (k + 1)) / ARCH_SLICES));
+  let xs = [0, len, ...prof.map((p) => p.a).filter((a) => a > 0 && a < len), ...opsR.flatMap((o) => [o.a0, o.a1]), ...archCols];
   xs = [...new Set(xs.map((x) => Math.round(x * 1e7) / 1e7))].sort((a, b) => a - b);
   const extra: number[] = [];
   for (let i = 0; i + 1 < xs.length; i++) {
@@ -100,9 +104,19 @@ export function buildWallColumns(
   }
   xs = [...new Set([...xs, ...extra].map((x) => Math.round(x * 1e7) / 1e7))].sort((a, b) => a - b);
 
+  const headAt = (o: (typeof opsR)[number], a: number) => {
+    if (!o.arch) return o.y1;
+    const w = o.a1 - o.a0;
+    const r = o.arch;
+    const R = (w * w) / 4 / (2 * r) + r / 2;
+    const mid = (o.a0 + o.a1) / 2;
+    const d = Math.min(Math.abs(a - mid), w / 2);
+    return o.y1 - R + Math.sqrt(Math.max(0, R * R - d * d));
+  };
   const mb = new MeshBuilder();
   const n = xs.length - 1;
-  type Iv = { lo: number; hi: number | 'top' };
+  /** bottom of a solid piece: flat, or the underside of an arch (values at the column's two edges) */
+  type Iv = { lo: number; lo2?: number; hi: number | 'top' };
   const solidAt = (c0: number, c1: number): Iv[] => {
     const mid = (c0 + c1) / 2;
     const tm = top(mid);
@@ -118,7 +132,9 @@ export function buildWallColumns(
           continue;
         }
         if (o.y0 > iv.lo + 1e-6) next.push({ lo: iv.lo, hi: o.y0 });
-        if (o.y1 < hiV - 1e-6) next.push({ lo: o.y1, hi: iv.hi });
+        const h0 = headAt(o, c0);
+        const h1 = headAt(o, c1);
+        if (Math.max(h0, h1) < hiV - 1e-6) next.push(o.arch ? { lo: h0, lo2: h1, hi: iv.hi } : { lo: o.y1, hi: iv.hi });
       }
       ivs = next;
     }
@@ -129,8 +145,12 @@ export function buildWallColumns(
     const s = side === 'A' ? h : -h;
     const out: V3 = side === 'A' ? [nx, 0, nz] : [-nx, 0, -nz];
     for (const iv of ivs) {
+      const loA = iv.lo;
+      const loB = iv.lo2 ?? iv.lo;
       for (const b of side === 'A' ? bandsA : bandsB) {
-        const lo = Math.max(iv.lo, b.lo);
+        const lo = Math.max(Math.min(loA, loB), b.lo);
+        const l0 = Math.max(loA, b.lo);
+        const l1 = Math.max(loB, b.lo);
         const ivHi = iv.hi === 'top' ? tmid : iv.hi;
         if (b.hi <= lo + 1e-7 || ivHi <= lo + 1e-7) continue;
         const sloped = iv.hi === 'top' && b.hi >= tmid - 1e-7;
@@ -139,7 +159,8 @@ export function buildWallColumns(
         const ya1 = sloped ? top(a0) : hiFlat;
         const yb1 = sloped ? top(a1) : hiFlat;
         if (Math.max(ya1, yb1) <= lo + 1e-7) continue;
-        mb.quad(b.m, [P(a0, s, y0a), P(a1, s, y0a), P(a1, s, Math.max(yb1, lo)), P(a0, s, Math.max(ya1, lo))], out);
+        void y0a;
+        mb.quad(b.m, [P(a0, s, l0), P(a1, s, l1), P(a1, s, Math.max(yb1, l1)), P(a0, s, Math.max(ya1, l0))], out);
       }
     }
   };
@@ -165,7 +186,10 @@ export function buildWallColumns(
     // undersides above openings and tops of sills
     for (let k = 0; k < ivs.length; k++) {
       const iv = ivs[k];
-      if (iv.lo > base + 1e-6) mb.quad(CAP, [P(c0, -h, iv.lo), P(c1, -h, iv.lo), P(c1, h, iv.lo), P(c0, h, iv.lo)], [0, -1, 0]);
+      if (iv.lo > base + 1e-6) {
+        const l1 = iv.lo2 ?? iv.lo;
+        mb.quad(CAP, [P(c0, -h, iv.lo), P(c1, -h, l1), P(c1, h, l1), P(c0, h, iv.lo)], [0, -1, 0]);
+      }
       if (iv.hi !== 'top' && k === ivs.length - 1) mb.quad(CAP, [P(c0, -h, iv.hi), P(c1, -h, iv.hi), P(c1, h, iv.hi), P(c0, h, iv.hi)], [0, 1, 0]);
       else if (iv.hi !== 'top' && ivs[k + 1] && ivs[k + 1].lo > iv.hi + 1e-6) mb.quad(CAP, [P(c0, -h, iv.hi), P(c1, -h, iv.hi), P(c1, h, iv.hi), P(c0, h, iv.hi)], [0, 1, 0]);
     }
@@ -174,7 +198,7 @@ export function buildWallColumns(
   // jambs: the sides of each opening through the wall
   for (const o of opsR) {
     for (const [a, dir] of [[o.a0, 1], [o.a1, -1]] as const) {
-      const y1 = Math.min(o.y1, top(a));
+      const y1 = Math.min(o.arch ? o.y1 - o.arch : o.y1, top(a));
       if (y1 <= o.y0 + 1e-6) continue;
       mb.quad(CAP, [P(a, -h, o.y0), P(a, h, o.y0), P(a, h, y1), P(a, -h, y1)], [tx * dir, 0, tz * dir]);
     }

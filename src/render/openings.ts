@@ -145,11 +145,90 @@ function panelLeaf(
 
 /* ------------------------------------------------------------------ door types */
 
+/* ------------------------------------------------------------------ arches */
+
+/** Circular arc through the two spring points and the apex: height above the springline at local x. */
+function arcRise(W: number, r: number, x: number): number {
+  if (r <= 1e-4) return 0;
+  const R = (W * W) / 4 / (2 * r) + r / 2;
+  const d = Math.min(Math.abs(x), W / 2);
+  return Math.sqrt(Math.max(0, R * R - d * d)) - (R - r);
+}
+
+/** A frame band following an arc (short straight boxes), from the springline at `y`. */
+function arcBand(W: number, r: number, y: number, z: number, depth: number, size: number, slot: Slot, n = 14): Part[] {
+  const out: Part[] = [];
+  for (let i = 0; i < n; i++) {
+    const xa = -W / 2 + (W * i) / n;
+    const xb = -W / 2 + (W * (i + 1)) / n;
+    const ya = y + arcRise(W, r, xa);
+    const yb = y + arcRise(W, r, xb);
+    const len = Math.hypot(xb - xa, yb - ya) + 0.004;
+    out.push(box((xa + xb) / 2, (ya + yb) / 2 - size / 2, z, len, size, depth, slot, { r: [0, 0, Math.atan2(yb - ya, xb - xa)] }));
+  }
+  return out;
+}
+
+/** Glass (or slats) filling the arched head: vertical strips under the arc. */
+function arcFill(W: number, r: number, y: number, z: number, depth: number, slot: Slot, n = 16): Part[] {
+  const out: Part[] = [];
+  for (let i = 0; i < n; i++) {
+    const xa = -W / 2 + (W * i) / n;
+    const xb = -W / 2 + (W * (i + 1)) / n;
+    const h = Math.min(arcRise(W, r, xa), arcRise(W, r, xb));
+    if (h < 0.005) continue;
+    out.push(box((xa + xb) / 2, y + h / 2, z, xb - xa + 0.001, h, depth, slot));
+  }
+  return out;
+}
+
+/** Louvered vent (gable vent): frame and angled slats, optionally under an arch. */
+function ventParts(W: number, H: number, T: number, r: number): Part[] {
+  const out: Part[] = [];
+  const spring = H - r;
+  const fz = -T * 0.2;
+  out.push(...jambs(W, spring, T, 'primary'));
+  if (r > 1e-4) out.push(...arcBand(W, r, spring, fz, T * 0.6, 0.05, 'primary'));
+  else out.push(box(0, H - 0.025, fz, W, 0.05, T * 0.6, 'primary'));
+  out.push(box(0, 0.025, fz, W, 0.05, T * 0.6, 'primary'));
+  // slats: shorter near the top of an arch
+  const pitch = 0.07;
+  for (let y = 0.08; y < H - 0.04; y += pitch) {
+    const half = y <= spring ? W / 2 - 0.05 : Math.max(0, (() => {
+      // width of the arch at this height
+      const R = (W * W) / 4 / (2 * r) + r / 2;
+      const yy = y - spring + (R - r);
+      return Math.sqrt(Math.max(0, R * R - yy * yy)) - 0.05;
+    })());
+    if (half < 0.04) continue;
+    out.push(box(0, y, fz, half * 2, 0.012, 0.08, 'primary', { r: [0.6, 0, 0] }));
+  }
+  out.push(box(0, H / 2, fz + 0.05, W - 0.08, H - 0.08, 0.004, 'rubber', { tint: [0.12, 0.12, 0.12] }));
+  return out;
+}
+
 function doorParts(op: Door, T: number, q: number): Part[] {
   const W = op.width;
-  const H = op.height;
+  const arch = Math.max(0, Math.min(op.arch ?? 0, op.height * 0.6));
+  const transom = Math.max(0, Math.min(op.transom ?? 0, op.height * 0.5));
+  // the leaf fills the rectangle under the head unit (arch and / or transom)
+  const H = op.height - arch - transom;
   const parts: Part[] = [];
   const ext = op.leafMaterialId === 'door-entry' || op.style === 'double' || op.style === 'sliding' || op.style === 'garage';
+  if (arch > 0 || transom > 0) {
+    const fz = 0;
+    // transom bar, glass and the arched head above it
+    parts.push(box(0, H + 0.03, fz, W, 0.06, T, 'primary'));
+    if (transom > 0.08) {
+      parts.push(box(0, H + transom / 2 + 0.03, fz, W - 2 * JAMB, transom - 0.06, 0.008, 'glass'));
+      for (const sx of [-1, 1]) parts.push(box(sx * (W / 2 - JAMB / 2), H + transom / 2, fz, JAMB, transom, T, 'primary', { gv: true }));
+    }
+    if (arch > 0) {
+      parts.push(...arcBand(W, arch, H + transom, fz, T, JAMB + 0.02, 'primary'));
+      parts.push(...arcFill(W - 2 * JAMB, Math.max(0.01, arch - JAMB), H + transom, fz, 0.008, 'glass'));
+      for (const side of [-1, 1]) parts.push(...arcBand(W + 2 * CAS, arch + CAS, H + transom, side * (T / 2 + CAST / 2), CAST, CAS, side < 0 ? 'primary' : 'accent'));
+    } else for (const side of [-1, 1]) parts.push(box(0, H + transom + 0.05, side * (T / 2 + CAST / 2), W + 2 * CAS, 0.1, CAST, side < 0 ? 'primary' : 'accent'));
+  }
   // casing: exterior doors get the frame material outside, trim inside
   parts.push(...casing(W, H, T, 'primary'));
   parts.push(...jambs(W, H, T, 'primary'));
@@ -162,47 +241,14 @@ function doorParts(op: Door, T: number, q: number): Part[] {
   const ly = ext ? 0.024 : 0.01;
   const lift = (ps: Part[]) => ps.map((p) => (p.s === 'tube' ? { ...p, path: p.path.map(([a, b, c]) => [a, b + ly, c] as [number, number, number]) } : { ...p, p: [p.p[0], p.p[1] + ly, p.p[2]] as [number, number, number] }));
   if (op.style === 'garage') {
-    // carriage-house: two visual halves, crossbucks, a top row of lites, section joints
-    const leaf: Part[] = [];
-    const half = (lx1 - lx0) / 2;
-    leaf.push(box(0, LH / 2, 0, lx1 - lx0, LH, 0.04, 'secondary', { gv: true, tint: [0.72, 0.72, 0.72] }));
-    const winY = LH * 0.78;
-    for (const sx of [-1, 1]) {
-      const hx0 = sx < 0 ? lx0 : 0;
-      const hx1 = sx < 0 ? 0 : lx1;
-      const fz = -0.032;
-      const fr = 0.09;
-      // frame boards on the outside face
-      leaf.push(box((hx0 + hx1) / 2, LH - fr / 2, fz, hx1 - hx0, fr, 0.026, 'secondary'));
-      leaf.push(box((hx0 + hx1) / 2, fr / 2, fz, hx1 - hx0, fr, 0.026, 'secondary'));
-      leaf.push(box((hx0 + hx1) / 2, winY - 0.03, fz, hx1 - hx0, 0.06, 0.026, 'secondary'));
-      leaf.push(box(hx0 + fr / 2, LH / 2, fz, fr, LH, 0.026, 'secondary', { gv: true }));
-      leaf.push(box(hx1 - fr / 2, LH / 2, fz, fr, LH, 0.026, 'secondary', { gv: true }));
-      // crossbuck
-      const bx0 = hx0 + fr;
-      const bx1 = hx1 - fr;
-      const by0 = fr;
-      const by1 = winY - 0.06;
-      const ang = Math.atan2(by1 - by0, bx1 - bx0);
-      const len = Math.hypot(bx1 - bx0, by1 - by0);
-      leaf.push(box((bx0 + bx1) / 2, (by0 + by1) / 2, fz, len, 0.09, 0.026, 'secondary', { r: [0, 0, ang] }));
-      leaf.push(box((bx0 + bx1) / 2, (by0 + by1) / 2, fz - 0.003, len, 0.09, 0.026, 'secondary', { r: [0, 0, -ang] }));
-      // three lites with muntin dividers
-      const lw = (bx1 - bx0) / 3;
-      for (let k = 0; k < 3; k++) {
-        const xa = bx0 + k * lw;
-        leaf.push(box(xa + lw / 2, (winY + LH - fr) / 2, -0.02, lw - 0.03, LH - fr - winY - 0.02, 0.006, 'glass'));
-        leaf.push(box(xa + lw / 2, (winY + LH - fr) / 2, -0.004, lw - 0.03, LH - fr - winY - 0.02, 0.03, 'rubber', { tint: [0.35, 0.35, 0.35] }));
-        if (k > 0) leaf.push(box(xa, (winY + LH - fr) / 2, fz - 0.002, 0.04, LH - fr - winY, 0.016, 'secondary', { gv: true }));
-      }
-      // pull handles
-      leaf.push(rbox(sx * half * 0.6, LH * 0.33, fz - 0.03, 0.18, 0.02, 0.02, 0.006, 'metal'));
-      for (const e of [-1, 1]) leaf.push(rod([sx * half * 0.6 + e * 0.08, LH * 0.33, fz - 0.005], [sx * half * 0.6 + e * 0.08, LH * 0.33, fz - 0.03], 0.012, 'metal'));
+    // carriage-house: each bay has two visual halves, crossbucks, a top row of lites, section joints
+    const bays = Math.max(1, op.panels ?? Math.round((lx1 - lx0) / 2.7));
+    const bw = (lx1 - lx0 - (bays - 1) * 0.15) / bays;
+    for (let b = 0; b < bays; b++) {
+      const bx0 = lx0 + b * (bw + 0.15);
+      if (b > 0) parts.push(box(bx0 - 0.075, LH / 2 + ly, 0, 0.15, LH, T, 'primary', { gv: true }));
+      parts.push(...lift(garageBay(bx0, bx0 + bw, LH)));
     }
-    leaf.push(box(0, LH / 2, -0.026, 0.07, LH, 0.016, 'secondary', { gv: true }));
-    // section joints
-    for (let k = 1; k < 4; k++) leaf.push(box(0, (LH * k) / 4, -0.0205, lx1 - lx0, 0.006, 0.002, 'rubber', { tint: [0.6, 0.6, 0.6] }));
-    parts.push(...lift(leaf));
     return parts;
   }
   if (op.style === 'sliding') {
@@ -218,7 +264,14 @@ function doorParts(op: Door, T: number, q: number): Part[] {
       if (handle) for (const s of [1, -1]) out.push(rbox(xa + 0.04, LH * 0.48, z + s * 0.032, 0.022, 0.26, 0.014, 0.006, 'metal'));
       return out;
     };
-    parts.push(...lift([...pane(lx0, mid + 0.03, -0.028, false), ...pane(mid - 0.03, lx1, 0.028, true)]));
+    const np = Math.max(2, Math.min(4, op.panels ?? 2));
+    if (np === 2) parts.push(...lift([...pane(lx0, mid + 0.03, -0.028, false), ...pane(mid - 0.03, lx1, 0.028, true)]));
+    else {
+      const pw = (lx1 - lx0) / np;
+      const panes: Part[] = [];
+      for (let k = 0; k < np; k++) panes.push(...pane(lx0 + k * pw - (k > 0 ? 0.03 : 0), lx0 + (k + 1) * pw + (k < np - 1 ? 0.03 : 0), k % 2 ? 0.028 : -0.028, k % 2 === 1));
+      parts.push(...lift(panes));
+    }
     parts.push(box(0, LH + ly + 0.004, 0, lx1 - lx0, 0.012, 0.11, 'secondary'));
     return parts;
   }
@@ -256,29 +309,85 @@ function doorParts(op: Door, T: number, q: number): Part[] {
   return parts;
 }
 
+/** One carriage-house garage bay between x0 and x1 (local, before the sill lift). */
+function garageBay(lx0: number, lx1: number, LH: number): Part[] {
+  const leaf: Part[] = [];
+  const half = (lx1 - lx0) / 2;
+  const cx = (lx0 + lx1) / 2;
+  leaf.push(box(cx, LH / 2, 0, lx1 - lx0, LH, 0.04, 'secondary', { gv: true, tint: [0.72, 0.72, 0.72] }));
+  const winY = LH * 0.78;
+  for (const sx of [-1, 1]) {
+    const hx0 = sx < 0 ? lx0 : cx;
+    const hx1 = sx < 0 ? cx : lx1;
+    const fz = -0.032;
+    const fr = 0.09;
+    leaf.push(box((hx0 + hx1) / 2, LH - fr / 2, fz, hx1 - hx0, fr, 0.026, 'secondary'));
+    leaf.push(box((hx0 + hx1) / 2, fr / 2, fz, hx1 - hx0, fr, 0.026, 'secondary'));
+    leaf.push(box((hx0 + hx1) / 2, winY - 0.03, fz, hx1 - hx0, 0.06, 0.026, 'secondary'));
+    leaf.push(box(hx0 + fr / 2, LH / 2, fz, fr, LH, 0.026, 'secondary', { gv: true }));
+    leaf.push(box(hx1 - fr / 2, LH / 2, fz, fr, LH, 0.026, 'secondary', { gv: true }));
+    const bx0 = hx0 + fr;
+    const bx1 = hx1 - fr;
+    const by0 = fr;
+    const by1 = winY - 0.06;
+    const ang = Math.atan2(by1 - by0, bx1 - bx0);
+    const len = Math.hypot(bx1 - bx0, by1 - by0);
+    leaf.push(box((bx0 + bx1) / 2, (by0 + by1) / 2, fz, len, 0.09, 0.026, 'secondary', { r: [0, 0, ang] }));
+    leaf.push(box((bx0 + bx1) / 2, (by0 + by1) / 2, fz - 0.003, len, 0.09, 0.026, 'secondary', { r: [0, 0, -ang] }));
+    const lw = (bx1 - bx0) / 3;
+    for (let k = 0; k < 3; k++) {
+      const xa = bx0 + k * lw;
+      leaf.push(box(xa + lw / 2, (winY + LH - fr) / 2, -0.02, lw - 0.03, LH - fr - winY - 0.02, 0.006, 'glass'));
+      leaf.push(box(xa + lw / 2, (winY + LH - fr) / 2, -0.004, lw - 0.03, LH - fr - winY - 0.02, 0.03, 'rubber', { tint: [0.35, 0.35, 0.35] }));
+      if (k > 0) leaf.push(box(xa, (winY + LH - fr) / 2, fz - 0.002, 0.04, LH - fr - winY, 0.016, 'secondary', { gv: true }));
+    }
+    leaf.push(rbox(cx + sx * half * 0.6, LH * 0.33, fz - 0.03, 0.18, 0.02, 0.02, 0.006, 'metal'));
+    for (const e of [-1, 1]) leaf.push(rod([cx + sx * half * 0.6 + e * 0.08, LH * 0.33, fz - 0.005], [cx + sx * half * 0.6 + e * 0.08, LH * 0.33, fz - 0.03], 0.012, 'metal'));
+  }
+  leaf.push(box(cx, LH / 2, -0.026, 0.07, LH, 0.016, 'secondary', { gv: true }));
+  for (let k = 1; k < 4; k++) leaf.push(box(cx, (LH * k) / 4, -0.0205, lx1 - lx0, 0.006, 0.002, 'rubber', { tint: [0.6, 0.6, 0.6] }));
+  return leaf;
+}
+
 /* ------------------------------------------------------------------ windows */
 
 function windowParts(op: Window, T: number): Part[] {
   const W = op.width;
-  const H = op.height;
+  const arch = Math.max(0, Math.min(op.arch ?? 0, op.height * 0.9));
+  if (op.style === 'vent') return ventParts(W, op.height, T, arch);
+  // the rectangular unit sits under the arched head
+  const H = op.height - arch;
   const parts: Part[] = [];
+  if (arch > 0) {
+    const fz = -T * 0.2;
+    parts.push(...arcBand(W - 0.04, arch, H, fz, 0.11, 0.045, 'primary'));
+    parts.push(...arcFill(W - 0.13, Math.max(0.01, arch - 0.045), H, fz, 0.008, 'glass'));
+    // trim follows the arch outside and in
+    parts.push(...arcBand(W + 2 * CAS, arch + CAS, H, -(T / 2 + CAST / 2), CAST, CAS, 'primary'));
+    parts.push(...arcBand(W + 2 * CAS, arch + CAS, H, T / 2 + CAST / 2, CAST, CAS, 'accent'));
+    parts.push(...arcBand(W, arch, H, 0, T, 0.02, 'accent'));
+  }
   // the opening sits at op.sill; build from y=0 and lift later
   // exterior trim (outside face -z) with drip cap, interior casing, stool and apron
   const zo = -(T / 2 + CAST / 2);
   const zi = T / 2 + CAST / 2;
   for (const sx of [-1, 1]) parts.push(rbox(sx * (W / 2 + CAS / 2), H / 2, zo, CAS, H + 0.02, CAST, 0.003, 'primary', { gv: true }));
-  parts.push(rbox(0, H + 0.055, zo, W + 2 * CAS, 0.11, CAST, 0.003, 'primary'));
-  parts.push(rbox(0, H + 0.118, zo - 0.012, W + 2 * CAS + 0.04, 0.016, CAST + 0.03, 0.004, 'primary'));
+  if (!arch) {
+    parts.push(rbox(0, H + 0.055, zo, W + 2 * CAS, 0.11, CAST, 0.003, 'primary'));
+    parts.push(rbox(0, H + 0.118, zo - 0.012, W + 2 * CAS + 0.04, 0.016, CAST + 0.03, 0.004, 'primary'));
+  }
   parts.push(rbox(0, -0.03, zo - 0.015, W + 2 * CAS + 0.03, 0.04, CAST + 0.04, 0.004, 'primary'));
   for (const sx of [-1, 1]) parts.push(rbox(sx * (W / 2 + CAS / 2), H / 2, zi, CAS, H, CAST, 0.003, 'accent', { gv: true }));
-  parts.push(rbox(0, H + 0.055, zi, W + 2 * CAS, 0.11, CAST, 0.003, 'accent'));
-  parts.push(rbox(0, H + 0.12, zi + 0.006, W + 2 * CAS + 0.03, 0.02, CAST + 0.012, 0.004, 'accent'));
+  if (!arch) {
+    parts.push(rbox(0, H + 0.055, zi, W + 2 * CAS, 0.11, CAST, 0.003, 'accent'));
+    parts.push(rbox(0, H + 0.12, zi + 0.006, W + 2 * CAS + 0.03, 0.02, CAST + 0.012, 0.004, 'accent'));
+  }
   parts.push(rbox(0, -0.012, T / 2 - 0.02, W + 2 * CAS + 0.04, 0.025, 0.1, 0.006, 'accent'));
   parts.push(rbox(0, -0.07, zi, W + 2 * CAS - 0.02, 0.09, CAST, 0.003, 'accent'));
   // jamb extensions (deep returns), lined with the interior trim
   parts.push(box(-W / 2 + 0.01, H / 2, 0, 0.02, H, T, 'accent', { gv: true }));
   parts.push(box(W / 2 - 0.01, H / 2, 0, 0.02, H, T, 'accent', { gv: true }));
-  parts.push(box(0, H - 0.01, 0, W, 0.02, T, 'accent'));
+  if (!arch) parts.push(box(0, H - 0.01, 0, W, 0.02, T, 'accent'));
   parts.push(box(0, 0.01, 0, W, 0.02, T, 'accent'));
   // window unit: frame set toward the outside, sash(es), glass, simulated divided lites both faces
   const fz = -T * 0.2;

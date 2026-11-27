@@ -210,6 +210,7 @@ export function Inspector() {
             <LengthField label="Height" value={o.height} min={0.15} onCommit={(v) => up({ height: v }, 'op-h')} />
           </div>
           <LengthField label="Sill height" value={o.sill} min={0} onCommit={(v) => up({ sill: v }, 'op-s')} />
+          <LengthField label="Arch rise (0 = square head)" value={o.arch ?? 0} min={0} onCommit={(v) => up({ arch: v > 0 ? Math.min(v, o.height) : undefined }, 'op-arch')} />
           {o.kind === 'door' ? (
             <>
               <label className="field">
@@ -237,6 +238,9 @@ export function Inspector() {
                   <option value="start">Start of wall</option>
                 </select>
               </label>
+              {o.style !== 'garage' && o.style !== 'cased' && <LengthField label="Transom above (0 = none)" value={o.transom ?? 0} min={0} onCommit={(v) => up({ transom: v > 0 ? v : undefined }, 'op-tr')} />}
+              {o.style === 'sliding' && <IntField label="Panels" value={o.panels ?? 2} min={2} max={4} onCommit={(v) => up({ panels: v })} />}
+              {o.style === 'garage' && <IntField label="Bays across" value={o.panels ?? Math.max(1, Math.round(o.width / 2.7))} min={1} max={4} onCommit={(v) => up({ panels: v })} />}
               <Check label="Open (passable)" checked={o.open || o.style === 'cased'} onChange={(x) => up({ open: x })} title="Closed doors block the walkthrough" />
               <MaterialSelect label="Leaf" value={o.leafMaterialId} onChange={(id) => up({ leafMaterialId: id })} />
             </>
@@ -250,6 +254,7 @@ export function Inspector() {
                       ['casement', 'Casement'],
                       ['fixed', 'Picture'],
                       ['transom', 'Transom'],
+                      ['vent', 'Vent (louvered)'],
                     ] as const
                   ).map(([x, l]) => (
                     <option key={x} value={x}>

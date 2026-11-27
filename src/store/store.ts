@@ -43,7 +43,7 @@ interface Store {
   tool: Tool;
   placing: Placing | null;
   doorStyle: 'single' | 'double' | 'sliding' | 'garage' | 'cased';
-  windowStyle: 'fixed' | 'casement' | 'transom';
+  windowStyle: 'fixed' | 'casement' | 'transom' | 'vent';
   save: { status: SaveStatus; at: number | null; message?: string };
   toasts: Toast[];
   dialog: null | 'reset' | 'import-error' | 'help' | 'export';

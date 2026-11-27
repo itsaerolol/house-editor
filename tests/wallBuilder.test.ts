@@ -66,3 +66,15 @@ describe('column wall builder', () => {
     expect(b.geometry.boundingBox!.max.y).toBeCloseTo(1.2, 5);
   });
 });
+
+describe('arched openings', () => {
+  it('a half-round head removes the rectangle plus the half disc from each face', () => {
+    const w = 1;
+    const op: Opening = { id: 'o', kind: 'window', wallId: 'w', offset: 1.5, width: w, height: 1.5, sill: 0.8, frameMaterialId: 'f', style: 'fixed', muntinCols: 1, muntinRows: 1, arch: 0.5 };
+    const a = areas(W(), [op]);
+    const removed = 12 - a.fa;
+    // 16 straight slices under-cut a true circle very slightly
+    expect(removed).toBeGreaterThan(w * 1.0 + Math.PI * 0.25 / 2 - 0.01);
+    expect(removed).toBeLessThan(w * 1.0 + Math.PI * 0.25 / 2 + 1e-6);
+  });
+});
