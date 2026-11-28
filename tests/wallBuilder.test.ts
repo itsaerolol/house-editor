@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { buildWall } from '../src/render/builders';
 import type { Level, Opening, Wall } from '../src/model/types';
+import { validateOpening } from '../src/model/validate';
 
 const level: Level = { id: 'L', name: 'L', elevation: 0, ceilingHeight: 3, slabThickness: 0.3 };
 const levels = { L: level };
@@ -76,5 +77,24 @@ describe('arched openings', () => {
     // 16 straight slices under-cut a true circle very slightly
     expect(removed).toBeGreaterThan(w * 1.0 + Math.PI * 0.25 / 2 - 0.01);
     expect(removed).toBeLessThan(w * 1.0 + Math.PI * 0.25 / 2 + 1e-6);
+  });
+});
+
+describe('raked openings', () => {
+  const bare = (o: Partial<Opening> = {}): Opening =>
+    ({ id: 'o', kind: 'door', wallId: 'w', offset: 0.5, width: 3, height: 2.5, sill: 0, frameMaterialId: 'f', style: 'open', hinge: 'start', open: true, leafMaterialId: 'l', headRake: -1.5, ...o }) as Opening;
+  it('a raked head under a raked top leaves the wedge of wall between them', () => {
+    const wall = W({ height: 3, heightEnd: 2 });
+    const a = areas(wall, [bare()]);
+    // whole face 10, less the opening 3 x (2.5 + 1.0) / 2
+    expect(a.fa).toBeCloseTo(10 - 5.25, 5);
+    expect(a.fb).toBeCloseTo(10 - 5.25, 5);
+  });
+  it('validation follows the rake along the whole head', () => {
+    const wall = W({ height: 3, heightEnd: 2 });
+    expect(validateOpening(bare(), wall, level, levels, [])).toEqual([]);
+    // a level head that fits at the start pokes through the lower end
+    expect(validateOpening(bare({ headRake: 0 }), wall, level, levels, []).join()).toMatch(/above the wall/);
+    expect(validateOpening(bare({ height: 2.95 }), wall, level, levels, []).join()).toMatch(/above the wall top/);
   });
 });

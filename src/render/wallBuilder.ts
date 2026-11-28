@@ -80,6 +80,7 @@ export function buildWallColumns(
       y0: Math.max(base, level.elevation + o.sill),
       y1: level.elevation + o.sill + o.height,
       arch: o.arch && o.arch > 1e-4 ? Math.min(o.arch, o.height) : 0,
+      rake: o.headRake ?? 0,
     }))
     .filter((o) => o.a1 - o.a0 > 1e-4 && o.y1 - o.y0 > 1e-4);
 
@@ -105,6 +106,7 @@ export function buildWallColumns(
   xs = [...new Set([...xs, ...extra].map((x) => Math.round(x * 1e7) / 1e7))].sort((a, b) => a - b);
 
   const headAt = (o: (typeof opsR)[number], a: number) => {
+    if (o.rake) return o.y1 + (o.rake * Math.max(0, Math.min(1, (a - o.a0) / (o.a1 - o.a0))));
     if (!o.arch) return o.y1;
     const w = o.a1 - o.a0;
     const r = o.arch;
@@ -127,14 +129,18 @@ export function buildWallColumns(
       const next: Iv[] = [];
       for (const iv of ivs) {
         const hiV = iv.hi === 'top' ? tm : iv.hi;
-        if (o.y1 <= iv.lo || o.y0 >= hiV) {
+        if (Math.max(o.y1, o.y1 + o.rake) <= iv.lo || o.y0 >= hiV) {
           next.push(iv);
           continue;
         }
         if (o.y0 > iv.lo + 1e-6) next.push({ lo: iv.lo, hi: o.y0 });
         const h0 = headAt(o, c0);
         const h1 = headAt(o, c1);
-        if (Math.max(h0, h1) < hiV - 1e-6) next.push(o.arch ? { lo: h0, lo2: h1, hi: iv.hi } : { lo: o.y1, hi: iv.hi });
+        // a raked head under a raked top: solid wherever the head is below the top at either edge of the column
+        const hi0 = iv.hi === 'top' ? top(c0) : iv.hi;
+        const hi1 = iv.hi === 'top' ? top(c1) : iv.hi;
+        const some = o.rake ? h0 < hi0 - 1e-6 || h1 < hi1 - 1e-6 : Math.max(h0, h1) < hiV - 1e-6;
+        if (some) next.push(o.arch || o.rake ? { lo: Math.max(Math.min(h0, hi0), iv.lo), lo2: Math.max(Math.min(h1, hi1), iv.lo), hi: iv.hi } : { lo: o.y1, hi: iv.hi });
       }
       ivs = next;
     }
@@ -198,7 +204,7 @@ export function buildWallColumns(
   // jambs: the sides of each opening through the wall
   for (const o of opsR) {
     for (const [a, dir] of [[o.a0, 1], [o.a1, -1]] as const) {
-      const y1 = Math.min(o.arch ? o.y1 - o.arch : o.y1, top(a));
+      const y1 = Math.min(o.arch ? o.y1 - o.arch : headAt(o, a), top(a));
       if (y1 <= o.y0 + 1e-6) continue;
       mb.quad(CAP, [P(a, -h, o.y0), P(a, h, o.y0), P(a, h, y1), P(a, -h, y1)], [tx * dir, 0, tz * dir]);
     }

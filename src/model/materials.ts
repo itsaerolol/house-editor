@@ -16,6 +16,7 @@ const m = (
 export const MATERIAL_LIST: MaterialDefinition[] = [
   // exterior
   m('siding-black', 'Black board & batten', 'siding', '#2a2b2d', 0.8, 0, 'siding', 1.2),
+  m('siding-white', 'White board & batten', 'siding', '#e9e6df', 0.8, 0, 'siding', 1.2),
   m('stone-dark', 'Dark ledge stone', 'stone', '#6a6561', 0.95, 0, 'stone', 1.6),
   m('limestone-cream', 'Cream limestone', 'stone', '#e4d9c4', 0.9, 0, 'limestone', 1.8),
   m('brick-red', 'Red brick', 'stone', '#93503a', 0.92, 0, 'brick', 1.2),

@@ -160,7 +160,8 @@ export function ceilingFill(wall: Wall, rooms: Room[], level: Level, levels: Rec
     const c = roomCeiling(room, level, levels);
     if (c.kind === 'flat' && !room.ceiling) continue; // classic rooms: walls already follow the level or topLevelId
     for (const side of [1, -1]) {
-      const off = side * (wall.thickness / 2 + 0.02);
+      // just inside the face: the wall should meet the ceiling at its own face, not a step into the room
+      const off = side * (wall.thickness / 2 + 0.002);
       const at = (a: number): Vec2 => ({ x: wall.start.x + t.x * a + n.x * off, z: wall.start.z + t.z * a + n.z * off });
       // breakpoints: ends, crossings of the room outline, and the ceiling's bend lines
       const xs = new Set<number>([0, L]);

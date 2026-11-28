@@ -169,3 +169,24 @@ describe('underlay calibration', () => {
     expect(calibrate(u, a, a, 1)).toBeNull();
   });
 });
+
+describe('splitting a raked wall', () => {
+  it('each piece keeps the heights the whole wall had there', () => {
+    const base = createStarterProject();
+    const p: Project = { ...base, walls: {}, openings: {}, rooms: {} };
+    p.walls.r = { ...wall('r', 'L1', [0, 0], [6, 0]), height: 2, heightEnd: 5 };
+    p.walls.g = { ...wall('g', 'L1', [0, 3], [6, 3]), topProfile: [[0, 3], [3, 5], [6, 3]] };
+    p.walls.n = wall('n', 'L1', [2, -1], [2, 4]);
+    const next = produce(p, (d) => void splitChanged(d, 'L1', new Set(['n'])));
+    const pieces = Object.values(next.walls).filter((w) => w.id === 'r' || (w.start.z === 0 && w.end.z === 0));
+    const first = pieces.find((w) => w.start.x === 0)!;
+    const second = pieces.find((w) => w.start.x === 2)!;
+    expect(first.height).toBeCloseTo(2, 9);
+    expect(first.heightEnd).toBeCloseTo(3, 9);
+    expect(second.height).toBeCloseTo(3, 9);
+    expect(second.heightEnd).toBeCloseTo(5, 9);
+    const g2 = Object.values(next.walls).find((w) => w.start.z === 3 && w.start.x === 2)!;
+    expect(g2.topProfile![0][1]).toBeCloseTo(3 + (2 / 3) * 2, 9);
+    expect(g2.topProfile!.map((q) => q[1])).toContain(5);
+  });
+});

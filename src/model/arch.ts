@@ -79,7 +79,7 @@ export function computeWallBoxes(
     if (top > y1 + 1e-4) boxes.push({ a0, a1, y0: y1, y1: top, kind: 'solid', mat: 'wall', openingId: o.id });
     if (opts.collision) {
       if (o.kind === 'window') boxes.push({ a0, a1, y0, y1, kind: 'glass', mat: 'wall', openingId: o.id });
-      else if (!o.open && o.style !== 'cased') boxes.push({ a0, a1, y0, y1, kind: 'door', mat: 'wall', openingId: o.id });
+      else if (!o.open && o.style !== 'cased' && o.style !== 'open') boxes.push({ a0, a1, y0, y1, kind: 'door', mat: 'wall', openingId: o.id });
     }
     cursor = a1;
   }

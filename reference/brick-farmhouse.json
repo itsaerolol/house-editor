@@ -1,0 +1,8366 @@
+{
+  "format": "farmhouse-editor.project",
+  "version": 2,
+  "units": "ft",
+  "axes": "x east, y north, z up",
+  "savedAt": "2026-11-28T00:24:18.451Z",
+  "project": {
+    "id": "brick-farmhouse",
+    "name": "Brick Farmhouse",
+    "levelOrder": [
+      "L1",
+      "L2"
+    ],
+    "levels": {
+      "L1": {
+        "id": "L1",
+        "name": "Main level",
+        "floor": 0,
+        "ceiling": 10,
+        "slab": 0.667
+      },
+      "L2": {
+        "id": "L2",
+        "name": "Upper level",
+        "floor": 10.667,
+        "ceiling": 9,
+        "slab": 0.667
+      }
+    },
+    "walls": {
+      "w-001": {
+        "id": "w-001",
+        "name": "M01",
+        "levelId": "L1",
+        "a": [
+          0,
+          0
+        ],
+        "b": [
+          0,
+          11.21
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 10.73,
+        "cladding": {
+          "side": "left",
+          "zones": [
+            {
+              "z0": -0.667,
+              "z1": 3.4999999999999996,
+              "material": "brick-red"
+            }
+          ]
+        },
+        "kind": "exterior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": []
+      },
+      "w-002": {
+        "id": "w-002",
+        "name": "M02",
+        "levelId": "L1",
+        "a": [
+          0,
+          51.53
+        ],
+        "b": [
+          15.958000000000002,
+          51.53
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 10.73,
+        "cladding": {
+          "side": "left",
+          "zones": [
+            {
+              "z0": -0.667,
+              "z1": 3.4999999999999996,
+              "material": "brick-red"
+            }
+          ]
+        },
+        "kind": "exterior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": [
+          {
+            "id": "M02-win-198",
+            "name": "M02 win",
+            "type": "window",
+            "s": 1.98,
+            "width": 12,
+            "sill": 2,
+            "head": 8,
+            "style": "casement",
+            "frame": "frame-black",
+            "muntins": [
+              3,
+              2
+            ]
+          }
+        ]
+      },
+      "w-003": {
+        "id": "w-003",
+        "name": "M03",
+        "levelId": "L1",
+        "a": [
+          15.958000000000002,
+          51.53
+        ],
+        "b": [
+          15.958000000000002,
+          41.527
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 10.73,
+        "kind": "exterior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": []
+      },
+      "w-004": {
+        "id": "w-004",
+        "name": "M04",
+        "levelId": "L1",
+        "a": [
+          15.958000000000002,
+          41.527
+        ],
+        "b": [
+          24.735,
+          41.527
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 11.833,
+        "kind": "exterior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": [
+          {
+            "id": "M04-door-299",
+            "name": "M04 door",
+            "type": "door",
+            "s": 2.992,
+            "width": 3,
+            "sill": 0,
+            "head": 8,
+            "style": "single",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-005": {
+        "id": "w-005",
+        "name": "M05",
+        "levelId": "L1",
+        "a": [
+          40.124,
+          41.527
+        ],
+        "b": [
+          51.43,
+          52.833
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 10.271,
+        "kind": "exterior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": [
+          {
+            "id": "M05-win-175",
+            "name": "M05 win",
+            "type": "window",
+            "s": 1.7499999999999998,
+            "width": 11.75,
+            "sill": 2.5,
+            "head": 8,
+            "style": "casement",
+            "frame": "frame-black",
+            "muntins": [
+              3,
+              2
+            ]
+          }
+        ]
+      },
+      "w-006": {
+        "id": "w-006",
+        "name": "M06",
+        "levelId": "L1",
+        "a": [
+          51.43,
+          52.833
+        ],
+        "b": [
+          51.43,
+          66.208
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 10.271,
+        "kind": "exterior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": [
+          {
+            "id": "M06-slider-127",
+            "name": "M06 slider",
+            "type": "door",
+            "s": 1.267,
+            "width": 11.3,
+            "sill": 0,
+            "head": 8,
+            "style": "sliding",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int",
+            "panels": 3
+          }
+        ]
+      },
+      "w-007": {
+        "id": "w-007",
+        "name": "M07",
+        "levelId": "L1",
+        "a": [
+          51.43,
+          66.208
+        ],
+        "b": [
+          67.958,
+          66.208
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 10.73,
+        "kind": "exterior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": [
+          {
+            "id": "M07-win-157",
+            "name": "M07 win",
+            "type": "window",
+            "s": 1.57,
+            "width": 10.5,
+            "sill": 2,
+            "head": 8,
+            "style": "casement",
+            "frame": "frame-black",
+            "muntins": [
+              3,
+              2
+            ]
+          }
+        ]
+      },
+      "w-008": {
+        "id": "w-008",
+        "name": "M08",
+        "levelId": "L1",
+        "a": [
+          67.958,
+          66.208
+        ],
+        "b": [
+          67.958,
+          81.5
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 10.73,
+        "kind": "exterior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": [
+          {
+            "id": "M08-door-99",
+            "name": "M08 door",
+            "type": "door",
+            "s": 0.992,
+            "width": 3,
+            "sill": 0,
+            "head": 8,
+            "style": "single",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-009": {
+        "id": "w-009",
+        "name": "M09",
+        "levelId": "L1",
+        "a": [
+          67.958,
+          81.5
+        ],
+        "b": [
+          85.417,
+          81.5
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 10.73,
+        "cladding": {
+          "side": "left",
+          "zones": [
+            {
+              "z0": -0.667,
+              "z1": 3.4999999999999996,
+              "material": "brick-red"
+            }
+          ]
+        },
+        "kind": "exterior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": [
+          {
+            "id": "M09-win-84",
+            "name": "M09 win",
+            "type": "window",
+            "s": 0.8420000000000001,
+            "width": 3,
+            "sill": 2,
+            "head": 8,
+            "style": "casement",
+            "frame": "frame-black",
+            "muntins": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "M09-win-1364",
+            "name": "M09 win",
+            "type": "window",
+            "s": 13.642,
+            "width": 3,
+            "sill": 2,
+            "head": 8,
+            "style": "casement",
+            "frame": "frame-black",
+            "muntins": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "w-010": {
+        "id": "w-010",
+        "name": "M10",
+        "levelId": "L1",
+        "a": [
+          85.417,
+          81.5
+        ],
+        "b": [
+          85.417,
+          66.208
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 10.73,
+        "cladding": {
+          "side": "left",
+          "zones": [
+            {
+              "z0": -0.667,
+              "z1": 3.4999999999999996,
+              "material": "brick-red"
+            }
+          ]
+        },
+        "kind": "exterior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": []
+      },
+      "w-011": {
+        "id": "w-011",
+        "name": "M11",
+        "levelId": "L1",
+        "a": [
+          85.417,
+          64.32
+        ],
+        "b": [
+          88.208,
+          64.32
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 10.73,
+        "cladding": {
+          "side": "left",
+          "zones": [
+            {
+              "z0": -0.667,
+              "z1": 3.4999999999999996,
+              "material": "brick-red"
+            }
+          ]
+        },
+        "kind": "exterior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": []
+      },
+      "w-012": {
+        "id": "w-012",
+        "name": "M12",
+        "levelId": "L1",
+        "a": [
+          88.208,
+          64.32
+        ],
+        "b": [
+          88.208,
+          51.125
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 10.73,
+        "cladding": {
+          "side": "left",
+          "zones": [
+            {
+              "z0": -0.667,
+              "z1": 3.4999999999999996,
+              "material": "brick-red"
+            }
+          ]
+        },
+        "kind": "exterior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": [
+          {
+            "id": "M12-win-122",
+            "name": "M12 win",
+            "type": "window",
+            "s": 1.22,
+            "width": 5,
+            "sill": 3.4999999999999996,
+            "head": 8,
+            "style": "casement",
+            "frame": "frame-black",
+            "muntins": [
+              2,
+              1
+            ]
+          },
+          {
+            "id": "M12-win-882",
+            "name": "M12 win",
+            "type": "window",
+            "s": 8.82,
+            "width": 3,
+            "sill": 6,
+            "head": 8,
+            "style": "casement",
+            "frame": "frame-black",
+            "muntins": [
+              1,
+              1
+            ]
+          }
+        ]
+      },
+      "w-013": {
+        "id": "w-013",
+        "name": "M13",
+        "levelId": "L1",
+        "a": [
+          88.208,
+          42.83
+        ],
+        "b": [
+          85.417,
+          42.83
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 10.73,
+        "cladding": {
+          "side": "left",
+          "zones": [
+            {
+              "z0": -0.667,
+              "z1": 3.4999999999999996,
+              "material": "brick-red"
+            }
+          ]
+        },
+        "kind": "exterior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": []
+      },
+      "w-014": {
+        "id": "w-014",
+        "name": "M14",
+        "levelId": "L1",
+        "a": [
+          85.417,
+          42.83
+        ],
+        "b": [
+          85.417,
+          33.54
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 10.73,
+        "cladding": {
+          "side": "left",
+          "zones": [
+            {
+              "z0": -0.667,
+              "z1": 3.4999999999999996,
+              "material": "brick-red"
+            }
+          ]
+        },
+        "kind": "exterior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": [
+          {
+            "id": "M14-win-313",
+            "name": "M14 win",
+            "type": "window",
+            "s": 3.13,
+            "width": 3,
+            "sill": 3.4999999999999996,
+            "head": 8,
+            "style": "casement",
+            "frame": "frame-black",
+            "muntins": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "w-015": {
+        "id": "w-015",
+        "name": "M15",
+        "levelId": "L1",
+        "a": [
+          85.417,
+          33.54
+        ],
+        "b": [
+          85.417,
+          0
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 10.73,
+        "cladding": {
+          "side": "left",
+          "zones": [
+            {
+              "z0": -0.667,
+              "z1": 3.4999999999999996,
+              "material": "brick-red"
+            }
+          ]
+        },
+        "kind": "exterior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": [
+          {
+            "id": "M15-garage-224",
+            "name": "M15 garage",
+            "type": "door",
+            "s": 2.24,
+            "width": 18,
+            "sill": -0.3333333333333333,
+            "head": 7.67,
+            "style": "garage",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "garage-door",
+            "panels": 2
+          },
+          {
+            "id": "M15-garage-2234",
+            "name": "M15 garage",
+            "type": "door",
+            "s": 22.34,
+            "width": 9,
+            "sill": -0.3333333333333333,
+            "head": 7.67,
+            "style": "garage",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "garage-door",
+            "panels": 1
+          }
+        ]
+      },
+      "w-016": {
+        "id": "w-016",
+        "name": "M16",
+        "levelId": "L1",
+        "a": [
+          85.417,
+          0
+        ],
+        "b": [
+          73.42,
+          0
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 10.73,
+        "cladding": {
+          "side": "left",
+          "zones": [
+            {
+              "z0": -0.667,
+              "z1": 3.4999999999999996,
+              "material": "brick-red"
+            }
+          ]
+        },
+        "kind": "exterior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": [
+          {
+            "id": "M16-win-717",
+            "name": "M16 win",
+            "type": "window",
+            "s": 7.167,
+            "width": 2,
+            "sill": 3.25,
+            "head": 8,
+            "style": "casement",
+            "frame": "frame-black",
+            "muntins": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "M16-win-277",
+            "name": "M16 win",
+            "type": "window",
+            "s": 2.767,
+            "width": 2,
+            "sill": 3.25,
+            "head": 8,
+            "style": "casement",
+            "frame": "frame-black",
+            "muntins": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "w-017": {
+        "id": "w-017",
+        "name": "M17",
+        "levelId": "L1",
+        "a": [
+          73.42,
+          0
+        ],
+        "b": [
+          73.42,
+          -1.9580000000000002
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 10.73,
+        "kind": "exterior",
+        "finishLeft": "brick-red",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": []
+      },
+      "w-018": {
+        "id": "w-018",
+        "name": "M18",
+        "levelId": "L1",
+        "a": [
+          73.42,
+          -1.9580000000000002
+        ],
+        "b": [
+          61.125,
+          -1.9580000000000002
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 10.73,
+        "kind": "exterior",
+        "finishLeft": "brick-red",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": [
+          {
+            "id": "M18-win-390",
+            "name": "M18 win",
+            "type": "window",
+            "s": 3.9,
+            "width": 4.5,
+            "sill": 2,
+            "head": 8,
+            "style": "casement",
+            "frame": "frame-black",
+            "muntins": [
+              2,
+              2
+            ]
+          }
+        ]
+      },
+      "w-019": {
+        "id": "w-019",
+        "name": "M19",
+        "levelId": "L1",
+        "a": [
+          61.125,
+          -1.9580000000000002
+        ],
+        "b": [
+          61.125,
+          5.567
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 10.73,
+        "kind": "exterior",
+        "finishLeft": "brick-red",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": []
+      },
+      "w-020": {
+        "id": "w-020",
+        "name": "M20",
+        "levelId": "L1",
+        "a": [
+          61.125,
+          5.567
+        ],
+        "b": [
+          48.475,
+          5.567
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 16.33,
+        "kind": "exterior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": [
+          {
+            "id": "M20-win-390",
+            "name": "M20 win",
+            "type": "window",
+            "s": 3.8950000000000005,
+            "width": 5,
+            "sill": 2,
+            "head": 8,
+            "style": "casement",
+            "frame": "frame-black",
+            "muntins": [
+              2,
+              2
+            ]
+          }
+        ]
+      },
+      "w-021": {
+        "id": "w-021",
+        "name": "M21",
+        "levelId": "L1",
+        "a": [
+          48.333,
+          5.567
+        ],
+        "b": [
+          37.042,
+          5.567
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 16.33,
+        "kind": "exterior",
+        "finishLeft": "brick-red",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": [
+          {
+            "id": "M21-door-290",
+            "name": "M21 door",
+            "type": "door",
+            "s": 2.895,
+            "width": 5.5,
+            "sill": 0,
+            "head": 10.15,
+            "style": "double",
+            "arch": 1.375,
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-entry"
+          }
+        ]
+      },
+      "w-022": {
+        "id": "w-022",
+        "name": "M22",
+        "levelId": "L1",
+        "a": [
+          37.042,
+          5.567
+        ],
+        "b": [
+          36.904999999999994,
+          5.567
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 16.33,
+        "kind": "exterior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": []
+      },
+      "w-023": {
+        "id": "w-023",
+        "name": "M23",
+        "levelId": "L1",
+        "a": [
+          24.25,
+          5.567
+        ],
+        "b": [
+          24.25,
+          -1.9580000000000002
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 10.73,
+        "kind": "exterior",
+        "finishLeft": "brick-red",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": []
+      },
+      "w-024": {
+        "id": "w-024",
+        "name": "M24",
+        "levelId": "L1",
+        "a": [
+          24.25,
+          -1.9580000000000002
+        ],
+        "b": [
+          11.958,
+          -1.9580000000000002
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 10.73,
+        "kind": "exterior",
+        "finishLeft": "brick-red",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": [
+          {
+            "id": "M24-win-390",
+            "name": "M24 win",
+            "type": "window",
+            "s": 3.896,
+            "width": 4.5,
+            "sill": 2,
+            "head": 8,
+            "style": "casement",
+            "frame": "frame-black",
+            "muntins": [
+              2,
+              2
+            ]
+          }
+        ]
+      },
+      "w-025": {
+        "id": "w-025",
+        "name": "M25",
+        "levelId": "L1",
+        "a": [
+          11.958,
+          -1.9580000000000002
+        ],
+        "b": [
+          11.958,
+          0
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 10.73,
+        "kind": "exterior",
+        "finishLeft": "brick-red",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": []
+      },
+      "w-026": {
+        "id": "w-026",
+        "name": "M26",
+        "levelId": "L1",
+        "a": [
+          11.958,
+          0
+        ],
+        "b": [
+          5.99,
+          0
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 10.73,
+        "cladding": {
+          "side": "left",
+          "zones": [
+            {
+              "z0": -0.667,
+              "z1": 3.4999999999999996,
+              "material": "brick-red"
+            }
+          ]
+        },
+        "kind": "exterior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": [
+          {
+            "id": "M26-win-266",
+            "name": "M26 win",
+            "type": "window",
+            "s": 2.658,
+            "width": 2,
+            "sill": 3.25,
+            "head": 8,
+            "style": "casement",
+            "frame": "frame-black",
+            "muntins": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "w-027": {
+        "id": "w-027",
+        "name": "M27",
+        "levelId": "L1",
+        "a": [
+          5.99,
+          0
+        ],
+        "b": [
+          5.99,
+          11.21
+        ],
+        "thickness": 0.5,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-028": {
+        "id": "w-028",
+        "name": "M26",
+        "levelId": "L1",
+        "a": [
+          5.99,
+          0
+        ],
+        "b": [
+          0,
+          0
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 10.73,
+        "cladding": {
+          "side": "left",
+          "zones": [
+            {
+              "z0": -0.667,
+              "z1": 3.4999999999999996,
+              "material": "brick-red"
+            }
+          ]
+        },
+        "kind": "exterior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": [
+          {
+            "id": "M26-win-711",
+            "name": "M26 win",
+            "type": "window",
+            "s": 1.14,
+            "width": 2,
+            "sill": 3.25,
+            "head": 8,
+            "style": "casement",
+            "frame": "frame-black",
+            "muntins": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "w-029": {
+        "id": "w-029",
+        "name": "M28",
+        "levelId": "L1",
+        "a": [
+          0,
+          11.21
+        ],
+        "b": [
+          5.99,
+          11.21
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "M28-door-45",
+            "name": "M28 door",
+            "type": "door",
+            "s": 0.45,
+            "width": 2.67,
+            "sill": 0,
+            "head": 6.830000000000001,
+            "style": "single",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-030": {
+        "id": "w-030",
+        "name": "M01",
+        "levelId": "L1",
+        "a": [
+          0,
+          11.21
+        ],
+        "b": [
+          0,
+          24.5
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 10.73,
+        "cladding": {
+          "side": "left",
+          "zones": [
+            {
+              "z0": -0.667,
+              "z1": 3.4999999999999996,
+              "material": "brick-red"
+            }
+          ]
+        },
+        "kind": "exterior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": [
+          {
+            "id": "M01-win-1485",
+            "name": "M01 win",
+            "type": "window",
+            "s": 3.6399999999999975,
+            "width": 6,
+            "sill": 2,
+            "head": 8,
+            "style": "casement",
+            "frame": "frame-black",
+            "muntins": [
+              2,
+              2
+            ]
+          }
+        ]
+      },
+      "w-031": {
+        "id": "w-031",
+        "name": "M28",
+        "levelId": "L1",
+        "a": [
+          5.99,
+          11.21
+        ],
+        "b": [
+          11.958,
+          11.21
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-032": {
+        "id": "w-032",
+        "name": "M29",
+        "levelId": "L1",
+        "a": [
+          11.958,
+          0
+        ],
+        "b": [
+          11.958,
+          11.21
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "M29-door-775",
+            "name": "M29 door",
+            "type": "door",
+            "s": 7.75,
+            "width": 2.67,
+            "sill": 0,
+            "head": 6.830000000000001,
+            "style": "single",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-033": {
+        "id": "w-033",
+        "name": "M29",
+        "levelId": "L1",
+        "a": [
+          11.958,
+          11.21
+        ],
+        "b": [
+          11.958,
+          13.333
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-034": {
+        "id": "w-034",
+        "name": "M30",
+        "levelId": "L1",
+        "a": [
+          0,
+          24.5
+        ],
+        "b": [
+          8.6,
+          24.5
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "M30-door-300",
+            "name": "M30 door",
+            "type": "door",
+            "s": 3,
+            "width": 2.67,
+            "sill": 0,
+            "head": 6.830000000000001,
+            "style": "single",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-035": {
+        "id": "w-035",
+        "name": "M01",
+        "levelId": "L1",
+        "a": [
+          0,
+          24.5
+        ],
+        "b": [
+          0,
+          28.79
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 10.73,
+        "cladding": {
+          "side": "left",
+          "zones": [
+            {
+              "z0": -0.667,
+              "z1": 3.4999999999999996,
+              "material": "brick-red"
+            }
+          ]
+        },
+        "kind": "exterior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": []
+      },
+      "w-036": {
+        "id": "w-036",
+        "name": "M30",
+        "levelId": "L1",
+        "a": [
+          11.958,
+          24.5
+        ],
+        "b": [
+          15.958000000000002,
+          24.5
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "M30-door-1275",
+            "name": "M30 door",
+            "type": "door",
+            "s": 0.7919999999999988,
+            "width": 2.5,
+            "sill": 0,
+            "head": 6.830000000000001,
+            "style": "double",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-037": {
+        "id": "w-037",
+        "name": "M31",
+        "levelId": "L1",
+        "a": [
+          8.6,
+          24.5
+        ],
+        "b": [
+          8.6,
+          28.79
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-038": {
+        "id": "w-038",
+        "name": "M30",
+        "levelId": "L1",
+        "a": [
+          8.6,
+          24.5
+        ],
+        "b": [
+          11.958,
+          24.5
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-039": {
+        "id": "w-039",
+        "name": "M32",
+        "levelId": "L1",
+        "a": [
+          0,
+          28.79
+        ],
+        "b": [
+          8.6,
+          28.79
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-040": {
+        "id": "w-040",
+        "name": "M01",
+        "levelId": "L1",
+        "a": [
+          0,
+          28.79
+        ],
+        "b": [
+          0,
+          31.240000000000002
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 10.73,
+        "cladding": {
+          "side": "left",
+          "zones": [
+            {
+              "z0": -0.667,
+              "z1": 3.4999999999999996,
+              "material": "brick-red"
+            }
+          ]
+        },
+        "kind": "exterior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": []
+      },
+      "w-041": {
+        "id": "w-041",
+        "name": "M31",
+        "levelId": "L1",
+        "a": [
+          8.6,
+          28.79
+        ],
+        "b": [
+          8.6,
+          31.240000000000002
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-042": {
+        "id": "w-042",
+        "name": "M33",
+        "levelId": "L1",
+        "a": [
+          0,
+          31.240000000000002
+        ],
+        "b": [
+          8.6,
+          31.240000000000002
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "M33-door-190",
+            "name": "M33 door",
+            "type": "door",
+            "s": 1.8999999999999997,
+            "width": 5,
+            "sill": 0,
+            "head": 6.830000000000001,
+            "style": "double",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-043": {
+        "id": "w-043",
+        "name": "M01",
+        "levelId": "L1",
+        "a": [
+          0,
+          31.240000000000002
+        ],
+        "b": [
+          0,
+          51.53
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 10.73,
+        "cladding": {
+          "side": "left",
+          "zones": [
+            {
+              "z0": -0.667,
+              "z1": 3.4999999999999996,
+              "material": "brick-red"
+            }
+          ]
+        },
+        "kind": "exterior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": []
+      },
+      "w-044": {
+        "id": "w-044",
+        "name": "M33",
+        "levelId": "L1",
+        "a": [
+          8.6,
+          31.240000000000002
+        ],
+        "b": [
+          15.958000000000002,
+          31.240000000000002
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-045": {
+        "id": "w-045",
+        "name": "M34",
+        "levelId": "L1",
+        "a": [
+          15.958000000000002,
+          24.5
+        ],
+        "b": [
+          15.958000000000002,
+          29.83
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-046": {
+        "id": "w-046",
+        "name": "M30",
+        "levelId": "L1",
+        "a": [
+          15.958000000000002,
+          24.5
+        ],
+        "b": [
+          24.617,
+          24.5
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "M30-door-1920",
+            "name": "M30 door",
+            "type": "door",
+            "s": 3.241999999999999,
+            "width": 2.5,
+            "sill": 0,
+            "head": 6.830000000000001,
+            "style": "single",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-047": {
+        "id": "w-047",
+        "name": "M34",
+        "levelId": "L1",
+        "a": [
+          15.958000000000002,
+          31.240000000000002
+        ],
+        "b": [
+          15.958000000000002,
+          33.08
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-048": {
+        "id": "w-048",
+        "name": "M35",
+        "levelId": "L1",
+        "a": [
+          15.958000000000002,
+          33.08
+        ],
+        "b": [
+          24.617,
+          33.08
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-049": {
+        "id": "w-049",
+        "name": "M34",
+        "levelId": "L1",
+        "a": [
+          15.958000000000002,
+          33.08
+        ],
+        "b": [
+          15.958000000000002,
+          37.45
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-050": {
+        "id": "w-050",
+        "name": "M36",
+        "levelId": "L1",
+        "a": [
+          15.958000000000002,
+          37.45
+        ],
+        "b": [
+          24.617,
+          37.45
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "M36-door-304",
+            "name": "M36 door",
+            "type": "door",
+            "s": 3.042,
+            "width": 2.5,
+            "sill": 0,
+            "head": 6.830000000000001,
+            "style": "single",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-051": {
+        "id": "w-051",
+        "name": "M34",
+        "levelId": "L1",
+        "a": [
+          15.958000000000002,
+          37.45
+        ],
+        "b": [
+          15.958000000000002,
+          41.527
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "M34-open-1345",
+            "name": "M34 open",
+            "type": "door",
+            "s": 0.49999999999999734,
+            "width": 3,
+            "sill": 0,
+            "head": 8,
+            "style": "cased",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": true,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-052": {
+        "id": "w-052",
+        "name": "M37",
+        "levelId": "L1",
+        "a": [
+          15.958000000000002,
+          29.83
+        ],
+        "b": [
+          19.06,
+          29.83
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-053": {
+        "id": "w-053",
+        "name": "M34",
+        "levelId": "L1",
+        "a": [
+          15.958000000000002,
+          29.83
+        ],
+        "b": [
+          15.958000000000002,
+          31.240000000000002
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-054": {
+        "id": "w-054",
+        "name": "M38",
+        "levelId": "L1",
+        "a": [
+          24.617,
+          23.95
+        ],
+        "b": [
+          24.617,
+          24.5
+        ],
+        "thickness": 1.026,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-055": {
+        "id": "w-055",
+        "name": "M38",
+        "levelId": "L1",
+        "a": [
+          24.617,
+          24.5
+        ],
+        "b": [
+          24.617,
+          33.08
+        ],
+        "thickness": 1.026,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-056": {
+        "id": "w-056",
+        "name": "M38",
+        "levelId": "L1",
+        "a": [
+          24.617,
+          33.08
+        ],
+        "b": [
+          24.617,
+          37.45
+        ],
+        "thickness": 1.026,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-057": {
+        "id": "w-057",
+        "name": "M39",
+        "levelId": "L1",
+        "a": [
+          24.735,
+          41
+        ],
+        "b": [
+          24.735,
+          41.527
+        ],
+        "thickness": 1.07,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-058": {
+        "id": "w-058",
+        "name": "M04",
+        "levelId": "L1",
+        "a": [
+          24.735,
+          41.527
+        ],
+        "b": [
+          40.124,
+          41.527
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 11.833,
+        "kind": "exterior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": [
+          {
+            "id": "M04-slider-1074",
+            "name": "M04 slider",
+            "type": "door",
+            "s": 1.9650000000000014,
+            "width": 12,
+            "sill": 0,
+            "head": 8,
+            "style": "sliding",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int",
+            "panels": 3
+          }
+        ]
+      },
+      "w-059": {
+        "id": "w-059",
+        "name": "M40",
+        "levelId": "L1",
+        "a": [
+          24.25,
+          5.567
+        ],
+        "b": [
+          24.25,
+          13.333
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-060": {
+        "id": "w-060",
+        "name": "M41",
+        "levelId": "L1",
+        "a": [
+          11.958,
+          13.333
+        ],
+        "b": [
+          19.917,
+          13.333
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "M41-door-259",
+            "name": "M41 door",
+            "type": "door",
+            "s": 2.592,
+            "width": 3,
+            "sill": 0,
+            "head": 6.830000000000001,
+            "style": "double",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-061": {
+        "id": "w-061",
+        "name": "M29",
+        "levelId": "L1",
+        "a": [
+          11.958,
+          13.333
+        ],
+        "b": [
+          11.958,
+          20.2
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-062": {
+        "id": "w-062",
+        "name": "M40",
+        "levelId": "L1",
+        "a": [
+          24.25,
+          13.333
+        ],
+        "b": [
+          24.25,
+          20.213
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "M40-door-1103",
+            "name": "M40 door",
+            "type": "door",
+            "s": 3.266999999999997,
+            "width": 2.67,
+            "sill": 0,
+            "head": 6.830000000000001,
+            "style": "single",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-063": {
+        "id": "w-063",
+        "name": "M42",
+        "levelId": "L1",
+        "a": [
+          19.917,
+          13.333
+        ],
+        "b": [
+          19.917,
+          20.2
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-064": {
+        "id": "w-064",
+        "name": "M41",
+        "levelId": "L1",
+        "a": [
+          19.917,
+          13.333
+        ],
+        "b": [
+          24.25,
+          13.333
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "M41-door-914",
+            "name": "M41 door",
+            "type": "door",
+            "s": 1.1830000000000003,
+            "width": 2.67,
+            "sill": 0,
+            "head": 6.830000000000001,
+            "style": "single",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-065": {
+        "id": "w-065",
+        "name": "M43",
+        "levelId": "L1",
+        "a": [
+          11.958,
+          20.2
+        ],
+        "b": [
+          19.917,
+          20.2
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-066": {
+        "id": "w-066",
+        "name": "M29",
+        "levelId": "L1",
+        "a": [
+          11.958,
+          20.2
+        ],
+        "b": [
+          11.958,
+          24.5
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "M29-door-2110",
+            "name": "M29 door",
+            "type": "door",
+            "s": 0.900000000000004,
+            "width": 2.67,
+            "sill": 0,
+            "head": 6.830000000000001,
+            "style": "single",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-067": {
+        "id": "w-067",
+        "name": "M44",
+        "levelId": "L1",
+        "a": [
+          24.25,
+          20.213
+        ],
+        "b": [
+          28.56,
+          20.213
+        ],
+        "thickness": 0.334,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-068": {
+        "id": "w-068",
+        "name": "M40",
+        "levelId": "L1",
+        "a": [
+          24.25,
+          20.213
+        ],
+        "b": [
+          24.25,
+          21.077
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-069": {
+        "id": "w-069",
+        "name": "M45",
+        "levelId": "L1",
+        "a": [
+          46.8,
+          20.213
+        ],
+        "b": [
+          48.333,
+          20.213
+        ],
+        "thickness": 0.334,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-070": {
+        "id": "w-070",
+        "name": "M46",
+        "levelId": "L1",
+        "a": [
+          28.56,
+          17.858
+        ],
+        "b": [
+          37.042,
+          17.858
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "M46-door-184",
+            "name": "M46 door",
+            "type": "door",
+            "s": 1.8399999999999999,
+            "width": 5,
+            "sill": 0,
+            "head": 6.830000000000001,
+            "style": "double",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-071": {
+        "id": "w-071",
+        "name": "M47",
+        "levelId": "L1",
+        "a": [
+          28.56,
+          17.858
+        ],
+        "b": [
+          28.56,
+          20.213
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-072": {
+        "id": "w-072",
+        "name": "M44",
+        "levelId": "L1",
+        "a": [
+          28.56,
+          20.213
+        ],
+        "b": [
+          37.042,
+          20.213
+        ],
+        "thickness": 0.334,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-073": {
+        "id": "w-073",
+        "name": "M48",
+        "levelId": "L1",
+        "a": [
+          37.042,
+          5.567
+        ],
+        "b": [
+          37.042,
+          17.858
+        ],
+        "thickness": 0.2917,
+        "heightStart": 13.999999999999998,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-074": {
+        "id": "w-074",
+        "name": "M44",
+        "levelId": "L1",
+        "a": [
+          37.042,
+          20.213
+        ],
+        "b": [
+          38.6,
+          20.213
+        ],
+        "thickness": 0.334,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-075": {
+        "id": "w-075",
+        "name": "M48",
+        "levelId": "L1",
+        "a": [
+          37.042,
+          17.858
+        ],
+        "b": [
+          37.042,
+          20.213
+        ],
+        "thickness": 0.2917,
+        "heightStart": 13.999999999999998,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-076": {
+        "id": "w-076",
+        "name": "M48",
+        "levelId": "L1",
+        "a": [
+          37.042,
+          20.213
+        ],
+        "b": [
+          37.042,
+          20.463
+        ],
+        "thickness": 0.2917,
+        "heightStart": 13.999999999999998,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-077": {
+        "id": "w-077",
+        "name": "M49",
+        "levelId": "L1",
+        "a": [
+          48.333,
+          5.567
+        ],
+        "b": [
+          48.333,
+          20.213
+        ],
+        "thickness": 0.2917,
+        "heightStart": 13.999999999999998,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "M49-door-433",
+            "name": "M49 door",
+            "type": "door",
+            "s": 4.333,
+            "width": 6,
+            "sill": 0,
+            "head": 8,
+            "style": "double",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-078": {
+        "id": "w-078",
+        "name": "M45",
+        "levelId": "L1",
+        "a": [
+          48.333,
+          20.213
+        ],
+        "b": [
+          61.125,
+          20.213
+        ],
+        "thickness": 0.334,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "M45-door-1120",
+            "name": "M45 door",
+            "type": "door",
+            "s": 9.666999999999998,
+            "width": 2.5,
+            "sill": 0,
+            "head": 6.830000000000001,
+            "style": "single",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-079": {
+        "id": "w-079",
+        "name": "M49",
+        "levelId": "L1",
+        "a": [
+          48.333,
+          20.213
+        ],
+        "b": [
+          48.333,
+          20.463
+        ],
+        "thickness": 0.2917,
+        "heightStart": 13.999999999999998,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-080": {
+        "id": "w-080",
+        "name": "M50",
+        "levelId": "L1",
+        "a": [
+          61.125,
+          5.567
+        ],
+        "b": [
+          61.125,
+          20.213
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-081": {
+        "id": "w-081",
+        "name": "M50",
+        "levelId": "L1",
+        "a": [
+          61.125,
+          20.213
+        ],
+        "b": [
+          61.125,
+          24.5
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-082": {
+        "id": "w-082",
+        "name": "M51",
+        "levelId": "L1",
+        "a": [
+          61.125,
+          29.149999999999995
+        ],
+        "b": [
+          65.515,
+          33.54
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "M51-door-170",
+            "name": "M51 door",
+            "type": "door",
+            "s": 1.7000000000000002,
+            "width": 2.67,
+            "sill": 0,
+            "head": 6.830000000000001,
+            "style": "single",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-083": {
+        "id": "w-083",
+        "name": "M52",
+        "levelId": "L1",
+        "a": [
+          65.515,
+          33.54
+        ],
+        "b": [
+          67.958,
+          33.54
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-084": {
+        "id": "w-084",
+        "name": "M53",
+        "levelId": "L1",
+        "a": [
+          47.78,
+          24.5
+        ],
+        "b": [
+          50,
+          24.5
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-085": {
+        "id": "w-085",
+        "name": "M50",
+        "levelId": "L1",
+        "a": [
+          61.125,
+          24.5
+        ],
+        "b": [
+          61.125,
+          29.149999999999995
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-086": {
+        "id": "w-086",
+        "name": "M54",
+        "levelId": "L1",
+        "a": [
+          50,
+          24.5
+        ],
+        "b": [
+          50,
+          28.14
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-087": {
+        "id": "w-087",
+        "name": "M53",
+        "levelId": "L1",
+        "a": [
+          50,
+          24.5
+        ],
+        "b": [
+          53.64000000000001,
+          24.5
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-088": {
+        "id": "w-088",
+        "name": "M55",
+        "levelId": "L1",
+        "a": [
+          53.64000000000001,
+          24.5
+        ],
+        "b": [
+          50,
+          28.14
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-089": {
+        "id": "w-089",
+        "name": "M54",
+        "levelId": "L1",
+        "a": [
+          50,
+          28.14
+        ],
+        "b": [
+          50,
+          28.35
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-090": {
+        "id": "w-090",
+        "name": "M53",
+        "levelId": "L1",
+        "a": [
+          53.64000000000001,
+          24.5
+        ],
+        "b": [
+          61.125,
+          24.5
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-091": {
+        "id": "w-091",
+        "name": "M55",
+        "levelId": "L1",
+        "a": [
+          50,
+          28.14
+        ],
+        "b": [
+          49.895,
+          28.244999999999997
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-092": {
+        "id": "w-092",
+        "name": "M56",
+        "levelId": "L1",
+        "a": [
+          49.895,
+          28.244999999999997
+        ],
+        "b": [
+          50,
+          28.35
+        ],
+        "thickness": 0.311,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-093": {
+        "id": "w-093",
+        "name": "M56",
+        "levelId": "L1",
+        "a": [
+          50,
+          28.35
+        ],
+        "b": [
+          65.054,
+          43.403999999999996
+        ],
+        "thickness": 0.311,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "M56-door-1770",
+            "name": "M56 door",
+            "type": "door",
+            "s": 17.551507575950826,
+            "width": 2.67,
+            "sill": 0,
+            "head": 6.830000000000001,
+            "style": "single",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-094": {
+        "id": "w-094",
+        "name": "M57",
+        "levelId": "L1",
+        "a": [
+          67.958,
+          40.5
+        ],
+        "b": [
+          65.054,
+          43.403999999999996
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-095": {
+        "id": "w-095",
+        "name": "M57",
+        "levelId": "L1",
+        "a": [
+          65.054,
+          43.403999999999996
+        ],
+        "b": [
+          64,
+          44.458
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-096": {
+        "id": "w-096",
+        "name": "M58",
+        "levelId": "L1",
+        "a": [
+          67.958,
+          33.54
+        ],
+        "b": [
+          67.958,
+          40.5
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-097": {
+        "id": "w-097",
+        "name": "M52",
+        "levelId": "L1",
+        "a": [
+          67.958,
+          33.54
+        ],
+        "b": [
+          73.887,
+          33.54
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "M52-door-319",
+            "name": "M52 door",
+            "type": "door",
+            "s": 0.7419999999999959,
+            "width": 3,
+            "sill": 0,
+            "head": 6.830000000000001,
+            "style": "single",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-098": {
+        "id": "w-098",
+        "name": "M59",
+        "levelId": "L1",
+        "a": [
+          67.958,
+          48.42
+        ],
+        "b": [
+          65.72,
+          50.66
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-099": {
+        "id": "w-099",
+        "name": "M60",
+        "levelId": "L1",
+        "a": [
+          65.72,
+          50.66
+        ],
+        "b": [
+          65.72,
+          54.550000000000004
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-100": {
+        "id": "w-100",
+        "name": "M61",
+        "levelId": "L1",
+        "a": [
+          65.72,
+          54.550000000000004
+        ],
+        "b": [
+          67.958,
+          54.550000000000004
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-101": {
+        "id": "w-101",
+        "name": "M62",
+        "levelId": "L1",
+        "a": [
+          67.958,
+          48.42
+        ],
+        "b": [
+          67.958,
+          54.550000000000004
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "M62-door-288",
+            "name": "M62 door",
+            "type": "door",
+            "s": 2.88,
+            "width": 2,
+            "sill": 0,
+            "head": 6.830000000000001,
+            "style": "single",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-102": {
+        "id": "w-102",
+        "name": "M62",
+        "levelId": "L1",
+        "a": [
+          67.958,
+          54.550000000000004
+        ],
+        "b": [
+          67.958,
+          55.540000000000006
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-103": {
+        "id": "w-103",
+        "name": "M63",
+        "levelId": "L1",
+        "a": [
+          67.958,
+          55.540000000000006
+        ],
+        "b": [
+          71.75,
+          55.540000000000006
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "M63-door-54",
+            "name": "M63 door",
+            "type": "door",
+            "s": 0.542,
+            "width": 2.67,
+            "sill": 0,
+            "head": 6.830000000000001,
+            "style": "single",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-104": {
+        "id": "w-104",
+        "name": "M62",
+        "levelId": "L1",
+        "a": [
+          67.958,
+          55.540000000000006
+        ],
+        "b": [
+          67.958,
+          66.208
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-105": {
+        "id": "w-105",
+        "name": "M64",
+        "levelId": "L1",
+        "a": [
+          71.75,
+          51.125
+        ],
+        "b": [
+          71.75,
+          55.540000000000006
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-106": {
+        "id": "w-106",
+        "name": "M64",
+        "levelId": "L1",
+        "a": [
+          71.75,
+          55.540000000000006
+        ],
+        "b": [
+          71.75,
+          66.208
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "M64-door-728",
+            "name": "M64 door",
+            "type": "door",
+            "s": 2.859999999999996,
+            "width": 4,
+            "sill": 0,
+            "head": 6.830000000000001,
+            "style": "double",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-107": {
+        "id": "w-107",
+        "name": "M65",
+        "levelId": "L1",
+        "a": [
+          67.958,
+          66.208
+        ],
+        "b": [
+          71.75,
+          66.208
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "M65-door-49",
+            "name": "M65 door",
+            "type": "door",
+            "s": 0.492,
+            "width": 2.67,
+            "sill": 0,
+            "head": 6.830000000000001,
+            "style": "single",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-108": {
+        "id": "w-108",
+        "name": "M10",
+        "levelId": "L1",
+        "a": [
+          85.417,
+          66.208
+        ],
+        "b": [
+          85.417,
+          64.32
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 10.73,
+        "cladding": {
+          "side": "left",
+          "zones": [
+            {
+              "z0": -0.667,
+              "z1": 3.4999999999999996,
+              "material": "brick-red"
+            }
+          ]
+        },
+        "kind": "exterior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": []
+      },
+      "w-109": {
+        "id": "w-109",
+        "name": "M65",
+        "levelId": "L1",
+        "a": [
+          71.75,
+          66.208
+        ],
+        "b": [
+          85.417,
+          66.208
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-110": {
+        "id": "w-110",
+        "name": "M66",
+        "levelId": "L1",
+        "a": [
+          71.75,
+          55.540000000000006
+        ],
+        "b": [
+          77.5,
+          55.540000000000006
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-111": {
+        "id": "w-111",
+        "name": "M67",
+        "levelId": "L1",
+        "a": [
+          77.5,
+          51.125
+        ],
+        "b": [
+          77.5,
+          55.540000000000006
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "M67-door-88",
+            "name": "M67 door",
+            "type": "door",
+            "s": 0.8749999999999999,
+            "width": 2.33,
+            "sill": 0,
+            "head": 6.830000000000001,
+            "style": "single",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-112": {
+        "id": "w-112",
+        "name": "M68",
+        "levelId": "L1",
+        "a": [
+          71.75,
+          51.125
+        ],
+        "b": [
+          73.887,
+          51.125
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-113": {
+        "id": "w-113",
+        "name": "M12",
+        "levelId": "L1",
+        "a": [
+          88.208,
+          51.125
+        ],
+        "b": [
+          88.208,
+          42.83
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 10.73,
+        "cladding": {
+          "side": "left",
+          "zones": [
+            {
+              "z0": -0.667,
+              "z1": 3.4999999999999996,
+              "material": "brick-red"
+            }
+          ]
+        },
+        "kind": "exterior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": [
+          {
+            "id": "M12-win-1482",
+            "name": "M12 win",
+            "type": "window",
+            "s": 1.6250000000000067,
+            "width": 5,
+            "sill": 5.5,
+            "head": 8,
+            "style": "casement",
+            "frame": "frame-black",
+            "muntins": [
+              2,
+              1
+            ]
+          }
+        ]
+      },
+      "w-114": {
+        "id": "w-114",
+        "name": "M68",
+        "levelId": "L1",
+        "a": [
+          77.5,
+          51.125
+        ],
+        "b": [
+          88.208,
+          51.125
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "M68-door-675",
+            "name": "M68 door",
+            "type": "door",
+            "s": 1.0000000000000078,
+            "width": 2.67,
+            "sill": 0,
+            "head": 6.830000000000001,
+            "style": "single",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-115": {
+        "id": "w-115",
+        "name": "M69",
+        "levelId": "L1",
+        "a": [
+          73.887,
+          33.54
+        ],
+        "b": [
+          73.887,
+          42.83
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "M69-door-336",
+            "name": "M69 door",
+            "type": "door",
+            "s": 3.3599999999999994,
+            "width": 2.67,
+            "sill": 0,
+            "head": 6.830000000000001,
+            "style": "single",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-116": {
+        "id": "w-116",
+        "name": "M52",
+        "levelId": "L1",
+        "a": [
+          73.887,
+          33.54
+        ],
+        "b": [
+          85.417,
+          33.54
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-117": {
+        "id": "w-117",
+        "name": "M68",
+        "levelId": "L1",
+        "a": [
+          73.887,
+          51.125
+        ],
+        "b": [
+          77.5,
+          51.125
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-118": {
+        "id": "w-118",
+        "name": "M70",
+        "levelId": "L1",
+        "a": [
+          73.887,
+          42.83
+        ],
+        "b": [
+          85.417,
+          42.83
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "M70-door-461",
+            "name": "M70 door",
+            "type": "door",
+            "s": 4.613,
+            "width": 2.67,
+            "sill": 0,
+            "head": 6.830000000000001,
+            "style": "single",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-119": {
+        "id": "w-119",
+        "name": "M69",
+        "levelId": "L1",
+        "a": [
+          73.887,
+          42.83
+        ],
+        "b": [
+          73.887,
+          51.125
+        ],
+        "thickness": 0.2917,
+        "heightStart": 10,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-120": {
+        "id": "w-120",
+        "name": "M71",
+        "levelId": "L1",
+        "a": [
+          37.042,
+          20.463
+        ],
+        "b": [
+          48.333,
+          20.463
+        ],
+        "thickness": 0.167,
+        "heightStart": 13.999999999999998,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "M71-open-2",
+            "name": "M71 open",
+            "type": "door",
+            "s": 0.02,
+            "width": 11.25,
+            "sill": 0,
+            "head": 8,
+            "style": "cased",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": true,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-121": {
+        "id": "w-121",
+        "name": "Portico",
+        "levelId": "L1",
+        "a": [
+          36.904999999999994,
+          -3.08
+        ],
+        "b": [
+          48.475,
+          -3.08
+        ],
+        "thickness": 0.9599999999999999,
+        "heightStart": 14.37,
+        "topProfile": [
+          [
+            0,
+            14.37
+          ],
+          [
+            6.210000000000001,
+            20.48
+          ],
+          [
+            11.570000000000006,
+            15.206312399355873
+          ]
+        ],
+        "kind": "exterior",
+        "finishLeft": "brick-red",
+        "finishRight": "brick-red",
+        "cap": "trim-black",
+        "openings": [
+          {
+            "id": "Portico-open-371",
+            "name": "Portico open",
+            "type": "door",
+            "s": 3.2850000000000037,
+            "width": 5,
+            "sill": 0,
+            "head": 10.23,
+            "style": "cased",
+            "arch": 2.5,
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": true,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-122": {
+        "id": "w-122",
+        "name": "Portico west",
+        "levelId": "L1",
+        "a": [
+          36.904999999999994,
+          -3.08
+        ],
+        "b": [
+          36.904999999999994,
+          5.567
+        ],
+        "thickness": 0.8500000000000001,
+        "heightStart": 14.27,
+        "kind": "exterior",
+        "finishLeft": "brick-red",
+        "finishRight": "brick-red",
+        "cap": "trim-black",
+        "openings": [
+          {
+            "id": "Portico west-open-230",
+            "name": "Portico west open",
+            "type": "door",
+            "s": 2.3,
+            "width": 5.9,
+            "sill": 0,
+            "head": 9.08,
+            "style": "cased",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": true,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-123": {
+        "id": "w-123",
+        "name": "M22",
+        "levelId": "L1",
+        "a": [
+          36.904999999999994,
+          5.567
+        ],
+        "b": [
+          24.25,
+          5.567
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 16.33,
+        "kind": "exterior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": [
+          {
+            "id": "M22-win-389",
+            "name": "M22 win",
+            "type": "window",
+            "s": 3.754999999999993,
+            "width": 5,
+            "sill": 2,
+            "head": 8,
+            "style": "casement",
+            "frame": "frame-black",
+            "muntins": [
+              2,
+              2
+            ]
+          }
+        ]
+      },
+      "w-124": {
+        "id": "w-124",
+        "name": "Portico east",
+        "levelId": "L1",
+        "a": [
+          48.475,
+          -3.08
+        ],
+        "b": [
+          48.475,
+          5.567
+        ],
+        "thickness": 0.8500000000000001,
+        "heightStart": 14.27,
+        "kind": "exterior",
+        "finishLeft": "brick-red",
+        "finishRight": "brick-red",
+        "cap": "trim-black",
+        "openings": [
+          {
+            "id": "Portico east-open-230",
+            "name": "Portico east open",
+            "type": "door",
+            "s": 2.3,
+            "width": 5.9,
+            "sill": 0,
+            "head": 9.08,
+            "style": "cased",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": true,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-125": {
+        "id": "w-125",
+        "name": "M20",
+        "levelId": "L1",
+        "a": [
+          48.475,
+          5.567
+        ],
+        "b": [
+          48.333,
+          5.567
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 16.33,
+        "kind": "exterior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "trim-black",
+        "openings": []
+      },
+      "w-126": {
+        "id": "w-126",
+        "name": "U01",
+        "levelId": "L2",
+        "a": [
+          65.63,
+          0.254
+        ],
+        "b": [
+          80.92,
+          0.254
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 4.145833333333333,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "siding-white",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-127": {
+        "id": "w-127",
+        "name": "U02",
+        "levelId": "L2",
+        "a": [
+          65.63,
+          33.546
+        ],
+        "b": [
+          75.917,
+          33.546
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 4.145833333333333,
+        "kind": "interior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-128": {
+        "id": "w-128",
+        "name": "U03",
+        "levelId": "L2",
+        "a": [
+          65.63,
+          0.254
+        ],
+        "b": [
+          65.63,
+          11.854
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 4.145833333333333,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-129": {
+        "id": "w-129",
+        "name": "U04",
+        "levelId": "L2",
+        "a": [
+          65.63,
+          24.646
+        ],
+        "b": [
+          65.63,
+          26.917
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 4.145833333333333,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-130": {
+        "id": "w-130",
+        "name": "U05",
+        "levelId": "L2",
+        "a": [
+          80.92,
+          0.254
+        ],
+        "b": [
+          80.92,
+          2
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 4.145833333333333,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-131": {
+        "id": "w-131",
+        "name": "U06",
+        "levelId": "L2",
+        "a": [
+          80.92,
+          12.333
+        ],
+        "b": [
+          80.92,
+          33.546
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 4.145833333333333,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-132": {
+        "id": "w-132",
+        "name": "U07",
+        "levelId": "L2",
+        "a": [
+          80.92,
+          2
+        ],
+        "b": [
+          83.417,
+          2
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 7.683527777777778,
+        "heightEnd": 7.267361111111114,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "siding-white",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-133": {
+        "id": "w-133",
+        "name": "U08",
+        "levelId": "L2",
+        "a": [
+          80.92,
+          12.333
+        ],
+        "b": [
+          83.417,
+          12.333
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 7.683527777777778,
+        "heightEnd": 7.267361111111114,
+        "kind": "interior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-134": {
+        "id": "w-134",
+        "name": "U07 header",
+        "levelId": "L2",
+        "a": [
+          76.49976666666666,
+          2
+        ],
+        "b": [
+          80.92,
+          2
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 8.420233333333336,
+        "heightEnd": 7.683527777777777,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "U07 header-open-0",
+            "name": "U07 header open",
+            "type": "door",
+            "s": 0.001,
+            "width": 4.272400000000014,
+            "sill": 0,
+            "head": 8.410233333333336,
+            "style": "open",
+            "headRake": -4.274400000000003,
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": true,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-135": {
+        "id": "w-135",
+        "name": "U08 header",
+        "levelId": "L2",
+        "a": [
+          76.49976666666666,
+          12.333
+        ],
+        "b": [
+          80.92,
+          12.333
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 8.420233333333336,
+        "heightEnd": 7.683527777777777,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "U08 header-open-0",
+            "name": "U08 header open",
+            "type": "door",
+            "s": 0.001,
+            "width": 4.272400000000014,
+            "sill": 0,
+            "head": 8.410233333333336,
+            "style": "open",
+            "headRake": -4.274400000000003,
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": true,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-136": {
+        "id": "w-136",
+        "name": "U09",
+        "levelId": "L2",
+        "a": [
+          83.417,
+          2
+        ],
+        "b": [
+          83.417,
+          12.333
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 7.291666666666667,
+        "kind": "exterior",
+        "finishLeft": "paint-cream",
+        "finishRight": "siding-white",
+        "cap": "trim-black",
+        "openings": [
+          {
+            "id": "U09-win-58",
+            "name": "U09 win",
+            "type": "window",
+            "s": 0.5833333333333334,
+            "width": 4,
+            "sill": 3,
+            "head": 6.416666666666667,
+            "style": "casement",
+            "frame": "frame-black",
+            "muntins": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "U09-win-567",
+            "name": "U09 win",
+            "type": "window",
+            "s": 5.666666666666667,
+            "width": 4,
+            "sill": 3,
+            "head": 6.416666666666667,
+            "style": "casement",
+            "frame": "frame-black",
+            "muntins": [
+              2,
+              2
+            ]
+          }
+        ]
+      },
+      "w-137": {
+        "id": "w-137",
+        "name": "U10",
+        "levelId": "L2",
+        "a": [
+          65.63,
+          26.917
+        ],
+        "b": [
+          75.917,
+          26.917
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 4.145833333333333,
+        "topProfile": [
+          [
+            0,
+            4.145833333333333
+          ],
+          [
+            4.854166666666667,
+            9
+          ],
+          [
+            10.287000000000004,
+            9
+          ]
+        ],
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "U10-door-725",
+            "name": "U10 door",
+            "type": "door",
+            "s": 7.25,
+            "width": 2.5,
+            "sill": 0,
+            "head": 6.833333333333334,
+            "style": "single",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-138": {
+        "id": "w-138",
+        "name": "U04",
+        "levelId": "L2",
+        "a": [
+          65.63,
+          26.917
+        ],
+        "b": [
+          65.63,
+          33.546
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 4.145833333333333,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-139": {
+        "id": "w-139",
+        "name": "U11",
+        "levelId": "L2",
+        "a": [
+          75.917,
+          26.917
+        ],
+        "b": [
+          75.917,
+          33.546
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 9,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-140": {
+        "id": "w-140",
+        "name": "U02",
+        "levelId": "L2",
+        "a": [
+          75.917,
+          33.546
+        ],
+        "b": [
+          80.92,
+          33.546
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 4.145833333333333,
+        "kind": "interior",
+        "finishLeft": "siding-white",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-141": {
+        "id": "w-141",
+        "name": "U12",
+        "levelId": "L2",
+        "a": [
+          61.198,
+          11.854
+        ],
+        "b": [
+          65.63,
+          11.854
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 7.3125,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "siding-white",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-142": {
+        "id": "w-142",
+        "name": "U13",
+        "levelId": "L2",
+        "a": [
+          61.198,
+          24.646
+        ],
+        "b": [
+          65.63,
+          24.646
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 9,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-143": {
+        "id": "w-143",
+        "name": "U14",
+        "levelId": "L2",
+        "a": [
+          61.198,
+          5.567
+        ],
+        "b": [
+          61.198,
+          11.854
+        ],
+        "thickness": 0.43749999999999994,
+        "heightStart": 5.229166666666667,
+        "topProfile": [
+          [
+            0,
+            5.229166666666667
+          ],
+          [
+            0.146,
+            5.229166666666667
+          ],
+          [
+            4.150283034228877,
+            9
+          ],
+          [
+            6.286999999999999,
+            9
+          ]
+        ],
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "siding-white",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-144": {
+        "id": "w-144",
+        "name": "U14",
+        "levelId": "L2",
+        "a": [
+          61.198,
+          11.854
+        ],
+        "b": [
+          61.198,
+          20.217
+        ],
+        "thickness": 0.43749999999999994,
+        "heightStart": 5.229166666666667,
+        "topProfile": [
+          [
+            0,
+            9
+          ],
+          [
+            8.363000000000001,
+            9
+          ]
+        ],
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "U14-door-917",
+            "name": "U14 door",
+            "type": "door",
+            "s": 2.8796666666666675,
+            "width": 2.6666666666666665,
+            "sill": 0,
+            "head": 6.916666666666667,
+            "style": "single",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": false,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-145": {
+        "id": "w-145",
+        "name": "U15",
+        "levelId": "L2",
+        "a": [
+          48.333,
+          20.217
+        ],
+        "b": [
+          50.833,
+          20.217
+        ],
+        "thickness": 0.334,
+        "heightStart": 9,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-146": {
+        "id": "w-146",
+        "name": "U14",
+        "levelId": "L2",
+        "a": [
+          61.198,
+          20.217
+        ],
+        "b": [
+          61.198,
+          24.5
+        ],
+        "thickness": 0.43749999999999994,
+        "heightStart": 5.229166666666667,
+        "topProfile": [
+          [
+            0,
+            9
+          ],
+          [
+            4.2829999999999995,
+            9
+          ]
+        ],
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "U14-open-1467",
+            "name": "U14 open",
+            "type": "door",
+            "s": 0.016666666666665123,
+            "width": 4,
+            "sill": 0,
+            "head": 8.99,
+            "style": "cased",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": true,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-147": {
+        "id": "w-147",
+        "name": "U16",
+        "levelId": "L2",
+        "a": [
+          50.833,
+          24.5
+        ],
+        "b": [
+          61.198,
+          24.5
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 9,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-148": {
+        "id": "w-148",
+        "name": "U14",
+        "levelId": "L2",
+        "a": [
+          61.198,
+          24.5
+        ],
+        "b": [
+          61.198,
+          24.646
+        ],
+        "thickness": 0.43749999999999994,
+        "heightStart": 5.229166666666667,
+        "topProfile": [
+          [
+            0,
+            9
+          ],
+          [
+            0.1460000000000022,
+            9
+          ]
+        ],
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-149": {
+        "id": "w-149",
+        "name": "U17",
+        "levelId": "L2",
+        "a": [
+          50.833,
+          20.217
+        ],
+        "b": [
+          50.833,
+          24.5
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 9,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-150": {
+        "id": "w-150",
+        "name": "U15",
+        "levelId": "L2",
+        "a": [
+          50.833,
+          20.217
+        ],
+        "b": [
+          61.198,
+          20.217
+        ],
+        "thickness": 0.334,
+        "heightStart": 9,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-151": {
+        "id": "w-151",
+        "name": "U18",
+        "levelId": "L2",
+        "a": [
+          48.333,
+          5.567
+        ],
+        "b": [
+          48.333,
+          20.217
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 5.229166666666667,
+        "topProfile": [
+          [
+            0,
+            5.229166666666667
+          ],
+          [
+            0.146,
+            5.229166666666667
+          ],
+          [
+            4.150283034228877,
+            9
+          ],
+          [
+            14.65,
+            9
+          ]
+        ],
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": []
+      },
+      "w-152": {
+        "id": "w-152",
+        "name": "U19",
+        "levelId": "L2",
+        "a": [
+          48.333,
+          5.567
+        ],
+        "b": [
+          61.198,
+          5.567
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 5.229166666666667,
+        "topProfile": [
+          [
+            0,
+            5.229166666666667
+          ],
+          [
+            4.396,
+            5.229166666666667
+          ],
+          [
+            4.397,
+            9
+          ],
+          [
+            8.396,
+            9
+          ],
+          [
+            8.397,
+            5.229166666666667
+          ],
+          [
+            12.865000000000002,
+            5.229166666666667
+          ]
+        ],
+        "kind": "exterior",
+        "finishLeft": "paint-cream",
+        "finishRight": "siding-white",
+        "cap": "trim-black",
+        "openings": [
+          {
+            "id": "U19-win-525",
+            "name": "U19 win",
+            "type": "window",
+            "s": 5.25,
+            "width": 2.3333333333333335,
+            "sill": 3.666666666666666,
+            "head": 8.083333333333334,
+            "style": "casement",
+            "frame": "frame-black",
+            "muntins": [
+              2,
+              2
+            ]
+          }
+        ]
+      },
+      "w-153": {
+        "id": "w-153",
+        "name": "Bay opening",
+        "levelId": "L2",
+        "a": [
+          76.49976666666666,
+          2
+        ],
+        "b": [
+          76.49976666666666,
+          12.333
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 8.420233333333336,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "Bay opening-open-0",
+            "name": "Bay opening open",
+            "type": "door",
+            "s": 0.001,
+            "width": 10.331,
+            "sill": 0,
+            "head": 8.420233333333336,
+            "style": "open",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": true,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-154": {
+        "id": "w-154",
+        "name": "U12 header",
+        "levelId": "L2",
+        "a": [
+          65.63,
+          11.854
+        ],
+        "b": [
+          68.9425,
+          11.854
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 7.3125,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "U12 header-open-15",
+            "name": "U12 header open",
+            "type": "door",
+            "s": 0.14683333333333334,
+            "width": 3.1646666666666667,
+            "sill": 0,
+            "head": 4.135833333333333,
+            "style": "open",
+            "headRake": 3.166666666666667,
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": true,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-155": {
+        "id": "w-155",
+        "name": "U13 header",
+        "levelId": "L2",
+        "a": [
+          65.63,
+          24.646
+        ],
+        "b": [
+          70.63,
+          24.646
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 9,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "U13 header-open-15",
+            "name": "U13 header open",
+            "type": "door",
+            "s": 0.14683333333333334,
+            "width": 4.852166666666667,
+            "sill": 0,
+            "head": 4.135833333333333,
+            "style": "open",
+            "headRake": 4.854166666666667,
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": true,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-156": {
+        "id": "w-156",
+        "name": "Hall opening south",
+        "levelId": "L2",
+        "a": [
+          68.9425,
+          11.854
+        ],
+        "b": [
+          70.63,
+          13.687499999999998
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 7.3125,
+        "heightEnd": 9,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "Hall opening south-open-0",
+            "name": "Hall opening south open",
+            "type": "door",
+            "s": 0.001,
+            "width": 2.489862456075777,
+            "sill": 0,
+            "head": 7.313177204311933,
+            "style": "open",
+            "headRake": 1.6861455913761327,
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": true,
+            "leaf": "door-int"
+          }
+        ]
+      },
+      "w-157": {
+        "id": "w-157",
+        "name": "Hall opening",
+        "levelId": "L2",
+        "a": [
+          70.63,
+          13.687499999999998
+        ],
+        "b": [
+          70.63,
+          24.646
+        ],
+        "thickness": 0.2916666666666667,
+        "heightStart": 9,
+        "kind": "interior",
+        "finishLeft": "paint-cream",
+        "finishRight": "paint-cream",
+        "cap": "painted-white",
+        "openings": [
+          {
+            "id": "Hall opening-open-0",
+            "name": "Hall opening open",
+            "type": "door",
+            "s": 0.001,
+            "width": 10.9565,
+            "sill": 0,
+            "head": 9,
+            "style": "open",
+            "frame": "trim-black",
+            "hinge": "start",
+            "open": true,
+            "leaf": "door-int"
+          }
+        ]
+      }
+    },
+    "slabs": {
+      "slab-001": {
+        "id": "slab-001",
+        "name": "House floor",
+        "levelId": "L1",
+        "kind": "floor",
+        "outline": [
+          [
+            0,
+            0
+          ],
+          [
+            11.958,
+            0
+          ],
+          [
+            11.958,
+            -1.9580000000000002
+          ],
+          [
+            24.25,
+            -1.9580000000000002
+          ],
+          [
+            24.25,
+            5.567
+          ],
+          [
+            61.125,
+            5.567
+          ],
+          [
+            61.125,
+            29.149999999999995
+          ],
+          [
+            65.515,
+            33.54
+          ],
+          [
+            85.417,
+            33.54
+          ],
+          [
+            85.417,
+            42.83
+          ],
+          [
+            88.208,
+            42.83
+          ],
+          [
+            88.208,
+            64.32
+          ],
+          [
+            85.417,
+            64.32
+          ],
+          [
+            85.417,
+            81.5
+          ],
+          [
+            67.958,
+            81.5
+          ],
+          [
+            67.958,
+            66.208
+          ],
+          [
+            51.43,
+            66.208
+          ],
+          [
+            51.43,
+            52.833
+          ],
+          [
+            40.124,
+            41.527
+          ],
+          [
+            15.958000000000002,
+            41.527
+          ],
+          [
+            15.958000000000002,
+            51.53
+          ],
+          [
+            0,
+            51.53
+          ]
+        ],
+        "holes": [],
+        "thickness": null,
+        "top": 0,
+        "topMaterial": "concrete-floor",
+        "sideMaterial": "slab-edge"
+      },
+      "slab-002": {
+        "id": "slab-002",
+        "name": "Garage slab",
+        "levelId": "L1",
+        "kind": "floor",
+        "outline": [
+          [
+            61.125,
+            -1.9580000000000002
+          ],
+          [
+            73.42,
+            -1.9580000000000002
+          ],
+          [
+            73.42,
+            0
+          ],
+          [
+            85.417,
+            0
+          ],
+          [
+            85.417,
+            33.54
+          ],
+          [
+            65.515,
+            33.54
+          ],
+          [
+            61.125,
+            29.149999999999995
+          ]
+        ],
+        "holes": [],
+        "thickness": null,
+        "top": -0.3333333333333333,
+        "topMaterial": "concrete-floor",
+        "sideMaterial": "slab-edge"
+      },
+      "slab-003": {
+        "id": "slab-003",
+        "name": "Loft floor",
+        "levelId": "L2",
+        "kind": "floor",
+        "outline": [
+          [
+            48.333,
+            5.567
+          ],
+          [
+            61.3,
+            5.567
+          ],
+          [
+            61.3,
+            20.25
+          ],
+          [
+            48.333,
+            20.25
+          ]
+        ],
+        "holes": [],
+        "thickness": null,
+        "top": 0,
+        "topMaterial": "concrete-floor",
+        "sideMaterial": "slab-edge"
+      },
+      "slab-004": {
+        "id": "slab-004",
+        "name": "Bonus floor",
+        "levelId": "L2",
+        "kind": "floor",
+        "outline": [
+          [
+            61,
+            20.38
+          ],
+          [
+            61.3,
+            20.38
+          ],
+          [
+            61.3,
+            12
+          ],
+          [
+            65.63,
+            12
+          ],
+          [
+            65.63,
+            0.3
+          ],
+          [
+            80.92,
+            0.3
+          ],
+          [
+            80.92,
+            2
+          ],
+          [
+            83.4,
+            2
+          ],
+          [
+            83.4,
+            12.3
+          ],
+          [
+            80.92,
+            12.3
+          ],
+          [
+            80.92,
+            33.5
+          ],
+          [
+            65.63,
+            33.5
+          ],
+          [
+            65.63,
+            24.5
+          ],
+          [
+            61.3,
+            24.5
+          ],
+          [
+            61.3,
+            24.354
+          ],
+          [
+            61,
+            24.354
+          ]
+        ],
+        "holes": [],
+        "thickness": null,
+        "top": 0,
+        "topMaterial": "concrete-floor",
+        "sideMaterial": "slab-edge"
+      }
+    },
+    "rooms": {
+      "room-001": {
+        "id": "room-001",
+        "name": "Family Room / Kitchen / Dining / Family Foyer / Bedroom Hall / Back Hall / Stair",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            15.958000000000002,
+            41.527
+          ],
+          [
+            40.124,
+            41.527
+          ],
+          [
+            51.43,
+            52.833
+          ],
+          [
+            51.43,
+            66.208
+          ],
+          [
+            67.958,
+            66.208
+          ],
+          [
+            67.958,
+            54.550000000000004
+          ],
+          [
+            65.72,
+            54.550000000000004
+          ],
+          [
+            65.72,
+            50.66
+          ],
+          [
+            67.958,
+            48.42
+          ],
+          [
+            67.958,
+            55.540000000000006
+          ],
+          [
+            71.75,
+            55.540000000000006
+          ],
+          [
+            71.75,
+            51.125
+          ],
+          [
+            73.887,
+            51.125
+          ],
+          [
+            73.887,
+            33.54
+          ],
+          [
+            67.958,
+            33.54
+          ],
+          [
+            67.958,
+            40.5
+          ],
+          [
+            65.054,
+            43.403999999999996
+          ],
+          [
+            49.895,
+            28.244999999999997
+          ],
+          [
+            50,
+            28.14
+          ],
+          [
+            50,
+            24.5
+          ],
+          [
+            61.125,
+            24.5
+          ],
+          [
+            61.125,
+            20.213
+          ],
+          [
+            48.333,
+            20.213
+          ],
+          [
+            48.333,
+            20.463
+          ],
+          [
+            37.042,
+            20.463
+          ],
+          [
+            37.042,
+            20.213
+          ],
+          [
+            24.25,
+            20.213
+          ],
+          [
+            24.25,
+            13.333
+          ],
+          [
+            19.917,
+            13.333
+          ],
+          [
+            19.917,
+            20.2
+          ],
+          [
+            11.958,
+            20.2
+          ],
+          [
+            11.958,
+            24.5
+          ],
+          [
+            24.617,
+            24.5
+          ],
+          [
+            24.617,
+            37.45
+          ],
+          [
+            15.958000000000002,
+            37.45
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": false,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-002": {
+        "id": "room-002",
+        "name": "Bath 4",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            11.21
+          ],
+          [
+            5.99,
+            11.21
+          ],
+          [
+            5.99,
+            0
+          ]
+        ],
+        "floorMaterial": "tile-cream",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-003": {
+        "id": "room-003",
+        "name": "Bath 3",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            11.958,
+            0
+          ],
+          [
+            5.99,
+            0
+          ],
+          [
+            5.99,
+            11.21
+          ],
+          [
+            11.958,
+            11.21
+          ]
+        ],
+        "floorMaterial": "tile-cream",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-004": {
+        "id": "room-004",
+        "name": "Bedroom 4",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            0,
+            11.21
+          ],
+          [
+            0,
+            24.5
+          ],
+          [
+            11.958,
+            24.5
+          ],
+          [
+            11.958,
+            11.21
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-005": {
+        "id": "room-005",
+        "name": "Closet",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            0,
+            24.5
+          ],
+          [
+            0,
+            28.79
+          ],
+          [
+            8.6,
+            28.79
+          ],
+          [
+            8.6,
+            24.5
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-006": {
+        "id": "room-006",
+        "name": "Game Room Closet",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            0,
+            28.79
+          ],
+          [
+            0,
+            31.240000000000002
+          ],
+          [
+            8.6,
+            31.240000000000002
+          ],
+          [
+            8.6,
+            28.79
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-007": {
+        "id": "room-007",
+        "name": "Game Room",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            0,
+            51.53
+          ],
+          [
+            15.958000000000002,
+            51.53
+          ],
+          [
+            15.958000000000002,
+            31.240000000000002
+          ],
+          [
+            0,
+            31.240000000000002
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "ceiling": {
+          "kind": "gableVault",
+          "base": 10,
+          "ridgeAxis": 90,
+          "pitch": 0.5,
+          "span": 15.583333333333337
+        },
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-008": {
+        "id": "room-008",
+        "name": "Holiday",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            8.6,
+            24.5
+          ],
+          [
+            8.6,
+            31.240000000000002
+          ],
+          [
+            15.958000000000002,
+            31.240000000000002
+          ],
+          [
+            15.958000000000002,
+            24.5
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-009": {
+        "id": "room-009",
+        "name": "Hall Bath",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            15.958000000000002,
+            24.5
+          ],
+          [
+            15.958000000000002,
+            33.08
+          ],
+          [
+            24.617,
+            33.08
+          ],
+          [
+            24.617,
+            24.5
+          ]
+        ],
+        "floorMaterial": "tile-cream",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-010": {
+        "id": "room-010",
+        "name": "Powder",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            15.958000000000002,
+            33.08
+          ],
+          [
+            15.958000000000002,
+            37.45
+          ],
+          [
+            24.617,
+            37.45
+          ],
+          [
+            24.617,
+            33.08
+          ]
+        ],
+        "floorMaterial": "tile-cream",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-011": {
+        "id": "room-011",
+        "name": "Bedroom 3",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            24.25,
+            -1.9580000000000002
+          ],
+          [
+            11.958,
+            -1.9580000000000002
+          ],
+          [
+            11.958,
+            13.333
+          ],
+          [
+            24.25,
+            13.333
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-012": {
+        "id": "room-012",
+        "name": "Closet",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            11.958,
+            13.333
+          ],
+          [
+            11.958,
+            20.2
+          ],
+          [
+            19.917,
+            20.2
+          ],
+          [
+            19.917,
+            13.333
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-013": {
+        "id": "room-013",
+        "name": "Bedroom 2",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            37.042,
+            5.567
+          ],
+          [
+            24.25,
+            5.567
+          ],
+          [
+            24.25,
+            20.213
+          ],
+          [
+            28.56,
+            20.213
+          ],
+          [
+            28.56,
+            17.858
+          ],
+          [
+            37.042,
+            17.858
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-014": {
+        "id": "room-014",
+        "name": "Bedroom 2 Closet",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            28.56,
+            20.213
+          ],
+          [
+            37.042,
+            20.213
+          ],
+          [
+            37.042,
+            17.858
+          ],
+          [
+            28.56,
+            17.858
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-015": {
+        "id": "room-015",
+        "name": "Office",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            61.125,
+            5.567
+          ],
+          [
+            48.333,
+            5.567
+          ],
+          [
+            48.333,
+            20.213
+          ],
+          [
+            61.125,
+            20.213
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-016": {
+        "id": "room-016",
+        "name": "3-Car Garage",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            85.417,
+            33.54
+          ],
+          [
+            85.417,
+            0
+          ],
+          [
+            73.42,
+            0
+          ],
+          [
+            73.42,
+            -1.9580000000000002
+          ],
+          [
+            61.125,
+            -1.9580000000000002
+          ],
+          [
+            61.125,
+            29.149999999999995
+          ],
+          [
+            65.515,
+            33.54
+          ]
+        ],
+        "floorMaterial": "concrete-floor",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "ceiling": {
+          "kind": "flat",
+          "base": 8.666666666666666
+        },
+        "showCeiling": true,
+        "hasFloor": false,
+        "auto": true
+      },
+      "room-017": {
+        "id": "room-017",
+        "name": "Under Stair",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            50,
+            24.5
+          ],
+          [
+            50,
+            28.14
+          ],
+          [
+            53.64000000000001,
+            24.5
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-018": {
+        "id": "room-018",
+        "name": "Pantry",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            61.125,
+            24.5
+          ],
+          [
+            53.64000000000001,
+            24.5
+          ],
+          [
+            50,
+            28.14
+          ],
+          [
+            50,
+            28.35
+          ],
+          [
+            65.054,
+            43.403999999999996
+          ],
+          [
+            67.958,
+            40.5
+          ],
+          [
+            67.958,
+            33.54
+          ],
+          [
+            65.515,
+            33.54
+          ],
+          [
+            61.125,
+            29.149999999999995
+          ]
+        ],
+        "floorMaterial": "tile-cream",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-019": {
+        "id": "room-019",
+        "name": "Linen",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            67.958,
+            48.42
+          ],
+          [
+            65.72,
+            50.66
+          ],
+          [
+            65.72,
+            54.550000000000004
+          ],
+          [
+            67.958,
+            54.550000000000004
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-020": {
+        "id": "room-020",
+        "name": "Primary Suite",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            67.958,
+            66.208
+          ],
+          [
+            67.958,
+            81.5
+          ],
+          [
+            85.417,
+            81.5
+          ],
+          [
+            85.417,
+            66.208
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "ceiling": {
+          "kind": "gableVault",
+          "base": 10,
+          "ridgeAxis": 90,
+          "pitch": 0.5,
+          "span": 17.166666666666664
+        },
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-021": {
+        "id": "room-021",
+        "name": "Primary Hall",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            67.958,
+            66.208
+          ],
+          [
+            71.75,
+            66.208
+          ],
+          [
+            71.75,
+            55.540000000000006
+          ],
+          [
+            67.958,
+            55.540000000000006
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-022": {
+        "id": "room-022",
+        "name": "Primary Bath",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            85.417,
+            66.208
+          ],
+          [
+            85.417,
+            64.32
+          ],
+          [
+            88.208,
+            64.32
+          ],
+          [
+            88.208,
+            51.125
+          ],
+          [
+            77.5,
+            51.125
+          ],
+          [
+            77.5,
+            55.540000000000006
+          ],
+          [
+            71.75,
+            55.540000000000006
+          ],
+          [
+            71.75,
+            66.208
+          ]
+        ],
+        "floorMaterial": "tile-cream",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-023": {
+        "id": "room-023",
+        "name": "WC",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            71.75,
+            55.540000000000006
+          ],
+          [
+            77.5,
+            55.540000000000006
+          ],
+          [
+            77.5,
+            51.125
+          ],
+          [
+            71.75,
+            51.125
+          ]
+        ],
+        "floorMaterial": "tile-cream",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-024": {
+        "id": "room-024",
+        "name": "Closet",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            88.208,
+            51.125
+          ],
+          [
+            88.208,
+            42.83
+          ],
+          [
+            73.887,
+            42.83
+          ],
+          [
+            73.887,
+            51.125
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-025": {
+        "id": "room-025",
+        "name": "Utility",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            85.417,
+            42.83
+          ],
+          [
+            85.417,
+            33.54
+          ],
+          [
+            73.887,
+            33.54
+          ],
+          [
+            73.887,
+            42.83
+          ]
+        ],
+        "floorMaterial": "tile-cream",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-026": {
+        "id": "room-026",
+        "name": "Foyer",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            48.333,
+            5.567
+          ],
+          [
+            37.042,
+            5.567
+          ],
+          [
+            37.042,
+            20.463
+          ],
+          [
+            48.333,
+            20.463
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "ceiling": {
+          "kind": "gableVault",
+          "base": 13.999999999999998,
+          "ridgeAxis": 90,
+          "pitch": 0.5,
+          "span": 11
+        },
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-027": {
+        "id": "room-027",
+        "name": "Portico",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            48.475,
+            5.567
+          ],
+          [
+            48.475,
+            -3.08
+          ],
+          [
+            36.904999999999994,
+            -3.08
+          ],
+          [
+            36.904999999999994,
+            5.567
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": false,
+        "hasFloor": false,
+        "auto": true
+      },
+      "room-028": {
+        "id": "room-028",
+        "name": "Upper Bath",
+        "levelId": "L2",
+        "kind": "room",
+        "outline": [
+          [
+            65.63,
+            33.546
+          ],
+          [
+            75.917,
+            33.546
+          ],
+          [
+            75.917,
+            26.917
+          ],
+          [
+            65.63,
+            26.917
+          ]
+        ],
+        "floorMaterial": "tile-cream",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "ceiling": {
+          "kind": "shed",
+          "base": 4.000000000000007,
+          "rise": 4.999999999999993,
+          "ridgeAxis": 0,
+          "pitch": 1
+        },
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-029": {
+        "id": "room-029",
+        "name": "Bonus Room",
+        "levelId": "L2",
+        "kind": "room",
+        "outline": [
+          [
+            65.63,
+            0.254
+          ],
+          [
+            65.63,
+            11.854
+          ],
+          [
+            68.9425,
+            11.854
+          ],
+          [
+            70.63,
+            13.687499999999998
+          ],
+          [
+            70.63,
+            24.646
+          ],
+          [
+            65.63,
+            24.646
+          ],
+          [
+            65.63,
+            26.917
+          ],
+          [
+            75.917,
+            26.917
+          ],
+          [
+            75.917,
+            33.546
+          ],
+          [
+            80.92,
+            33.546
+          ],
+          [
+            80.92,
+            12.333
+          ],
+          [
+            76.49976666666666,
+            12.333
+          ],
+          [
+            76.49976666666666,
+            2
+          ],
+          [
+            80.92,
+            2
+          ],
+          [
+            80.92,
+            0.254
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "ceiling": {
+          "kind": "gableVault",
+          "base": 4.145833333333333,
+          "rise": 4.854166666666667,
+          "ridgeAxis": 90,
+          "pitch": 1,
+          "span": 15
+        },
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-030": {
+        "id": "room-030",
+        "name": "Stairwell",
+        "levelId": "L2",
+        "kind": "room",
+        "outline": [
+          [
+            61.198,
+            20.217
+          ],
+          [
+            50.833,
+            20.217
+          ],
+          [
+            50.833,
+            24.5
+          ],
+          [
+            61.198,
+            24.5
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": true,
+        "hasFloor": false,
+        "auto": true
+      },
+      "room-031": {
+        "id": "room-031",
+        "name": "Loft",
+        "levelId": "L2",
+        "kind": "room",
+        "outline": [
+          [
+            61.198,
+            5.567
+          ],
+          [
+            48.333,
+            5.567
+          ],
+          [
+            48.333,
+            20.217
+          ],
+          [
+            61.198,
+            20.217
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "ceiling": {
+          "kind": "shed",
+          "base": 5.091678466666664,
+          "rise": 3.9083215333333365,
+          "ridgeAxis": 90,
+          "pitch": 0.9417
+        },
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-032": {
+        "id": "room-032",
+        "name": "Dormer Bay",
+        "levelId": "L2",
+        "kind": "room",
+        "outline": [
+          [
+            76.49976666666666,
+            2
+          ],
+          [
+            76.49976666666666,
+            12.333
+          ],
+          [
+            83.417,
+            12.333
+          ],
+          [
+            83.417,
+            2
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "ceiling": {
+          "kind": "shed",
+          "base": 7.267361111111113,
+          "rise": 1.7326388888888875,
+          "ridgeAxis": 180,
+          "pitch": 0.16666666666666666
+        },
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-033": {
+        "id": "room-033",
+        "name": "Upper Hall",
+        "levelId": "L2",
+        "kind": "room",
+        "outline": [
+          [
+            61.198,
+            11.854
+          ],
+          [
+            61.198,
+            24.646
+          ],
+          [
+            70.63,
+            24.646
+          ],
+          [
+            70.63,
+            13.687499999999998
+          ],
+          [
+            68.9425,
+            11.854
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "ceiling": {
+          "kind": "shed",
+          "base": 7.166499999999993,
+          "rise": 1.8335000000000075,
+          "ridgeAxis": 90,
+          "pitch": 1
+        },
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      }
+    },
+    "stairs": {
+      "st-001": {
+        "id": "st-001",
+        "name": "Main stair",
+        "type": "straight",
+        "autoHole": true,
+        "levelIds": [
+          "L1",
+          "L2"
+        ],
+        "origin": [
+          48.2,
+          20.47
+        ],
+        "dir": [
+          1,
+          0
+        ],
+        "side": [
+          0,
+          1
+        ],
+        "laneWidth": 3.86,
+        "gap": 0.49212598425196846,
+        "treadDepth": 0.8,
+        "landingDepth": 2.9986876640419946,
+        "risersPerFlight": 9,
+        "material": "oak-smoked"
+      }
+    },
+    "roofs": {
+      "roof-001": {
+        "id": "roof-001",
+        "name": "Bedroom wing",
+        "levelId": "L1",
+        "base": 0.7300000000000004,
+        "kind": "gable",
+        "center": [
+          12.272083333333333,
+          20.763500000000004
+        ],
+        "size": [
+          24.835833333333337,
+          41.818666666666665
+        ],
+        "ridgeAxis": "y",
+        "pitch": 0.6666666666666666,
+        "eaveOverhang": 1.6404199475065615,
+        "rakeOverhang": 1.4763779527559056,
+        "thickness": 0.6,
+        "shedHigh": -1,
+        "material": "roof-shingle",
+        "gableMaterial": "siding-white",
+        "gableEnds": true,
+        "footprint": [
+          [
+            -0.14583333333333334,
+            -0.14583333333333334
+          ],
+          [
+            24.69,
+            -0.14583333333333334
+          ],
+          [
+            24.69,
+            41.67283333333334
+          ],
+          [
+            -0.14583333333333334,
+            41.67283333333334
+          ]
+        ],
+        "edges": [
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0.75
+          },
+          {
+            "type": "eave",
+            "pitch": 1,
+            "overhang": 0.75
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "eave",
+            "pitch": 1,
+            "overhang": 0.75
+          }
+        ],
+        "wallOffset": 0,
+        "wallMaterial": "siding-white"
+      },
+      "roof-002": {
+        "id": "roof-002",
+        "name": "Garage wing",
+        "levelId": "L1",
+        "base": 0.7300000000000004,
+        "kind": "gable",
+        "center": [
+          73.20641666666667,
+          16.770000000000003
+        ],
+        "size": [
+          24.712833333333336,
+          33.83166666666666
+        ],
+        "ridgeAxis": "y",
+        "pitch": 0.6666666666666666,
+        "eaveOverhang": 1.6404199475065615,
+        "rakeOverhang": 1.4763779527559056,
+        "thickness": 0.6,
+        "shedHigh": -1,
+        "material": "roof-shingle",
+        "gableMaterial": "siding-white",
+        "gableEnds": true,
+        "footprint": [
+          [
+            60.85,
+            -0.14583333333333334
+          ],
+          [
+            85.56283333333333,
+            -0.14583333333333334
+          ],
+          [
+            85.56283333333333,
+            33.685833333333335
+          ],
+          [
+            60.85,
+            33.685833333333335
+          ]
+        ],
+        "edges": [
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0.75
+          },
+          {
+            "type": "eave",
+            "pitch": 1,
+            "overhang": 0.75
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0.5
+          },
+          {
+            "type": "eave",
+            "pitch": 1,
+            "overhang": 0.75
+          }
+        ],
+        "wallOffset": 0,
+        "wallMaterial": "siding-white"
+      },
+      "roof-003": {
+        "id": "roof-003",
+        "name": "Main block",
+        "levelId": "L1",
+        "base": 1.83,
+        "kind": "gable",
+        "center": [
+          42.080000000000005,
+          23.547
+        ],
+        "size": [
+          39.559999999999995,
+          36.25166666666667
+        ],
+        "ridgeAxis": "x",
+        "pitch": 0.6666666666666666,
+        "eaveOverhang": 1.6404199475065615,
+        "rakeOverhang": 1.4763779527559056,
+        "thickness": 0.6,
+        "shedHigh": 1,
+        "material": "roof-shingle",
+        "gableMaterial": "siding-white",
+        "gableEnds": true,
+        "footprint": [
+          [
+            22.3,
+            5.421166666666667
+          ],
+          [
+            61.86,
+            5.421166666666667
+          ],
+          [
+            61.86,
+            41.67283333333334
+          ],
+          [
+            22.3,
+            41.67283333333334
+          ]
+        ],
+        "edges": [
+          {
+            "type": "eave",
+            "pitch": 0.942,
+            "overhang": 1,
+            "lift": 4.499999999999998
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "eave",
+            "pitch": 0.8579054619402806,
+            "overhang": 0
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          }
+        ],
+        "wallOffset": 0,
+        "wallMaterial": "siding-white"
+      },
+      "roof-004": {
+        "id": "roof-004",
+        "name": "Cross gable east",
+        "levelId": "L1",
+        "base": 0.7300000000000004,
+        "kind": "gable",
+        "center": [
+          66.99999999999999,
+          18.792916666666667
+        ],
+        "size": [
+          17.999999999999996,
+          29.785833333333336
+        ],
+        "ridgeAxis": "y",
+        "pitch": 0.6666666666666666,
+        "eaveOverhang": 1.6404199475065615,
+        "rakeOverhang": 1.4763779527559056,
+        "thickness": 0.6,
+        "shedHigh": -1,
+        "material": "roof-shingle",
+        "gableMaterial": "siding-white",
+        "gableEnds": true,
+        "footprint": [
+          [
+            58,
+            3.900000000000002
+          ],
+          [
+            76,
+            3.900000000000002
+          ],
+          [
+            76,
+            33.685833333333335
+          ],
+          [
+            58,
+            33.685833333333335
+          ]
+        ],
+        "edges": [
+          {
+            "type": "eave",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0.4
+          },
+          {
+            "type": "eave",
+            "pitch": 1,
+            "overhang": 0,
+            "lift": 2.8141666666666616
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          }
+        ],
+        "wallOffset": 0,
+        "wallMaterial": "siding-white"
+      },
+      "roof-005": {
+        "id": "roof-005",
+        "name": "Cross gable west",
+        "levelId": "L1",
+        "base": 0.7300000000000004,
+        "kind": "gable",
+        "center": [
+          15.25,
+          20.200000000000003
+        ],
+        "size": [
+          23.5,
+          32.6
+        ],
+        "ridgeAxis": "y",
+        "pitch": 0.6666666666666666,
+        "eaveOverhang": 1.6404199475065615,
+        "rakeOverhang": 1.4763779527559056,
+        "thickness": 0.6,
+        "shedHigh": -1,
+        "material": "roof-shingle",
+        "gableMaterial": "siding-white",
+        "gableEnds": true,
+        "footprint": [
+          [
+            3.4999999999999996,
+            3.900000000000002
+          ],
+          [
+            26.999999999999996,
+            3.900000000000002
+          ],
+          [
+            26.999999999999996,
+            36.5
+          ],
+          [
+            3.4999999999999996,
+            36.5
+          ]
+        ],
+        "edges": [
+          {
+            "type": "eave",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "eave",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0.4
+          }
+        ],
+        "wallOffset": 0,
+        "wallMaterial": "siding-white"
+      },
+      "roof-006": {
+        "id": "roof-006",
+        "name": "Bay gable west",
+        "levelId": "L1",
+        "base": 0.7300000000000004,
+        "kind": "gable",
+        "center": [
+          18.11,
+          -0.0519166666666667
+        ],
+        "size": [
+          13.160000000000004,
+          4.103833333333334
+        ],
+        "ridgeAxis": "x",
+        "pitch": 0.6666666666666666,
+        "eaveOverhang": 1.6404199475065615,
+        "rakeOverhang": 1.4763779527559056,
+        "thickness": 0.6,
+        "shedHigh": 1,
+        "material": "roof-shingle",
+        "gableMaterial": "brick-red",
+        "gableEnds": true,
+        "footprint": [
+          [
+            11.53,
+            -2.103833333333333
+          ],
+          [
+            24.69,
+            -2.103833333333333
+          ],
+          [
+            24.69,
+            2
+          ],
+          [
+            11.53,
+            2
+          ]
+        ],
+        "edges": [
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0.75
+          },
+          {
+            "type": "eave",
+            "pitch": 1,
+            "overhang": 0.75
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "eave",
+            "pitch": 1,
+            "overhang": 0.75
+          }
+        ],
+        "wallOffset": 0,
+        "wallMaterial": "siding-white"
+      },
+      "roof-007": {
+        "id": "roof-007",
+        "name": "Bay gable east",
+        "levelId": "L1",
+        "base": 0.7300000000000004,
+        "kind": "gable",
+        "center": [
+          67.35000000000001,
+          -0.0519166666666667
+        ],
+        "size": [
+          12.999999999999995,
+          4.103833333333334
+        ],
+        "ridgeAxis": "x",
+        "pitch": 0.6666666666666666,
+        "eaveOverhang": 1.6404199475065615,
+        "rakeOverhang": 1.4763779527559056,
+        "thickness": 0.6,
+        "shedHigh": 1,
+        "material": "roof-shingle",
+        "gableMaterial": "brick-red",
+        "gableEnds": true,
+        "footprint": [
+          [
+            60.85,
+            -2.103833333333333
+          ],
+          [
+            73.85,
+            -2.103833333333333
+          ],
+          [
+            73.85,
+            2
+          ],
+          [
+            60.85,
+            2
+          ]
+        ],
+        "edges": [
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0.75
+          },
+          {
+            "type": "eave",
+            "pitch": 1,
+            "overhang": 0.75
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "eave",
+            "pitch": 1,
+            "overhang": 0.75
+          }
+        ],
+        "wallOffset": 0,
+        "wallMaterial": "siding-white"
+      },
+      "roof-008": {
+        "id": "roof-008",
+        "name": "Game room gable",
+        "levelId": "L1",
+        "base": 0.7300000000000004,
+        "kind": "gable",
+        "center": [
+          7.978999999999999,
+          44.837916666666665
+        ],
+        "size": [
+          16.249666666666666,
+          13.675833333333342
+        ],
+        "ridgeAxis": "x",
+        "pitch": 0.6666666666666666,
+        "eaveOverhang": 1.6404199475065615,
+        "rakeOverhang": 1.4763779527559056,
+        "thickness": 0.6,
+        "shedHigh": 1,
+        "material": "roof-shingle",
+        "gableMaterial": "siding-white",
+        "gableEnds": true,
+        "footprint": [
+          [
+            -0.14583333333333334,
+            38
+          ],
+          [
+            16.103833333333334,
+            38
+          ],
+          [
+            16.103833333333334,
+            51.67583333333334
+          ],
+          [
+            -0.14583333333333334,
+            51.67583333333334
+          ]
+        ],
+        "edges": [
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "eave",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0.75
+          },
+          {
+            "type": "eave",
+            "pitch": 1,
+            "overhang": 0.75
+          }
+        ],
+        "wallOffset": 0,
+        "wallMaterial": "siding-white"
+      },
+      "roof-009": {
+        "id": "roof-009",
+        "name": "Primary suite gable",
+        "levelId": "L1",
+        "base": 0.7300000000000004,
+        "kind": "gable",
+        "center": [
+          76.76041666666667,
+          57.66583333333333
+        ],
+        "size": [
+          17.604833333333332,
+          47.95999999999999
+        ],
+        "ridgeAxis": "y",
+        "pitch": 0.6666666666666666,
+        "eaveOverhang": 1.6404199475065615,
+        "rakeOverhang": 1.4763779527559056,
+        "thickness": 0.6,
+        "shedHigh": -1,
+        "material": "roof-shingle",
+        "gableMaterial": "siding-white",
+        "gableEnds": true,
+        "footprint": [
+          [
+            67.958,
+            33.685833333333335
+          ],
+          [
+            85.56283333333333,
+            33.685833333333335
+          ],
+          [
+            85.56283333333333,
+            81.64583333333333
+          ],
+          [
+            67.958,
+            81.64583333333333
+          ]
+        ],
+        "edges": [
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "eave",
+            "pitch": 1,
+            "overhang": 0.75
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0.75
+          },
+          {
+            "type": "eave",
+            "pitch": 1,
+            "overhang": 0
+          }
+        ],
+        "wallOffset": 0,
+        "wallMaterial": "siding-white"
+      },
+      "roof-010": {
+        "id": "roof-010",
+        "name": "Dining gable",
+        "levelId": "L1",
+        "base": 0.7300000000000004,
+        "kind": "gable",
+        "center": [
+          59.62108333333333,
+          50.01983333333333
+        ],
+        "size": [
+          16.67383333333334,
+          32.66799999999999
+        ],
+        "ridgeAxis": "y",
+        "pitch": 0.6666666666666666,
+        "eaveOverhang": 1.6404199475065615,
+        "rakeOverhang": 1.4763779527559056,
+        "thickness": 0.6,
+        "shedHigh": -1,
+        "material": "roof-shingle",
+        "gableMaterial": "siding-white",
+        "gableEnds": true,
+        "footprint": [
+          [
+            51.284166666666664,
+            33.685833333333335
+          ],
+          [
+            67.958,
+            33.685833333333335
+          ],
+          [
+            67.958,
+            66.35383333333333
+          ],
+          [
+            51.284166666666664,
+            66.35383333333333
+          ]
+        ],
+        "edges": [
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "eave",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0.6
+          },
+          {
+            "type": "eave",
+            "pitch": 1,
+            "overhang": 0
+          }
+        ],
+        "wallOffset": 0,
+        "wallMaterial": "siding-white"
+      },
+      "roof-011": {
+        "id": "roof-011",
+        "name": "Bath bay shed",
+        "levelId": "L1",
+        "base": 0.8698333333333306,
+        "kind": "gable",
+        "center": [
+          86.125,
+          53.57500000000001
+        ],
+        "size": [
+          5.849999999999993,
+          22.65000000000001
+        ],
+        "ridgeAxis": "y",
+        "pitch": 0.6666666666666666,
+        "eaveOverhang": 1.6404199475065615,
+        "rakeOverhang": 1.4763779527559056,
+        "thickness": 0.5,
+        "shedHigh": -1,
+        "material": "roof-bronze",
+        "gableMaterial": "siding-white",
+        "gableEnds": true,
+        "footprint": [
+          [
+            83.2,
+            42.25
+          ],
+          [
+            89.05,
+            42.25
+          ],
+          [
+            89.05,
+            64.9
+          ],
+          [
+            83.2,
+            64.9
+          ]
+        ],
+        "edges": [
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "eave",
+            "pitch": 0.38,
+            "overhang": 0
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          }
+        ],
+        "wallOffset": 0,
+        "wallMaterial": "siding-white"
+      },
+      "roof-012": {
+        "id": "roof-012",
+        "name": "Front dormer west",
+        "levelId": "L1",
+        "base": 11.029999999999998,
+        "kind": "gable",
+        "center": [
+          30.650000000000002,
+          9.210583333333332
+        ],
+        "size": [
+          4.400000000000006,
+          7.578833333333334
+        ],
+        "ridgeAxis": "y",
+        "pitch": 0.6666666666666666,
+        "eaveOverhang": 1.6404199475065615,
+        "rakeOverhang": 1.4763779527559056,
+        "thickness": 0.45,
+        "shedHigh": -1,
+        "material": "roof-shingle",
+        "gableMaterial": "siding-white",
+        "gableEnds": true,
+        "footprint": [
+          [
+            28.449999999999996,
+            5.421166666666667
+          ],
+          [
+            32.85,
+            5.421166666666667
+          ],
+          [
+            32.85,
+            13
+          ],
+          [
+            28.449999999999996,
+            13
+          ]
+        ],
+        "edges": [
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0.9
+          },
+          {
+            "type": "eave",
+            "pitch": 1,
+            "overhang": 1.6
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "eave",
+            "pitch": 1,
+            "overhang": 1.6
+          }
+        ],
+        "wallOffset": 0,
+        "dormerOf": "roof-003",
+        "wallMaterial": "siding-white"
+      },
+      "roof-013": {
+        "id": "roof-013",
+        "name": "Front dormer east",
+        "levelId": "L1",
+        "base": 11.029999999999998,
+        "kind": "gable",
+        "center": [
+          54.73,
+          9.210583333333332
+        ],
+        "size": [
+          4.400000000000012,
+          7.578833333333334
+        ],
+        "ridgeAxis": "y",
+        "pitch": 0.6666666666666666,
+        "eaveOverhang": 1.6404199475065615,
+        "rakeOverhang": 1.4763779527559056,
+        "thickness": 0.45,
+        "shedHigh": -1,
+        "material": "roof-shingle",
+        "gableMaterial": "siding-white",
+        "gableEnds": true,
+        "footprint": [
+          [
+            52.529999999999994,
+            5.421166666666667
+          ],
+          [
+            56.93,
+            5.421166666666667
+          ],
+          [
+            56.93,
+            13
+          ],
+          [
+            52.529999999999994,
+            13
+          ]
+        ],
+        "edges": [
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0.9
+          },
+          {
+            "type": "eave",
+            "pitch": 1,
+            "overhang": 1.6
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "eave",
+            "pitch": 1,
+            "overhang": 1.6
+          }
+        ],
+        "wallOffset": 0,
+        "dormerOf": "roof-003",
+        "wallMaterial": "siding-white"
+      },
+      "roof-014": {
+        "id": "roof-014",
+        "name": "Shed dormer",
+        "levelId": "L1",
+        "base": 8.25866666666667,
+        "kind": "gable",
+        "center": [
+          79.88141666666667,
+          7.1665
+        ],
+        "size": [
+          7.362833333333335,
+          10.684666666666667
+        ],
+        "ridgeAxis": "y",
+        "pitch": 0.6666666666666666,
+        "eaveOverhang": 1.6404199475065615,
+        "rakeOverhang": 1.4763779527559056,
+        "thickness": 0.4,
+        "shedHigh": -1,
+        "material": "roof-bronze",
+        "gableMaterial": "siding-white",
+        "gableEnds": true,
+        "footprint": [
+          [
+            76.2,
+            1.8241666666666665
+          ],
+          [
+            83.56283333333333,
+            1.8241666666666665
+          ],
+          [
+            83.56283333333333,
+            12.508833333333333
+          ],
+          [
+            76.2,
+            12.508833333333333
+          ]
+        ],
+        "edges": [
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0.7
+          },
+          {
+            "type": "eave",
+            "pitch": 0.16666666666666666,
+            "overhang": 1
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0.7
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          }
+        ],
+        "wallOffset": 0,
+        "dormerOf": "roof-002",
+        "wallMaterial": "siding-white"
+      },
+      "roof-015": {
+        "id": "roof-015",
+        "name": "Portico gable",
+        "levelId": "L1",
+        "base": 4.099999999999998,
+        "kind": "gable",
+        "center": [
+          42.68999999999999,
+          3.92
+        ],
+        "size": [
+          13.659999999999998,
+          16.16
+        ],
+        "ridgeAxis": "y",
+        "pitch": 0.6666666666666666,
+        "eaveOverhang": 1.6404199475065615,
+        "rakeOverhang": 1.4763779527559056,
+        "thickness": 0.6,
+        "shedHigh": -1,
+        "material": "roof-shingle",
+        "gableMaterial": "brick-red",
+        "gableEnds": true,
+        "footprint": [
+          [
+            35.86,
+            -4.16
+          ],
+          [
+            49.519999999999996,
+            -4.16
+          ],
+          [
+            49.519999999999996,
+            12
+          ],
+          [
+            35.86,
+            12
+          ]
+        ],
+        "edges": [
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "eave",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "eave",
+            "pitch": 1,
+            "overhang": 0
+          }
+        ],
+        "wallOffset": 0,
+        "wallMaterial": "siding-white"
+      },
+      "roof-016": {
+        "id": "roof-016",
+        "name": "Front porch west",
+        "levelId": "L1",
+        "base": 0.23000000000000045,
+        "kind": "gable",
+        "center": [
+          30.650000000000002,
+          1.6605833333333335
+        ],
+        "size": [
+          11.659999999999997,
+          7.521166666666667
+        ],
+        "ridgeAxis": "x",
+        "pitch": 0.6666666666666666,
+        "eaveOverhang": 1.6404199475065615,
+        "rakeOverhang": 1.4763779527559056,
+        "thickness": 0.3,
+        "shedHigh": 1,
+        "material": "roof-bronze",
+        "gableMaterial": "siding-white",
+        "gableEnds": true,
+        "footprint": [
+          [
+            24.82,
+            -2.1
+          ],
+          [
+            36.48,
+            -2.1
+          ],
+          [
+            36.48,
+            5.421166666666667
+          ],
+          [
+            24.82,
+            5.421166666666667
+          ]
+        ],
+        "edges": [
+          {
+            "type": "eave",
+            "pitch": 0.3722826689121811,
+            "overhang": 0
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          }
+        ],
+        "wallOffset": 0,
+        "wallMaterial": "siding-white"
+      },
+      "roof-017": {
+        "id": "roof-017",
+        "name": "Front porch east",
+        "levelId": "L1",
+        "base": 0.23000000000000045,
+        "kind": "gable",
+        "center": [
+          54.73000000000001,
+          1.6605833333333335
+        ],
+        "size": [
+          11.660000000000004,
+          7.521166666666667
+        ],
+        "ridgeAxis": "x",
+        "pitch": 0.6666666666666666,
+        "eaveOverhang": 1.6404199475065615,
+        "rakeOverhang": 1.4763779527559056,
+        "thickness": 0.3,
+        "shedHigh": 1,
+        "material": "roof-bronze",
+        "gableMaterial": "siding-white",
+        "gableEnds": true,
+        "footprint": [
+          [
+            48.9,
+            -2.1
+          ],
+          [
+            60.56,
+            -2.1
+          ],
+          [
+            60.56,
+            5.421166666666667
+          ],
+          [
+            48.9,
+            5.421166666666667
+          ]
+        ],
+        "edges": [
+          {
+            "type": "eave",
+            "pitch": 0.3722826689121811,
+            "overhang": 0
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          }
+        ],
+        "wallOffset": 0,
+        "wallMaterial": "siding-white"
+      },
+      "roof-018": {
+        "id": "roof-018",
+        "name": "Back porch roof",
+        "levelId": "L1",
+        "base": 0.6300000000000008,
+        "kind": "gable",
+        "center": [
+          33.695,
+          46.723
+        ],
+        "size": [
+          34.89000000000001,
+          9.674
+        ],
+        "ridgeAxis": "x",
+        "pitch": 0.6666666666666666,
+        "eaveOverhang": 1.6404199475065615,
+        "rakeOverhang": 1.4763779527559056,
+        "thickness": 0.4,
+        "shedHigh": 1,
+        "material": "roof-bronze",
+        "gableMaterial": "siding-white",
+        "gableEnds": true,
+        "footprint": [
+          [
+            16.25,
+            41.886
+          ],
+          [
+            51.14,
+            41.886
+          ],
+          [
+            51.14,
+            51.56
+          ],
+          [
+            16.25,
+            51.56
+          ]
+        ],
+        "edges": [
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          }
+        ],
+        "wallOffset": 0,
+        "wallMaterial": "siding-white"
+      },
+      "roof-019": {
+        "id": "roof-019",
+        "name": "Outdoor living roof corner",
+        "levelId": "L1",
+        "base": 0.6300000000000008,
+        "kind": "gable",
+        "center": [
+          38.96,
+          54.06
+        ],
+        "size": [
+          5.000000000000003,
+          4.999999999999997
+        ],
+        "ridgeAxis": "x",
+        "pitch": 0.6666666666666666,
+        "eaveOverhang": 1.6404199475065615,
+        "rakeOverhang": 1.4763779527559056,
+        "thickness": 0.4,
+        "shedHigh": 1,
+        "material": "roof-bronze",
+        "gableMaterial": "siding-white",
+        "gableEnds": true,
+        "footprint": [
+          [
+            36.46,
+            51.56
+          ],
+          [
+            41.46,
+            51.56
+          ],
+          [
+            41.46,
+            56.56
+          ]
+        ],
+        "edges": [
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          }
+        ],
+        "wallOffset": 0,
+        "wallMaterial": "siding-white"
+      },
+      "roof-020": {
+        "id": "roof-020",
+        "name": "Outdoor living roof south",
+        "levelId": "L1",
+        "base": 0.6300000000000008,
+        "kind": "gable",
+        "center": [
+          46.300000000000004,
+          59.03000000000001
+        ],
+        "size": [
+          9.68,
+          14.939999999999996
+        ],
+        "ridgeAxis": "y",
+        "pitch": 0.6666666666666666,
+        "eaveOverhang": 1.6404199475065615,
+        "rakeOverhang": 1.4763779527559056,
+        "thickness": 0.4,
+        "shedHigh": -1,
+        "material": "roof-bronze",
+        "gableMaterial": "siding-white",
+        "gableEnds": true,
+        "footprint": [
+          [
+            41.46,
+            51.56
+          ],
+          [
+            51.14,
+            51.56
+          ],
+          [
+            51.14,
+            66.5
+          ],
+          [
+            41.46,
+            66.5
+          ]
+        ],
+        "edges": [
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          }
+        ],
+        "wallOffset": 0,
+        "wallMaterial": "siding-white"
+      },
+      "roof-021": {
+        "id": "roof-021",
+        "name": "Outdoor living roof north",
+        "levelId": "L1",
+        "base": 0.6300000000000008,
+        "kind": "gable",
+        "center": [
+          54.565,
+          74.2
+        ],
+        "size": [
+          26.209999999999994,
+          15.400000000000006
+        ],
+        "ridgeAxis": "x",
+        "pitch": 0.6666666666666666,
+        "eaveOverhang": 1.6404199475065615,
+        "rakeOverhang": 1.4763779527559056,
+        "thickness": 0.4,
+        "shedHigh": 1,
+        "material": "roof-bronze",
+        "gableMaterial": "siding-white",
+        "gableEnds": true,
+        "footprint": [
+          [
+            41.46,
+            66.5
+          ],
+          [
+            67.67,
+            66.5
+          ],
+          [
+            67.67,
+            81.9
+          ],
+          [
+            41.46,
+            81.9
+          ]
+        ],
+        "edges": [
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          },
+          {
+            "type": "gable",
+            "pitch": 1,
+            "overhang": 0
+          }
+        ],
+        "wallOffset": 0,
+        "wallMaterial": "siding-white"
+      }
+    },
+    "furniture": {},
+    "materials": {
+      "siding-black": {
+        "id": "siding-black",
+        "name": "Black board & batten",
+        "kind": "siding",
+        "color": "#2a2b2d",
+        "roughness": 0.8,
+        "metalness": 0,
+        "texture": "siding",
+        "texScale": 3.9370078740157477
+      },
+      "siding-white": {
+        "id": "siding-white",
+        "name": "White board & batten",
+        "kind": "siding",
+        "color": "#e9e6df",
+        "roughness": 0.8,
+        "metalness": 0,
+        "texture": "siding",
+        "texScale": 3.9370078740157477
+      },
+      "stone-dark": {
+        "id": "stone-dark",
+        "name": "Dark ledge stone",
+        "kind": "stone",
+        "color": "#6a6561",
+        "roughness": 0.95,
+        "metalness": 0,
+        "texture": "stone",
+        "texScale": 5.2493438320209975
+      },
+      "limestone-cream": {
+        "id": "limestone-cream",
+        "name": "Cream limestone",
+        "kind": "stone",
+        "color": "#e4d9c4",
+        "roughness": 0.9,
+        "metalness": 0,
+        "texture": "limestone",
+        "texScale": 5.905511811023622
+      },
+      "brick-red": {
+        "id": "brick-red",
+        "name": "Red brick",
+        "kind": "stone",
+        "color": "#93503a",
+        "roughness": 0.92,
+        "metalness": 0,
+        "texture": "brick",
+        "texScale": 3.9370078740157477
+      },
+      "brick-white": {
+        "id": "brick-white",
+        "name": "Limewashed brick",
+        "kind": "stone",
+        "color": "#dcd6cc",
+        "roughness": 0.95,
+        "metalness": 0,
+        "texture": "brick",
+        "texScale": 3.9370078740157477
+      },
+      "brick-black": {
+        "id": "brick-black",
+        "name": "Painted black brick",
+        "kind": "stone",
+        "color": "#2e2d2d",
+        "roughness": 0.85,
+        "metalness": 0,
+        "texture": "brick",
+        "texScale": 3.9370078740157477
+      },
+      "brick-tan": {
+        "id": "brick-tan",
+        "name": "Tan brick",
+        "kind": "stone",
+        "color": "#b39270",
+        "roughness": 0.92,
+        "metalness": 0,
+        "texture": "brick",
+        "texScale": 3.9370078740157477
+      },
+      "roof-shingle": {
+        "id": "roof-shingle",
+        "name": "Charcoal shingle",
+        "kind": "roof",
+        "color": "#2b2c2e",
+        "roughness": 0.9,
+        "metalness": 0,
+        "texture": "shingle",
+        "texScale": 3.9370078740157477
+      },
+      "roof-seam": {
+        "id": "roof-seam",
+        "name": "Standing seam, black",
+        "kind": "roof",
+        "color": "#232426",
+        "roughness": 0.45,
+        "metalness": 0.6,
+        "texture": "seam",
+        "texScale": 3.9370078740157477
+      },
+      "roof-bronze": {
+        "id": "roof-bronze",
+        "name": "Standing seam, dark bronze",
+        "kind": "roof",
+        "color": "#5a4532",
+        "roughness": 0.42,
+        "metalness": 0.6,
+        "texture": "seam",
+        "texScale": 3.9370078740157477
+      },
+      "cedar": {
+        "id": "cedar",
+        "name": "Cedar",
+        "kind": "wood",
+        "color": "#a8673a",
+        "roughness": 0.6,
+        "metalness": 0,
+        "texture": "walnut",
+        "texScale": 5.2493438320209975
+      },
+      "timber": {
+        "id": "timber",
+        "name": "Natural timber",
+        "kind": "wood",
+        "color": "#a9784a",
+        "roughness": 0.65,
+        "metalness": 0,
+        "texture": "walnut",
+        "texScale": 5.2493438320209975
+      },
+      "timber-dark": {
+        "id": "timber-dark",
+        "name": "Stained timber",
+        "kind": "wood",
+        "color": "#6b4a30",
+        "roughness": 0.65,
+        "metalness": 0,
+        "texture": "walnut",
+        "texScale": 5.2493438320209975
+      },
+      "trim-black": {
+        "id": "trim-black",
+        "name": "Black trim",
+        "kind": "paint",
+        "color": "#1b1c1e",
+        "roughness": 0.6,
+        "metalness": 0.1,
+        "texture": "none",
+        "texScale": 3.280839895013123
+      },
+      "frame-black": {
+        "id": "frame-black",
+        "name": "Black window frame",
+        "kind": "metal",
+        "color": "#17181a",
+        "roughness": 0.5,
+        "metalness": 0.4,
+        "texture": "none",
+        "texScale": 3.280839895013123
+      },
+      "glass": {
+        "id": "glass",
+        "name": "Glass",
+        "kind": "glass",
+        "color": "#a9c3cf",
+        "roughness": 0.05,
+        "metalness": 0,
+        "texture": "none",
+        "texScale": 3.280839895013123,
+        "opacity": 0.22
+      },
+      "garage-door": {
+        "id": "garage-door",
+        "name": "Garage door, dark wood",
+        "kind": "wood",
+        "color": "#4a3426",
+        "roughness": 0.6,
+        "metalness": 0,
+        "texture": "walnut",
+        "texScale": 5.2493438320209975
+      },
+      "door-entry": {
+        "id": "door-entry",
+        "name": "Entry door, walnut",
+        "kind": "wood",
+        "color": "#4a2e1c",
+        "roughness": 0.45,
+        "metalness": 0,
+        "texture": "walnut",
+        "texScale": 4.593175853018372
+      },
+      "door-int": {
+        "id": "door-int",
+        "name": "Interior door, charcoal",
+        "kind": "paint",
+        "color": "#2f2e2d",
+        "roughness": 0.55,
+        "metalness": 0,
+        "texture": "none",
+        "texScale": 3.280839895013123
+      },
+      "paint-warm-charcoal": {
+        "id": "paint-warm-charcoal",
+        "name": "Warm charcoal",
+        "kind": "paint",
+        "color": "#4a4540",
+        "roughness": 0.9,
+        "metalness": 0,
+        "texture": "none",
+        "texScale": 3.280839895013123
+      },
+      "paint-deep-green": {
+        "id": "paint-deep-green",
+        "name": "Muted forest green",
+        "kind": "paint",
+        "color": "#39463b",
+        "roughness": 0.9,
+        "metalness": 0,
+        "texture": "none",
+        "texScale": 3.280839895013123
+      },
+      "paint-navy": {
+        "id": "paint-navy",
+        "name": "Dusk navy",
+        "kind": "paint",
+        "color": "#363f4c",
+        "roughness": 0.9,
+        "metalness": 0,
+        "texture": "none",
+        "texScale": 3.280839895013123
+      },
+      "paint-cream": {
+        "id": "paint-cream",
+        "name": "Warm cream",
+        "kind": "paint",
+        "color": "#cdbfa8",
+        "roughness": 0.9,
+        "metalness": 0,
+        "texture": "none",
+        "texScale": 3.280839895013123
+      },
+      "paint-clay": {
+        "id": "paint-clay",
+        "name": "Clay brown",
+        "kind": "paint",
+        "color": "#6a5242",
+        "roughness": 0.9,
+        "metalness": 0,
+        "texture": "none",
+        "texScale": 3.280839895013123
+      },
+      "ceiling-dark": {
+        "id": "ceiling-dark",
+        "name": "Ceiling, dark cream",
+        "kind": "paint",
+        "color": "#a89a86",
+        "roughness": 0.95,
+        "metalness": 0,
+        "texture": "none",
+        "texScale": 3.280839895013123
+      },
+      "ceiling-wood": {
+        "id": "ceiling-wood",
+        "name": "Ceiling, stained pine",
+        "kind": "wood",
+        "color": "#6e4c32",
+        "roughness": 0.8,
+        "metalness": 0,
+        "texture": "oak",
+        "texScale": 3.9370078740157477
+      },
+      "slab-concrete": {
+        "id": "slab-concrete",
+        "name": "Concrete",
+        "kind": "concrete",
+        "color": "#8a8782",
+        "roughness": 0.95,
+        "metalness": 0,
+        "texture": "concrete",
+        "texScale": 6.561679790026246
+      },
+      "slab-edge": {
+        "id": "slab-edge",
+        "name": "Floor edge, black",
+        "kind": "paint",
+        "color": "#202123",
+        "roughness": 0.8,
+        "metalness": 0,
+        "texture": "none",
+        "texScale": 3.280839895013123
+      },
+      "oak-smoked": {
+        "id": "oak-smoked",
+        "name": "Smoked oak",
+        "kind": "wood",
+        "color": "#7a5a3f",
+        "roughness": 0.5,
+        "metalness": 0,
+        "texture": "oak",
+        "texScale": 5.2493438320209975
+      },
+      "oak-natural": {
+        "id": "oak-natural",
+        "name": "Natural oak",
+        "kind": "wood",
+        "color": "#a98458",
+        "roughness": 0.5,
+        "metalness": 0,
+        "texture": "oak",
+        "texScale": 5.2493438320209975
+      },
+      "walnut": {
+        "id": "walnut",
+        "name": "Dark walnut",
+        "kind": "wood",
+        "color": "#4f3324",
+        "roughness": 0.42,
+        "metalness": 0,
+        "texture": "walnut",
+        "texScale": 4.593175853018372
+      },
+      "tile-slate": {
+        "id": "tile-slate",
+        "name": "Slate tile",
+        "kind": "tile",
+        "color": "#4b4d50",
+        "roughness": 0.5,
+        "metalness": 0,
+        "texture": "tile",
+        "texScale": 1.9685039370078738
+      },
+      "tile-cream": {
+        "id": "tile-cream",
+        "name": "Cream tile",
+        "kind": "tile",
+        "color": "#bdb2a0",
+        "roughness": 0.4,
+        "metalness": 0,
+        "texture": "tile",
+        "texScale": 1.9685039370078738
+      },
+      "carpet-grey": {
+        "id": "carpet-grey",
+        "name": "Wool carpet",
+        "kind": "fabric",
+        "color": "#6d6862",
+        "roughness": 1,
+        "metalness": 0,
+        "texture": "carpet",
+        "texScale": 1.9685039370078738
+      },
+      "concrete-floor": {
+        "id": "concrete-floor",
+        "name": "Sealed concrete",
+        "kind": "concrete",
+        "color": "#6c6a66",
+        "roughness": 0.6,
+        "metalness": 0,
+        "texture": "concrete",
+        "texScale": 6.561679790026246
+      },
+      "deck-wood": {
+        "id": "deck-wood",
+        "name": "Cedar deck",
+        "kind": "wood",
+        "color": "#8a6a4c",
+        "roughness": 0.8,
+        "metalness": 0,
+        "texture": "oak",
+        "texScale": 3.280839895013123
+      },
+      "soapstone": {
+        "id": "soapstone",
+        "name": "Soapstone",
+        "kind": "paint",
+        "color": "#3a3c3d",
+        "roughness": 0.35,
+        "metalness": 0,
+        "texture": "vein",
+        "texScale": 5.905511811023622
+      },
+      "backsplash": {
+        "id": "backsplash",
+        "name": "Dark zellige",
+        "kind": "tile",
+        "color": "#3b4a48",
+        "roughness": 0.35,
+        "metalness": 0,
+        "texture": "tile",
+        "texScale": 1.6404199475065615
+      },
+      "brass": {
+        "id": "brass",
+        "name": "Aged brass",
+        "kind": "metal",
+        "color": "#a48a5c",
+        "roughness": 0.38,
+        "metalness": 0.85,
+        "texture": "none",
+        "texScale": 3.280839895013123
+      },
+      "black-metal": {
+        "id": "black-metal",
+        "name": "Blackened steel",
+        "kind": "metal",
+        "color": "#222325",
+        "roughness": 0.45,
+        "metalness": 0.8,
+        "texture": "none",
+        "texScale": 3.280839895013123
+      },
+      "steel": {
+        "id": "steel",
+        "name": "Brushed stainless",
+        "kind": "metal",
+        "color": "#c4c6c9",
+        "roughness": 0.32,
+        "metalness": 0.75,
+        "texture": "none",
+        "texScale": 3.280839895013123
+      },
+      "porcelain": {
+        "id": "porcelain",
+        "name": "White porcelain",
+        "kind": "paint",
+        "color": "#f6f4f0",
+        "roughness": 0.1,
+        "metalness": 0,
+        "texture": "none",
+        "texScale": 3.280839895013123
+      },
+      "fabric-cream": {
+        "id": "fabric-cream",
+        "name": "Cream linen",
+        "kind": "fabric",
+        "color": "#cdc2ae",
+        "roughness": 1,
+        "metalness": 0,
+        "texture": "linen",
+        "texScale": 1.148293963254593
+      },
+      "fabric-charcoal": {
+        "id": "fabric-charcoal",
+        "name": "Charcoal boucle",
+        "kind": "fabric",
+        "color": "#4a4a4c",
+        "roughness": 1,
+        "metalness": 0,
+        "texture": "boucle",
+        "texScale": 0.9842519685039369
+      },
+      "fabric-rust": {
+        "id": "fabric-rust",
+        "name": "Rust velvet",
+        "kind": "fabric",
+        "color": "#86482f",
+        "roughness": 0.75,
+        "metalness": 0,
+        "texture": "carpet",
+        "texScale": 1.6404199475065615
+      },
+      "fabric-olive": {
+        "id": "fabric-olive",
+        "name": "Olive wool",
+        "kind": "fabric",
+        "color": "#58603f",
+        "roughness": 1,
+        "metalness": 0,
+        "texture": "linen",
+        "texScale": 1.3123359580052494
+      },
+      "fabric-navy": {
+        "id": "fabric-navy",
+        "name": "Navy wool",
+        "kind": "fabric",
+        "color": "#2e3a4c",
+        "roughness": 1,
+        "metalness": 0,
+        "texture": "linen",
+        "texScale": 1.3123359580052494
+      },
+      "leather-cognac": {
+        "id": "leather-cognac",
+        "name": "Cognac leather",
+        "kind": "fabric",
+        "color": "#8a5632",
+        "roughness": 0.5,
+        "metalness": 0,
+        "texture": "leather",
+        "texScale": 1.148293963254593
+      },
+      "bedding-linen": {
+        "id": "bedding-linen",
+        "name": "Oatmeal bedding",
+        "kind": "fabric",
+        "color": "#c9bfae",
+        "roughness": 1,
+        "metalness": 0,
+        "texture": "linen",
+        "texScale": 1.3123359580052494
+      },
+      "art-horizon": {
+        "id": "art-horizon",
+        "name": "Canvas: moody horizon",
+        "kind": "paint",
+        "color": "#ffffff",
+        "roughness": 0.9,
+        "metalness": 0,
+        "texture": "horizon",
+        "texScale": 3.280839895013123
+      },
+      "rug-persian": {
+        "id": "rug-persian",
+        "name": "Vintage Persian, rust and navy",
+        "kind": "fabric",
+        "color": "#ffffff",
+        "roughness": 0.95,
+        "metalness": 0,
+        "texture": "persian",
+        "texScale": 3.280839895013123
+      },
+      "rug-wool": {
+        "id": "rug-wool",
+        "name": "Patterned wool rug",
+        "kind": "fabric",
+        "color": "#6d5a49",
+        "roughness": 1,
+        "metalness": 0,
+        "texture": "carpet",
+        "texScale": 3.280839895013123
+      },
+      "oak-furniture": {
+        "id": "oak-furniture",
+        "name": "Light oak",
+        "kind": "wood",
+        "color": "#b08a5c",
+        "roughness": 0.55,
+        "metalness": 0,
+        "texture": "walnut",
+        "texScale": 4.593175853018372
+      },
+      "walnut-furniture": {
+        "id": "walnut-furniture",
+        "name": "Walnut",
+        "kind": "wood",
+        "color": "#5e3c2b",
+        "roughness": 0.45,
+        "metalness": 0,
+        "texture": "walnut",
+        "texScale": 4.593175853018372
+      },
+      "walnut-burl": {
+        "id": "walnut-burl",
+        "name": "Walnut burl",
+        "kind": "wood",
+        "color": "#6a4630",
+        "roughness": 0.35,
+        "metalness": 0,
+        "texture": "burl",
+        "texScale": 2.952755905511811
+      },
+      "black-wood": {
+        "id": "black-wood",
+        "name": "Black ash",
+        "kind": "wood",
+        "color": "#26262a",
+        "roughness": 0.6,
+        "metalness": 0,
+        "texture": "none",
+        "texScale": 3.280839895013123
+      },
+      "painted-white": {
+        "id": "painted-white",
+        "name": "Painted white",
+        "kind": "paint",
+        "color": "#ecebe8",
+        "roughness": 0.35,
+        "metalness": 0,
+        "texture": "none",
+        "texScale": 3.280839895013123
+      },
+      "glow": {
+        "id": "glow",
+        "name": "Warm glow",
+        "kind": "light",
+        "color": "#ffd9a0",
+        "roughness": 0.6,
+        "metalness": 0,
+        "texture": "none",
+        "texScale": 3.280839895013123,
+        "emissive": "#ffb865",
+        "emissiveIntensity": 1.6
+      },
+      "fire": {
+        "id": "fire",
+        "name": "Fire",
+        "kind": "light",
+        "color": "#ff7a1a",
+        "roughness": 0.6,
+        "metalness": 0,
+        "texture": "none",
+        "texScale": 3.280839895013123,
+        "emissive": "#ff5a0a",
+        "emissiveIntensity": 1.5
+      },
+      "screen": {
+        "id": "screen",
+        "name": "Dark screen",
+        "kind": "glass",
+        "color": "#0d0e10",
+        "roughness": 0.15,
+        "metalness": 0.2,
+        "texture": "none",
+        "texScale": 3.280839895013123
+      },
+      "grass": {
+        "id": "grass",
+        "name": "Lawn",
+        "kind": "ground",
+        "color": "#4f6b3d",
+        "roughness": 1,
+        "metalness": 0,
+        "texture": "grass",
+        "texScale": 9.84251968503937
+      },
+      "pavers": {
+        "id": "pavers",
+        "name": "Stone pavers",
+        "kind": "stone",
+        "color": "#85817a",
+        "roughness": 0.9,
+        "metalness": 0,
+        "texture": "pavers",
+        "texScale": 5.2493438320209975
+      },
+      "gravel": {
+        "id": "gravel",
+        "name": "Gravel drive",
+        "kind": "ground",
+        "color": "#7d7a74",
+        "roughness": 1,
+        "metalness": 0,
+        "texture": "pavers",
+        "texScale": 3.280839895013123
+      },
+      "foliage": {
+        "id": "foliage",
+        "name": "Evergreen foliage",
+        "kind": "foliage",
+        "color": "#26412c",
+        "roughness": 0.7,
+        "metalness": 0,
+        "texture": "none",
+        "texScale": 3.280839895013123,
+        "emissive": "#1f3a16",
+        "emissiveIntensity": 0.55
+      },
+      "leaf-green": {
+        "id": "leaf-green",
+        "name": "Glossy leaf",
+        "kind": "foliage",
+        "color": "#4e8a34",
+        "roughness": 0.55,
+        "metalness": 0,
+        "texture": "none",
+        "texScale": 3.280839895013123,
+        "emissive": "#22420f",
+        "emissiveIntensity": 0.45
+      },
+      "spruce-needle": {
+        "id": "spruce-needle",
+        "name": "Blue spruce needles",
+        "kind": "foliage",
+        "color": "#5d7b7f",
+        "roughness": 0.9,
+        "metalness": 0,
+        "texture": "none",
+        "texScale": 3.280839895013123,
+        "emissive": "#1a2e2e",
+        "emissiveIntensity": 0.4
+      },
+      "leaf-shadow": {
+        "id": "leaf-shadow",
+        "name": "Leaf shadow",
+        "kind": "foliage",
+        "color": "#22401a",
+        "roughness": 1,
+        "metalness": 0,
+        "texture": "none",
+        "texScale": 3.280839895013123
+      },
+      "foliage-light": {
+        "id": "foliage-light",
+        "name": "Spring foliage",
+        "kind": "foliage",
+        "color": "#5a7a3a",
+        "roughness": 0.8,
+        "metalness": 0,
+        "texture": "none",
+        "texScale": 3.280839895013123,
+        "emissive": "#2a3d15",
+        "emissiveIntensity": 0.5
+      },
+      "bark": {
+        "id": "bark",
+        "name": "Bark",
+        "kind": "wood",
+        "color": "#4b3a2c",
+        "roughness": 0.95,
+        "metalness": 0,
+        "texture": "none",
+        "texScale": 3.280839895013123
+      },
+      "soil": {
+        "id": "soil",
+        "name": "Soil",
+        "kind": "ground",
+        "color": "#3b2f24",
+        "roughness": 1,
+        "metalness": 0,
+        "texture": "none",
+        "texScale": 3.280839895013123
+      },
+      "powder-charcoal": {
+        "id": "powder-charcoal",
+        "name": "Charcoal powder coat",
+        "kind": "metal",
+        "color": "#3c3d40",
+        "roughness": 0.55,
+        "metalness": 0.35,
+        "texture": "none",
+        "texScale": 3.280839895013123
+      },
+      "chrome": {
+        "id": "chrome",
+        "name": "Polished chrome",
+        "kind": "metal",
+        "color": "#e6e8ea",
+        "roughness": 0.12,
+        "metalness": 0.9,
+        "texture": "none",
+        "texScale": 3.280839895013123
+      },
+      "rubber": {
+        "id": "rubber",
+        "name": "Black rubber",
+        "kind": "paint",
+        "color": "#151516",
+        "roughness": 0.85,
+        "metalness": 0,
+        "texture": "none",
+        "texScale": 3.280839895013123
+      },
+      "mirror": {
+        "id": "mirror",
+        "name": "Mirror",
+        "kind": "metal",
+        "color": "#c3c8c9",
+        "roughness": 0.05,
+        "metalness": 0.7,
+        "texture": "none",
+        "texScale": 3.280839895013123
+      },
+      "water": {
+        "id": "water",
+        "name": "Water",
+        "kind": "glass",
+        "color": "#5d7f86",
+        "roughness": 0.02,
+        "metalness": 0.1,
+        "texture": "none",
+        "texScale": 3.280839895013123,
+        "opacity": 0.55
+      },
+      "glaze-olive": {
+        "id": "glaze-olive",
+        "name": "Olive glaze",
+        "kind": "paint",
+        "color": "#4f5a3a",
+        "roughness": 0.12,
+        "metalness": 0,
+        "texture": "none",
+        "texScale": 3.280839895013123
+      },
+      "glaze-sage": {
+        "id": "glaze-sage",
+        "name": "Sage glaze",
+        "kind": "paint",
+        "color": "#a9c0b2",
+        "roughness": 0.12,
+        "metalness": 0,
+        "texture": "none",
+        "texScale": 3.280839895013123
+      },
+      "ceramic-white": {
+        "id": "ceramic-white",
+        "name": "Glazed ceramic",
+        "kind": "paint",
+        "color": "#fbfaf8",
+        "roughness": 0.1,
+        "metalness": 0,
+        "texture": "none",
+        "texScale": 3.280839895013123
+      },
+      "plastic": {
+        "id": "plastic",
+        "name": "Tinted plastic",
+        "kind": "paint",
+        "color": "#ffffff",
+        "roughness": 0.45,
+        "metalness": 0,
+        "texture": "none",
+        "texScale": 3.280839895013123
+      },
+      "paper": {
+        "id": "paper",
+        "name": "Paper and card",
+        "kind": "paint",
+        "color": "#ece6da",
+        "roughness": 0.9,
+        "metalness": 0,
+        "texture": "none",
+        "texScale": 3.280839895013123
+      },
+      "shade-linen": {
+        "id": "shade-linen",
+        "name": "Linen shade",
+        "kind": "fabric",
+        "color": "#efe3cc",
+        "roughness": 0.95,
+        "metalness": 0,
+        "texture": "carpet",
+        "texScale": 1.9685039370078738,
+        "emissive": "#ffcf8a",
+        "emissiveIntensity": 0.35
+      },
+      "amber-glass": {
+        "id": "amber-glass",
+        "name": "Amber bulb glass",
+        "kind": "light",
+        "color": "#d98a2b",
+        "roughness": 0.15,
+        "metalness": 0,
+        "texture": "none",
+        "texScale": 3.280839895013123,
+        "emissive": "#ff9a2e",
+        "emissiveIntensity": 1.3
+      },
+      "ember": {
+        "id": "ember",
+        "name": "Embers",
+        "kind": "light",
+        "color": "#3a1a0c",
+        "roughness": 0.8,
+        "metalness": 0,
+        "texture": "none",
+        "texScale": 3.280839895013123,
+        "emissive": "#ff4a0a",
+        "emissiveIntensity": 1.2
+      }
+    },
+    "site": {
+      "west": -45.93175853018372,
+      "east": 137.79527559055117,
+      "south": -59.055118110236215,
+      "north": 131.23359580052494,
+      "groundMaterial": "grass",
+      "frontLevelId": "L1",
+      "frontDrop": 0.67,
+      "rearLevelId": "L1",
+      "rearDrop": 0.67,
+      "rampStartY": 0,
+      "rampEndY": 3.280839895013123
+    },
+    "view": {
+      "units": "imperial",
+      "gridSpacing": 1,
+      "rotationSnap": 15,
+      "snapEnabled": true,
+      "showGrid": true,
+      "showAxes": false,
+      "showRoof": true,
+      "showCeilings": true,
+      "showFurniture": true,
+      "showLabels": true,
+      "showDimensions": true,
+      "showSite": true,
+      "levelFilter": "all",
+      "activeLevelId": "L1",
+      "isolateActive": false,
+      "cutaway": false,
+      "cutHeight": 4.757217847769028,
+      "ghostLower": true,
+      "quality": "high",
+      "mode": "persp",
+      "isoCorner": "se",
+      "timeOfDay": "day"
+    }
+  }
+}

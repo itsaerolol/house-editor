@@ -79,4 +79,22 @@
 - Tests: 107.
 
 ### Phase 3: reference house
-- Waiting on the owner's trace PNGs, labeled plans, wall schedule and the live artifact link. The tools it needs are in place: underlay with calibration, wall chains with typed lengths, per-end heights and gable profiles, vaulted / capped / shed ceilings with exact spans, polygon roofs with cross gables, dormers and porch roofs, stairs with auto holes, arched portico openings, brick wainscot bands, the wall schedule export and the interior ray check.
+- `tests/reference/buildReference.ts` rebuilds "Brick Farmhouse 3D" with the editor's own actions only: wall chains, wall card edits, openings, room names and ceilings, the floor tool, the stair tool and the roof tool. Sources: the owner's wall schedule (`tests/reference/walls.csv`) and the artifact's plan data (`tests/reference/house.json`). 157 wall pieces, 68 openings, 33 rooms, 21 roofs, 2 levels.
+- `reference/brick-farmhouse.json` is the result as a v2 file (Home, Import). Screenshots in `docs/phase3/`.
+- Passing (`tests/reference.test.ts`, 20 tests):
+  - Builds with no errors; every scheduled wall length within 6 in; v2 round trip.
+  - Inside sizes within 1/4 in: game room, bedrooms 2 to 4, foyer, office, utility, primary suite, garage 24'-0" x 33'-3", bonus room 15'-0" x 33'-0", loft 12'-6" x 14'-4".
+  - Heights: game room 10' to 13'-10 3/4" at 6/12, primary suite to 14'-3 1/2", foyer 14' to 16'-9", bonus knee 4'-1 3/4" at 12/12 to a 9' flat, loft 5'-2 3/4" at 11.3/12 to 9', garage 9' from a slab 4" down. Gable end walls fill to the scheduled peaks.
+  - Roof: main gable, wing gables, cross gables, two front dormers, shed dormer, portico gable with arch, porch roofs. Top-down cover is complete and a side-on scan from all four sides sees only roofing, siding, brick and trim above the plate.
+  - Walk: climbs and descends the stair, stops at walls and closed doors.
+  - Interior ray check: no room sees roofing, siding, brick, sky or a back face.
+- Not passing:
+  - Kitchen 21'-2" x 16'-0", family room 22'-9" x 21'-0", dining, pantry and family foyer labels. They are zones of one open space (1,324 sf) with no wall between them, so there is no face-to-face size to measure. Family room reads 21'-0" north to south.
+  - Holiday closet 3/8" off, two closets 5/16" and 3/8" off.
+- Differences from the schedule: outside walls are drawn on the stud line at stud thickness (cladding is a finish, not thickness); U20 and U21 are skipped as the schedule says; the upper hall and dormer bay run on under the bonus slope with header walls (U07, U08, U12, U13 headers).
+- Engine changes this needed:
+  - Openings: `headRake` (a head that slopes along the wall) and a bare `open` door style with no casing. Validation follows the rake.
+  - Wall builder: a raked head under a raked top keeps the wedge of wall between them.
+  - Roofs: per-edge `lift` (an eave that starts above the plate); gable ends now stand on any lower roof instead of being dropped, so cross gables and stacked gables close; dormers cut their host only along their walls, so the host roof runs on under dormer overhangs.
+  - `siding-white` material. Garage door sills may sit below the floor as far as the wall does. Wall card edits that do not move a wall skip the length check.
+- Tests: 130.

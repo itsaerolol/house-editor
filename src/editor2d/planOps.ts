@@ -91,6 +91,9 @@ export function splitChanged(d: Project, levelId: Id, changed: Set<Id>): Record<
       w.id = id;
       w.start = { ...piece.a };
       w.end = { ...piece.b };
+      Object.assign(w, sliceTop(src, piece.t0 * L, piece.t1 * L, L));
+      if (w.topProfile === undefined) delete w.topProfile;
+      if (w.heightEnd === undefined) delete w.heightEnd;
       d.walls[id] = w;
       ids.push(id);
       const s0 = piece.t0 * L;
@@ -136,4 +139,33 @@ export function offsetPolyline(pts: Vec2[], t: number, side: 1 | -1 | 0, closed:
     else out.push(add(pts[i], scale(left(prev!.d), h)));
   }
   return out;
+}
+
+/**
+ * The top of the stretch [s0, s1] of a wall whose top is sloped or profiled, as fields for the piece:
+ * the piece keeps exactly the heights the whole wall had over that stretch. Flat walls return nothing.
+ */
+export function sliceTop(src: Wall, s0: number, s1: number, L: number): Partial<Pick<Wall, 'height' | 'heightEnd' | 'topProfile'>> {
+  if (src.topProfile && src.topProfile.length >= 2) {
+    const pts = [...src.topProfile].sort((p, q) => p[0] - q[0]);
+    const at = (s: number) => {
+      if (s <= pts[0][0]) return pts[0][1];
+      if (s >= pts[pts.length - 1][0]) return pts[pts.length - 1][1];
+      for (let i = 0; i + 1 < pts.length; i++) {
+        const [a, ha] = pts[i];
+        const [b, hb] = pts[i + 1];
+        if (s >= a && s <= b) return b - a < 1e-12 ? Math.max(ha, hb) : ha + ((hb - ha) * (s - a)) / (b - a);
+      }
+      return pts[pts.length - 1][1];
+    };
+    const out: [number, number][] = [[0, at(s0)]];
+    for (const [s, h] of pts) if (s > s0 + 1e-9 && s < s1 - 1e-9) out.push([s - s0, h]);
+    out.push([s1 - s0, at(s1)]);
+    return { topProfile: out };
+  }
+  if (src.heightEnd !== undefined && src.heightEnd !== null && src.height !== null) {
+    const h = (s: number) => src.height! + ((src.heightEnd! - src.height!) * s) / (L || 1);
+    return { height: h(s0), heightEnd: h(s1), topProfile: undefined };
+  }
+  return {};
 }

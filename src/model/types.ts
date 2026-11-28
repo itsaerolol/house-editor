@@ -119,11 +119,14 @@ export interface OpeningBase {
   frameMaterialId: Id;
   /** arched head: the arc rises this far above the springline (width / 2 is a half round); the top of the arc is sill + height */
   arch?: number;
+  /** raked head: the head is this much higher (or lower, negative) at the opening's far edge than at its near edge */
+  headRake?: number;
   locked?: boolean;
   hidden?: boolean;
 }
 
-export type DoorStyle = 'single' | 'double' | 'sliding' | 'garage' | 'cased';
+/** 'open' is a bare opening with no casing: a pass-through, or an open divider between two rooms */
+export type DoorStyle = 'single' | 'double' | 'sliding' | 'garage' | 'cased' | 'open';
 
 export interface Door extends OpeningBase {
   kind: 'door';
@@ -259,7 +262,7 @@ export interface Roof {
   /** v2: convex footprint on the wall centre lines (overrides center, size, ridgeAxis and kind) */
   footprint?: Vec2[];
   /** v2: one per footprint edge (edge i runs footprint[i] -> footprint[i+1]) */
-  edgeSpecs?: { type: 'eave' | 'gable'; pitch: number; overhang: number }[];
+  edgeSpecs?: { type: 'eave' | 'gable'; pitch: number; overhang: number; lift?: number }[];
   /** v2: the roof bears this far outside the drawn line (the outer wall face); default 0.15 */
   wallOffset?: number;
   /** v2: a dormer standing on this roof; it cuts the host and gets cheek walls */

@@ -16,6 +16,8 @@ export interface RoofEdgeSpec {
   pitch: number;
   /** horizontal overhang past the wall-top line */
   overhang: number;
+  /** this edge's plate sits this much above the roof's base (main block: front plate higher than rear) */
+  lift?: number;
 }
 
 /** y = a*x + b*z + c */
@@ -35,6 +37,8 @@ export interface RoofSolid {
   outer: Vec2[];
   /** wall-top height (world y) where the planes start */
   base: number;
+  /** outline that takes other roofs away beneath this one (default: `outer`). A dormer only cuts along its walls. */
+  cut?: Vec2[];
 }
 
 export const planeAt = (pl: Plane, p: Vec2) => pl.a * p.x + pl.b * p.z + pl.c;
@@ -101,7 +105,7 @@ export function makeSolid(footprint: Vec2[], edges: RoofEdgeSpec[], base: number
     // inward normal of a CCW loop is the left of the edge
     const m = { x: -d.z, z: d.x };
     const e = specs[i] ?? { type: 'eave', pitch: 0.5, overhang: 0.3 };
-    planes.push(e.type === 'eave' ? { a: e.pitch * m.x, b: e.pitch * m.z, c: base - e.pitch * (m.x * p.x + m.z * p.z) } : null);
+    planes.push(e.type === 'eave' ? { a: e.pitch * m.x, b: e.pitch * m.z, c: base + (e.lift ?? 0) - e.pitch * (m.x * p.x + m.z * p.z) } : null);
     offLines.push({ p: { x: p.x - m.x * e.overhang, z: p.z - m.z * e.overhang }, d });
   }
   const outer: Vec2[] = [];
@@ -155,11 +159,12 @@ export function faceRegion(s: RoofSolid, i: number): Vec2[] {
  * region where `other` is higher, as disjoint convex pieces.
  */
 export function subtractHigher(face: Vec2[], pl: Plane, other: RoofSolid): Vec2[][] {
-  // region K where other is above pl: inside other.outer and every other plane above pl
+  // region K where other is above pl: inside other's outline and every other plane above pl
   const halfs: HalfPlane[] = [];
-  for (let i = 0; i < other.outer.length; i++) {
-    const a = other.outer[i];
-    const b = other.outer[(i + 1) % other.outer.length];
+  const ring = other.cut ?? other.outer;
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i];
+    const b = ring[(i + 1) % ring.length];
     // inside a CCW loop: cross(b-a, p-a) >= 0  ->  -(...) <= 0
     halfs.push({ a: b.z - a.z, b: -(b.x - a.x), c: -((b.z - a.z) * a.x - (b.x - a.x) * a.z) });
   }

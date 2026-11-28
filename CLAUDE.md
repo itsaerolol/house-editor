@@ -10,7 +10,7 @@ Build output is one `dist/index.html` (vite-plugin-singlefile) plus PWA files fr
 
 - `npm run dev` : dev server
 - `npm run typecheck` : must stay clean
-- `npm test` : Vitest, 107 tests, must pass
+- `npm test` : Vitest, 130 tests, must pass
 - `npm run build` : writes `dist/`
 - Before finishing any change: typecheck, test, build.
 
@@ -45,6 +45,7 @@ Build output is one `dist/index.html` (vite-plugin-singlefile) plus PWA files fr
 - `src/io/` exports: plan SVG/PNG/PDF, wall schedule CSV, GLB, COLLADA zip.
 - Meters stay inside the engine. Project files are v2 in feet (x east, y north, z up); v1 still opens (`model/formatV2.ts`).
 - `tests/interiorRays.test.ts` casts rays from every room; keep it passing.
+- `tests/reference.test.ts` rebuilds the Brick Farmhouse through store actions and checks sizes, heights, roof cover, walk and rays. `WRITE_REFERENCE=1` rewrites `reference/brick-farmhouse.json`.
 
 ## Rules that are easy to break
 

@@ -221,6 +221,7 @@ export function Inspector() {
                   {(
                     [
                       ['cased', 'Cased opening'],
+                      ['open', 'Open (no trim)'],
                       ['double', 'French pair'],
                       ['garage', 'Garage'],
                       ['single', 'Single'],

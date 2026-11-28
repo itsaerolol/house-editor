@@ -425,7 +425,9 @@ export const useStore = create<Store>((set, get) => ({
     const w = p.walls[id];
     if (!w) return ['Wall not found.'];
     const next = { ...w, ...patch };
-    const errs = validateWall(next);
+    // a finish or height edit never fails on length: splitting can leave very short pieces, and they still need finishes
+    const movesEnds = 'start' in patch || 'end' in patch;
+    const errs = validateWall(next).filter((e) => movesEnds || !/length/i.test(e));
     // moving/shortening a wall must not strand its openings
     const ops = Object.values(p.openings).filter((o) => o.wallId === id);
     const L = wallLength(next);

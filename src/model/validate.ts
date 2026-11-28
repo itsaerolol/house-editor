@@ -1,5 +1,5 @@
-import { baseProfile, profileMinOver } from './wallProfile';
-import { wallClearHeight, wallLength } from './arch';
+import { baseProfile, profileAt, profileMinOver } from './wallProfile';
+import { wallLength } from './arch';
 import type { Id, Level, Opening, Wall } from './types';
 
 const defaultFmt = (m: number) => `${m.toFixed(2)} m`;
@@ -31,16 +31,27 @@ export function validateOpening(
   if (errors.length) return errors;
   if (op.width <= 0) errors.push('Width must be greater than 0');
   if (op.height <= 0) errors.push('Height must be greater than 0');
-  if (op.sill < 0) errors.push('Sill height cannot be negative');
+  // a sill may sit below the floor only as far as the wall itself does (garage doors on a dropped slab)
+  const below = wall ? Math.min(0, (wall.baseOffset ?? (wall.kind === 'exterior' ? -level.slabThickness : 0))) : 0;
+  if (op.sill < below - 1e-6) errors.push('Sill height cannot be negative');
   if (op.offset < 0) errors.push('Opening starts before the wall start');
   const L = wallLength(wall);
   if (op.offset + op.width > L + 1e-6)
     errors.push(`Opening ends ${fmt(op.offset + op.width - L)} past the end of the wall (wall length ${fmt(L)})`);
-  // the opening must fit under the lowest part of the wall top above it
-  const H = profileMinOver(baseProfile(wall, level, levels), op.offset, op.offset + op.width) - level.elevation;
-  void wallClearHeight;
-  if (op.sill + op.height > H + 1e-6)
-    errors.push(`Opening top (${fmt(op.sill + op.height)}) is above the wall height (${fmt(H)})`);
+  // the opening must fit under the wall top above it; a raked head is checked along its whole run
+  const prof = baseProfile(wall, level, levels);
+  const rake = op.headRake ?? 0;
+  if (rake) {
+    const a0 = op.offset;
+    const a1 = op.offset + op.width;
+    const at = [a0, a1, ...prof.map((q) => q.a).filter((x) => x > a0 && x < a1)];
+    const over = Math.max(...at.map((x) => op.sill + op.height + (rake * (x - a0)) / (op.width || 1) - (profileAt(prof, x) - level.elevation)));
+    if (over > 1e-4) errors.push(`Opening top is ${fmt(over)} above the wall top`);
+  } else {
+    const H = profileMinOver(prof, op.offset, op.offset + op.width) - level.elevation;
+    if (op.sill + op.height > H + 1e-6)
+      errors.push(`Opening top (${fmt(op.sill + op.height)}) is above the wall height (${fmt(H)})`);
+  }
   for (const o of others) {
     if (o.id === op.id || o.wallId !== op.wallId) continue;
     const a0 = Math.max(op.offset, o.offset);

@@ -79,7 +79,7 @@ export interface RayFailure {
 }
 
 /** Cast rays from inside every room; collect hits that show the outside from the inside. */
-export function interiorRayCheck(p: Project, rays = 160): RayFailure[] {
+export function interiorRayCheck(p: Project, rays = 160, exteriorIds: string[] = []): RayFailure[] {
   const meshes = sceneOf(p);
   const rc = new THREE.Raycaster();
   rc.firstHitOnly = true;
@@ -104,7 +104,7 @@ export function interiorRayCheck(p: Project, rays = 160): RayFailure[] {
       const id = (mat.userData as { id: string }).id;
       const kind = kindOf(id);
       if (kind === GLASS) continue;
-      if (kind === 'roof' || kind === 'siding') {
+      if (kind === 'roof' || kind === 'siding' || exteriorIds.includes(id)) {
         bad.push({ room: r.name, why: 'exterior', material: id, at: [hit.point.x, hit.point.y, hit.point.z].map((v) => +v.toFixed(2)) as [number, number, number] });
         continue;
       }
@@ -116,3 +116,34 @@ export function interiorRayCheck(p: Project, rays = 160): RayFailure[] {
   return bad;
 }
 
+/**
+ * Look at the house from all four sides with level rays between two heights (world metres). Returns every first
+ * hit that is not one of the `allowed` materials or glass: an inside surface showing through a gap in the roofs.
+ */
+export function outsideScan(p: Project, y0: number, y1: number, box: { x0: number; x1: number; z0: number; z1: number }, allowed: string[], step = 0.27): { side: string; material: string; at: [number, number, number] }[] {
+  const meshes = sceneOf(p);
+  const rc = new THREE.Raycaster();
+  rc.firstHitOnly = true;
+  const bad: { side: string; material: string; at: [number, number, number] }[] = [];
+  const far = 60;
+  const shoot = (side: string, o: THREE.Vector3, d: THREE.Vector3) => {
+    rc.set(o, d);
+    const hit = rc.intersectObjects(meshes, false)[0];
+    if (!hit) return;
+    const mesh = hit.object as THREE.Mesh;
+    const id = ((mesh.material as THREE.Material[])[hit.face!.materialIndex].userData as { id: string }).id;
+    if (id === GLASS || id === DOOR || allowed.includes(id)) return;
+    bad.push({ side, material: id, at: [hit.point.x, hit.point.y, hit.point.z].map((v) => +v.toFixed(2)) as [number, number, number] });
+  };
+  for (let y = y0; y < y1; y += step) {
+    for (let x = box.x0 + 0.021; x < box.x1; x += step) {
+      shoot('-z', new THREE.Vector3(x, y, box.z0 - far), new THREE.Vector3(0, 0, 1));
+      shoot('+z', new THREE.Vector3(x, y, box.z1 + far), new THREE.Vector3(0, 0, -1));
+    }
+    for (let z = box.z0 + 0.021; z < box.z1; z += step) {
+      shoot('-x', new THREE.Vector3(box.x0 - far, y, z), new THREE.Vector3(1, 0, 0));
+      shoot('+x', new THREE.Vector3(box.x1 + far, y, z), new THREE.Vector3(-1, 0, 0));
+    }
+  }
+  return bad;
+}

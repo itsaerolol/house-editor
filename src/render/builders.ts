@@ -342,6 +342,7 @@ export function buildRoof(roof: Roof, level: Level, levels: Record<Id, Level>, w
 export function buildOpening(op: Opening, wall: Wall, level: Level): Built | null {
   const { len, tx, tz, nx, nz } = wallVec(wall);
   if (len < 1e-4) return null;
+  if (op.kind === 'door' && op.style === 'open') return null; // bare opening: nothing to build
   const P = (a: number, s: number, y: number): V3 => [wall.start.x + tx * a + nx * s, y, wall.start.z + tz * a + nz * s];
   const mb = new MeshBuilder();
   const FRAME = 0;

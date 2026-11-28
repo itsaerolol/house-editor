@@ -42,6 +42,7 @@ export interface OpeningV2 {
   head: number;
   style: string;
   arch?: number;
+  headRake?: number;
   frame: Id;
   hinge?: 'start' | 'end';
   swing?: 'default' | 'flipped';
@@ -99,13 +100,13 @@ export interface ProjectV2 {
 /* ------------------------------------------------------------ to v2 */
 
 function openingTo(o: Opening): OpeningV2 {
-  const base = { id: o.id, name: o.name, type: o.kind, s: L(o.offset), width: L(o.width), sill: L(o.sill), head: L(o.sill + o.height), style: o.style, arch: Lopt(o.arch), frame: o.frameMaterialId, locked: o.locked, hidden: o.hidden };
+  const base = { id: o.id, name: o.name, type: o.kind, s: L(o.offset), width: L(o.width), sill: L(o.sill), head: L(o.sill + o.height), style: o.style, arch: Lopt(o.arch), headRake: Lopt(o.headRake), frame: o.frameMaterialId, locked: o.locked, hidden: o.hidden };
   if (o.kind === 'door') return clean({ ...base, hinge: o.hinge, swing: o.swingFlip ? ('flipped' as const) : undefined, open: o.open, leaf: o.leafMaterialId, transom: Lopt(o.transom), panels: o.panels });
   return clean({ ...base, muntins: [o.muntinCols, o.muntinRows] as [number, number] });
 }
 
 function openingFrom(o: OpeningV2, wallId: Id): Opening {
-  const base = { id: o.id, name: o.name, wallId, offset: M(o.s), width: M(o.width), height: M(o.head) - M(o.sill), sill: M(o.sill), frameMaterialId: o.frame, arch: Mopt(o.arch), locked: o.locked, hidden: o.hidden };
+  const base = { id: o.id, name: o.name, wallId, offset: M(o.s), width: M(o.width), height: M(o.head) - M(o.sill), sill: M(o.sill), frameMaterialId: o.frame, arch: Mopt(o.arch), headRake: Mopt(o.headRake), locked: o.locked, hidden: o.hidden };
   if (o.type === 'door') return clean({ ...base, kind: 'door', style: o.style as Door['style'], hinge: o.hinge ?? 'start', swingFlip: o.swing === 'flipped' ? true : undefined, open: !!o.open, leafMaterialId: o.leaf ?? 'door-int', transom: Mopt(o.transom), panels: o.panels }) as Door;
   return clean({ ...base, kind: 'window', style: o.style as Window['style'], muntinCols: o.muntins?.[0] ?? 1, muntinRows: o.muntins?.[1] ?? 1 }) as Window;
 }
@@ -185,7 +186,7 @@ export function toV2(p: Project): ProjectV2 {
         gableMaterial: r.gableMaterialId,
         gableEnds: r.gableEnds,
         footprint: r.footprint?.map(P2),
-        edges: r.edgeSpecs?.map((e) => ({ type: e.type, pitch: e.pitch, overhang: L(e.overhang) })),
+        edges: r.edgeSpecs?.map((e) => clean({ type: e.type, pitch: e.pitch, overhang: L(e.overhang), lift: Lopt(e.lift) })),
         wallOffset: Lopt(r.wallOffset),
         dormerOf: r.dormerOf,
         wallMaterial: r.wallMaterialId,
@@ -286,7 +287,7 @@ export function fromV2(v: ProjectV2): Project {
         gableMaterialId: x.gableMaterial,
         gableEnds: x.gableEnds,
         footprint: x.footprint?.map(P1),
-        edgeSpecs: x.edges?.map((e: A) => ({ type: e.type, pitch: e.pitch, overhang: M(e.overhang) })),
+        edgeSpecs: x.edges?.map((e: A) => clean({ type: e.type, pitch: e.pitch, overhang: M(e.overhang), lift: Mopt(e.lift) })),
         wallOffset: Mopt(x.wallOffset),
         dormerOf: x.dormerOf,
         wallMaterialId: x.wallMaterial,

@@ -37,7 +37,10 @@ export function solidOf(r: Roof, level: Level): RoofSolid {
   });
   const specs = fp.map((_, i) => r.edgeSpecs?.[i] ?? { type: 'eave' as const, pitch: r.pitch, overhang: r.eaveOverhang });
   const base = level.elevation + level.ceilingHeight + r.baseOffset;
-  return makeSolid(grown, specs, base);
+  const solid = makeSolid(grown, specs, base);
+  // a dormer's overhangs float over the host roof: only its walls cut a hole in it
+  if (r.dormerOf) solid.cut = solid.line;
+  return solid;
 }
 
 /** Solids of every v2 roof in the project, keyed by id, in a stable order. */
@@ -102,6 +105,80 @@ function vertical(mb: MeshBuilder, m: number, a: Vec2, b: Vec2, loop: { t: numbe
   for (const f of THREE.ShapeUtils.triangulateShape(contour, [])) mb.tri(m, [W(loop[f[0]]), W(loop[f[1]]), W(loop[f[2]])], outward);
 }
 
+/** Drop repeated corners so a quad that pinches to a triangle still triangulates. */
+function tidy(loop: { t: number; y: number }[]): { t: number; y: number }[] {
+  const out = loop.filter((p, i) => {
+    const q = loop[(i + loop.length - 1) % loop.length];
+    return Math.abs(p.t - q.t) > 1e-9 || Math.abs(p.y - q.y) > 1e-7;
+  });
+  return out.length >= 3 ? out : [];
+}
+
+/**
+ * The exposed part of a gable end along a->b: from the wall top, or from any other roof standing in the way,
+ * up to this roof. Returns upright quads (bottom b0..b1, top y0..y1 over t0..t1); buried stretches are left out.
+ */
+function standing(planes: Plane[], base: number, others: RoofSolid[], a: Vec2, b: Vec2): { t0: number; t1: number; b0: number; b1: number; y0: number; y1: number }[] {
+  const at = (t: number) => ({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t });
+  const ts = new Set<number>([0, 1]);
+  for (const p of envelopeAlong(planes, a, b)) ts.add(p.t);
+  for (const o of others) {
+    const op = o.planes.filter((p): p is Plane => !!p);
+    if (op.length) for (const p of envelopeAlong(op, a, b)) ts.add(p.t);
+    // where the edge enters and leaves the other roof's outline
+    for (let i = 0; i < o.outer.length; i++) {
+      const p = o.outer[i];
+      const q = o.outer[(i + 1) % o.outer.length];
+      const fa = (q.x - p.x) * (a.z - p.z) - (q.z - p.z) * (a.x - p.x);
+      const fb = (q.x - p.x) * (b.z - p.z) - (q.z - p.z) * (b.x - p.x);
+      if (Math.abs(fa - fb) > 1e-12) {
+        const t = fa / (fa - fb);
+        if (t > 1e-9 && t < 1 - 1e-9) ts.add(t);
+      }
+    }
+  }
+  const cuts = [...ts].sort((x, y) => x - y);
+  const out: { t0: number; t1: number; b0: number; b1: number; y0: number; y1: number }[] = [];
+  type Lin = { k: number; c: number };
+  const val = (f: Lin, t: number) => f.k * t + f.c;
+  for (let i = 0; i + 1 < cuts.length; i++) {
+    const u = cuts[i];
+    const v = cuts[i + 1];
+    if (v - u < 1e-9) continue;
+    // every height is a straight line inside this stretch: take each from two inner points
+    const q0 = u + (v - u) * 0.25;
+    const q1 = u + (v - u) * 0.75;
+    const lin = (f: (t: number) => number): Lin => {
+      const y0 = f(q0);
+      const k = (f(q1) - y0) / (q1 - q0);
+      return { k, c: y0 - k * q0 };
+    };
+    const top = lin((t) => Math.min(...planes.map((pl) => planeAt(pl, at(t)))));
+    const mid = at((u + v) / 2);
+    const under: Lin[] = [{ k: 0, c: base }];
+    for (const o of others) if (insideConvex(o.outer, mid)) under.push(lin((t) => solidHeight(o, at(t)) ?? base));
+    const sub = new Set<number>([u, v]);
+    const all = [top, ...under];
+    for (let x = 0; x < all.length; x++)
+      for (let y = x + 1; y < all.length; y++) {
+        const dk = all[x].k - all[y].k;
+        if (Math.abs(dk) < 1e-12) continue;
+        const t = (all[y].c - all[x].c) / dk;
+        if (t > u + 1e-9 && t < v - 1e-9) sub.add(t);
+      }
+    const ss = [...sub].sort((x, y) => x - y);
+    for (let j = 0; j + 1 < ss.length; j++) {
+      const t0 = ss[j];
+      const t1 = ss[j + 1];
+      const tm = (t0 + t1) / 2;
+      const bot = under.reduce((best, f) => (val(f, tm) > val(best, tm) ? f : best));
+      if (val(top, tm) <= val(bot, tm) + 1e-6) continue;
+      out.push({ t0, t1, b0: val(bot, t0), b1: val(bot, t1), y0: Math.max(val(top, t0), val(bot, t0)), y1: Math.max(val(top, t1), val(bot, t1)) });
+    }
+  }
+  return out;
+}
+
 /** True when another roof stands above this point (so this bit is buried inside it). */
 function buried(solids: RoofSolid[], k: number, p: Vec2, y: number): boolean {
   return solids.some((s, j) => j !== k && insideConvex(s.outer, p) && (solidHeight(s, p) ?? -Infinity) > y + 1e-4);
@@ -160,25 +237,27 @@ export function buildRoofV2(roof: Roof, k: number, solids: RoofSolid[], host: Ro
   }
 
   const planes = s.planes.filter((p): p is Plane => !!p);
-  // gable end panels: from the wall top up to the roof underside, flush with the outer wall face
-  if (roof.gableEnds && planes.length) {
+  // gable end panels: from the wall top (or whatever lower roof the gable stands on) up to the roof underside,
+  // flush with the outer wall face
+  // (a dormer's ends are built below as walls standing on the host roof, so it gets no panels of its own)
+  if (roof.gableEnds && planes.length && !host) {
     const depth = 2 * (roof.wallOffset ?? ROOF_WALL_OFFSET);
+    const others = solids.filter((_, j) => j !== k);
     for (let i = 0; i < n; i++) {
       if (s.edges[i]?.type !== 'gable') continue;
       const a = s.line[i];
       const b = s.line[(i + 1) % n];
-      const env = envelopeAlong(planes, a, b).filter((p) => p.y > s.base + 1e-4);
-      if (env.length < 1) continue;
-      const midT = 0.5;
-      const mid = { x: a.x + (b.x - a.x) * midT, z: a.z + (b.z - a.z) * midT };
-      if (buried(solids, k, mid, s.base + 0.05)) continue;
-      const loop = [{ t: 0, y: s.base }, { t: 1, y: s.base }, ...[...envelopeAlong(planes, a, b)].reverse().map((p) => ({ t: p.t, y: Math.max(p.y, s.base) }))];
       const L = Math.hypot(b.x - a.x, b.z - a.z) || 1;
       const inward = { x: -(b.z - a.z) / L, z: (b.x - a.x) / L }; // left of a->b is inside (CCW line)
-      vertical(mb, GABLE, a, b, loop, [-inward.x, 0, -inward.z]);
       const ai = { x: a.x + inward.x * depth, z: a.z + inward.z * depth };
       const bi = { x: b.x + inward.x * depth, z: b.z + inward.z * depth };
-      vertical(mb, GABLE, ai, bi, loop.map((p) => ({ t: p.t, y: Math.min(p.y, Math.min(...planes.map((pl) => planeAt(pl, { x: ai.x + (bi.x - ai.x) * p.t, z: ai.z + (bi.z - ai.z) * p.t })))) })), [inward.x, 0, inward.z]);
+      const innerTop = (t: number) => Math.min(...planes.map((pl) => planeAt(pl, { x: ai.x + (bi.x - ai.x) * t, z: ai.z + (bi.z - ai.z) * t })));
+      for (const q of standing(planes, s.base, others, a, b)) {
+        vertical(mb, GABLE, a, b, tidy([{ t: q.t0, y: q.b0 }, { t: q.t1, y: q.b1 }, { t: q.t1, y: q.y1 }, { t: q.t0, y: q.y0 }]), [-inward.x, 0, -inward.z]);
+        const i0 = Math.max(q.b0, Math.min(q.y0, innerTop(q.t0)));
+        const i1 = Math.max(q.b1, Math.min(q.y1, innerTop(q.t1)));
+        vertical(mb, GABLE, ai, bi, tidy([{ t: q.t0, y: q.b0 }, { t: q.t1, y: q.b1 }, { t: q.t1, y: i1 }, { t: q.t0, y: i0 }]), [inward.x, 0, inward.z]);
+      }
     }
   }
 

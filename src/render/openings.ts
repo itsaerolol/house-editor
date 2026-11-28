@@ -208,6 +208,7 @@ function ventParts(W: number, H: number, T: number, r: number): Part[] {
 }
 
 function doorParts(op: Door, T: number, q: number): Part[] {
+  if (op.style === 'open') return []; // a bare opening: the wall's own jambs and head are all there is
   const W = op.width;
   const arch = Math.max(0, Math.min(op.arch ?? 0, op.height * 0.6));
   const transom = Math.max(0, Math.min(op.transom ?? 0, op.height * 0.5));
