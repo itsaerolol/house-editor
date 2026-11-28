@@ -5,6 +5,7 @@ import type { Door, Id, Opening, Project, Room, Vec2, Wall, Window } from '../..
 import { FT } from '../../src/model/units';
 import { pointInPoly } from '../../src/model/physics';
 import { sliceTop } from '../../src/editor2d/planOps';
+import { DIVIDER_THICKNESS } from '../../src/model/arch';
 
 /**
  * Brick Farmhouse, rebuilt through the editor's own actions: wall chains (auto-split, auto rooms), openings,
@@ -205,9 +206,15 @@ export function buildReference(): Built {
     const A = P(sp.a[0], sp.a[1]);
     const B = P(sp.b[0], sp.b[1]);
     const L = Math.hypot(sp.b[0] - sp.a[0], sp.b[1] - sp.a[1]);
-    S.setState({ drawThickness: sp.t * F });
+    // open dividers are drawn with the wall tool's Divider option: they split rooms and build nothing
+    S.setState({ drawThickness: sp.t * F, drawDivider: !!sp.divider });
     const ids = st().planAddWalls(sp.level, [A, B], false);
+    S.setState({ drawDivider: false });
     if (!ids.length) errors.push(`${sp.name}: wall was not created`);
+    if (sp.divider) {
+      for (const id of ids) note(sp.name, st().updateWall(id, { name: sp.name }));
+      continue;
+    }
     // which face is outside: side A is the wall's (tz, -tx) normal
     const tx = (B.x - A.x) / (L * F);
     const tz = (B.z - A.z) / (L * F);
@@ -240,7 +247,7 @@ export function buildReference(): Built {
     }
     // openings: offsets are from the schedule's start point
     const shift = (sp.a0[0] - sp.a[0]) * ((sp.b[0] - sp.a[0]) / L) + (sp.a0[1] - sp.a[1]) * ((sp.b[1] - sp.a[1]) / L);
-    const ops: Op[] = sp.divider ? [{ type: 'open', bare: true, s: 0.001, w: L - 0.002, head: sp.h + (((sp.hEnd ?? sp.h) - sp.h) * 0.001) / L, rake: sp.hEnd !== undefined ? ((sp.hEnd - sp.h) * (L - 0.002)) / L : undefined }] : sp.ops;
+    const ops: Op[] = sp.ops;
     for (const o of ops) {
       if (o.type === 'void') continue;
       const off = (o.s + (sp.divider ? 0 : shift)) * F;
@@ -275,6 +282,58 @@ export function buildReference(): Built {
     }
   }
 
+  /* ---------------- room dividers (the wall tool's Divider option): the zones of the open plan */
+  const DIV = DIVIDER_THICKNESS / F;
+  /** the exact end of a scheduled wall near a schedule point, in plan feet */
+  const node = (name: string, X: number, Y: number): XY => {
+    let best: XY = [X, Y];
+    let d = Infinity;
+    for (const w of Object.values(st().hist.project.walls)) {
+      if (w.name !== name || w.levelId !== 'L1') continue;
+      for (const q of [w.start, w.end]) {
+        const e = Math.hypot(-q.x / F - X, q.z / F - Y);
+        if (e < d) (d = e), (best = [-q.x / F, q.z / F]);
+      }
+    }
+    if (d > 0.2) errors.push(`${name} has no end near ${X}, ${Y}`);
+    return best;
+  };
+  /** a divider that runs on from a wall takes that wall's thickness (`t`, feet), so the room edge carries on along its face */
+  const divide = (name: string, a: XY, b: XY, t?: number) => {
+    S.setState({ drawDivider: true });
+    const ids = st().planAddWalls('L1', [P(a[0], a[1]), P(b[0], b[1])], false);
+    S.setState({ drawDivider: false });
+    if (!ids.length) errors.push(`${name}: divider was not created`);
+    for (const id of ids) note(name, st().updateWall(id, { name, ...(t ? { thickness: t * F } : {}) }));
+  };
+  {
+    // the halls: close the openings either side of the family room's media wall M38 (1 ft 1/4 in deep)
+    const m38s = node('M38', 24.617, 23.95);
+    const m38e = node('M38', 24.617, 37.45);
+    const m44 = Object.values(st().hist.project.walls).find((w) => w.name === 'M44')!.start.z / F;
+    const m38t = Object.values(st().hist.project.walls).find((w) => w.name === 'M38')!.thickness / F;
+    divide('Bedroom hall divider', [m38s[0], m44], m38s, m38t);
+    divide('Back hall divider', m38e, node('M39', 24.735, 41.0), m38t);
+    // family room: 22'-9" from the media wall's face to its east divider (21'-0" between M44 and M04 is built)
+    const xF = m38s[0] + m38t / 2 + 22.75 + DIV / 2;
+    const corner04 = node('M05', 40.124, 41.527);
+    const y71 = Object.values(st().hist.project.walls).find((w) => w.name === 'M71')!.start.z / F;
+    divide('Family room divider', [xF, y71], [xF, corner04[1]]);
+    divide('Family room divider north', corner04, [xF, corner04[1]], Object.values(st().hist.project.walls).find((w) => w.name === 'M04')!.thickness / F);
+    // kitchen: square off the pantry wall M56 at its corner with M54, and close it from the end of M57 to the
+    // corner of the window wall, so it runs the length of M56 and is 16'-0" deep
+    const k0 = node('M54', 50, 28.35);
+    const m56a = node('M56', 49.895, 28.245);
+    const m56b = node('M56', 65.055, 43.405);
+    const ux = m56b[0] - m56a[0], uy = m56b[1] - m56a[1];
+    // perpendicular to M56, toward the window wall, until it meets the family room divider
+    const t = (xF - k0[0]) / -uy;
+    divide('Kitchen divider south', k0, [xF, k0[1] + ux * t]);
+    divide('Kitchen divider north', node('M57', 64, 44.458), node('M05', 51.43, 52.833));
+    // family foyer: the line of M58 and M62 across its opening
+    divide('Family foyer divider', node('M58', 67.958, 40.5), node('M62', 67.958, 48.42));
+  }
+
   // the loft's east wall faces the garage roof south of the upper hall
   for (const w of Object.values(st().hist.project.walls)) {
     if (w.name !== 'U14' || Math.max(w.start.z, w.end.z) > 11.9 * F) continue;
@@ -285,7 +344,7 @@ export function buildReference(): Built {
   /* ---------------- rooms: names and ceilings (what the room card does) */
   const labels: { n: string; p: XY; level: 'L1' | 'L2' }[] = [
     ...house.rooms.filter((r) => !/PORCH|OUTDOOR/.test(r.n)).map((r) => ({ n: r.n.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()).replace('3 Car', '3-Car'), p: r.p, level: 'L1' as const })),
-    ...([['Game Room Closet', [4, 30]], ['Bedroom Hall', [22, 22.5]], ['Back Hall', [20.5, 39.5]], ['Bedroom 2 Closet', [33, 19]], ['Stair', [55, 22.4]], ['Linen', [66.8, 52.6]], ['WC', [74.6, 53.3]], ['Primary Hall', [69.8, 60.5]], ['Portico', [42.7, 1]], ['Under Stair', [51.2, 26]]] as [string, XY][]).map(([n, p]) => ({ n, p, level: 'L1' as const })),
+    ...([['Game Room Closet', [4, 30]], ['Bedroom Hall', [22, 22.5]], ['Back Hall', [20.5, 39.5]], ['Bedroom 2 Closet', [33, 19]], ['Stair', [55, 22.4]], ['Linen', [66.8, 52.6]], ['WC', [74.6, 53.3]], ['Primary Hall', [69.8, 60.5]], ['Portico', [42.7, 1]], ['Under Stair', [51.2, 26]], ['Stair Nook', [48.9, 26.5]]] as [string, XY][]).map(([n, p]) => ({ n, p, level: 'L1' as const })),
     ...([['Bonus Room', [73.3, 18]], ['Dormer Bay', [82.2, 7]], ['Upper Hall', [63.5, 18]], ['Upper Bath', [70.8, 30.2]], ['Loft', [54.7, 12.9]], ['Stairwell', [56, 22.4]]] as [string, XY][]).map(([n, p]) => ({ n, p, level: 'L2' as const })),
   ];
   st().edit('Name rooms', (d) => {

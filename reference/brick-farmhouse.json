@@ -3,7 +3,7 @@
   "version": 2,
   "units": "ft",
   "axes": "x east, y north, z up",
-  "savedAt": "2026-11-28T00:24:18.451Z",
+  "savedAt": "2026-11-28T00:58:23.437Z",
   "project": {
     "id": "brick-farmhouse",
     "name": "Brick Farmhouse",
@@ -4353,28 +4353,13 @@
           76.49976666666666,
           12.333
         ],
-        "thickness": 0.2916666666666667,
-        "heightStart": 8.420233333333336,
-        "kind": "interior",
-        "finishLeft": "paint-cream",
-        "finishRight": "paint-cream",
-        "cap": "painted-white",
-        "openings": [
-          {
-            "id": "Bay opening-open-0",
-            "name": "Bay opening open",
-            "type": "door",
-            "s": 0.001,
-            "width": 10.331,
-            "sill": 0,
-            "head": 8.420233333333336,
-            "style": "open",
-            "frame": "trim-black",
-            "hinge": "start",
-            "open": true,
-            "leaf": "door-int"
-          }
-        ]
+        "thickness": 0.00984251968503937,
+        "heightStart": null,
+        "kind": "divider",
+        "finishLeft": "paint-warm-charcoal",
+        "finishRight": "paint-warm-charcoal",
+        "cap": "paint-warm-charcoal",
+        "openings": []
       },
       "w-154": {
         "id": "w-154",
@@ -4460,30 +4445,13 @@
           70.63,
           13.687499999999998
         ],
-        "thickness": 0.2916666666666667,
-        "heightStart": 7.3125,
-        "heightEnd": 9,
-        "kind": "interior",
-        "finishLeft": "paint-cream",
-        "finishRight": "paint-cream",
-        "cap": "painted-white",
-        "openings": [
-          {
-            "id": "Hall opening south-open-0",
-            "name": "Hall opening south open",
-            "type": "door",
-            "s": 0.001,
-            "width": 2.489862456075777,
-            "sill": 0,
-            "head": 7.313177204311933,
-            "style": "open",
-            "headRake": 1.6861455913761327,
-            "frame": "trim-black",
-            "hinge": "start",
-            "open": true,
-            "leaf": "door-int"
-          }
-        ]
+        "thickness": 0.00984251968503937,
+        "heightStart": null,
+        "kind": "divider",
+        "finishLeft": "paint-warm-charcoal",
+        "finishRight": "paint-warm-charcoal",
+        "cap": "paint-warm-charcoal",
+        "openings": []
       },
       "w-157": {
         "id": "w-157",
@@ -4497,28 +4465,153 @@
           70.63,
           24.646
         ],
+        "thickness": 0.00984251968503937,
+        "heightStart": null,
+        "kind": "divider",
+        "finishLeft": "paint-warm-charcoal",
+        "finishRight": "paint-warm-charcoal",
+        "cap": "paint-warm-charcoal",
+        "openings": []
+      },
+      "w-158": {
+        "id": "w-158",
+        "name": "Bedroom hall divider",
+        "levelId": "L1",
+        "a": [
+          24.617,
+          20.213
+        ],
+        "b": [
+          24.617,
+          23.95
+        ],
+        "thickness": 1.026,
+        "heightStart": null,
+        "kind": "divider",
+        "finishLeft": "paint-warm-charcoal",
+        "finishRight": "paint-warm-charcoal",
+        "cap": "paint-warm-charcoal",
+        "openings": []
+      },
+      "w-159": {
+        "id": "w-159",
+        "name": "Back hall divider",
+        "levelId": "L1",
+        "a": [
+          24.617,
+          37.45
+        ],
+        "b": [
+          24.735,
+          41
+        ],
+        "thickness": 1.026,
+        "heightStart": null,
+        "kind": "divider",
+        "finishLeft": "paint-warm-charcoal",
+        "finishRight": "paint-warm-charcoal",
+        "cap": "paint-warm-charcoal",
+        "openings": []
+      },
+      "w-160": {
+        "id": "w-160",
+        "name": "Family room divider",
+        "levelId": "L1",
+        "a": [
+          47.88492125984252,
+          20.463
+        ],
+        "b": [
+          47.88492125984252,
+          41.527
+        ],
+        "thickness": 0.00984251968503937,
+        "heightStart": null,
+        "kind": "divider",
+        "finishLeft": "paint-warm-charcoal",
+        "finishRight": "paint-warm-charcoal",
+        "cap": "paint-warm-charcoal",
+        "openings": []
+      },
+      "w-161": {
+        "id": "w-161",
+        "name": "Family room divider north",
+        "levelId": "L1",
+        "a": [
+          40.124,
+          41.527
+        ],
+        "b": [
+          47.88492125984252,
+          41.527
+        ],
         "thickness": 0.2916666666666667,
-        "heightStart": 9,
-        "kind": "interior",
-        "finishLeft": "paint-cream",
-        "finishRight": "paint-cream",
-        "cap": "painted-white",
-        "openings": [
-          {
-            "id": "Hall opening-open-0",
-            "name": "Hall opening open",
-            "type": "door",
-            "s": 0.001,
-            "width": 10.9565,
-            "sill": 0,
-            "head": 9,
-            "style": "open",
-            "frame": "trim-black",
-            "hinge": "start",
-            "open": true,
-            "leaf": "door-int"
-          }
-        ]
+        "heightStart": null,
+        "kind": "divider",
+        "finishLeft": "paint-warm-charcoal",
+        "finishRight": "paint-warm-charcoal",
+        "cap": "paint-warm-charcoal",
+        "openings": []
+      },
+      "w-162": {
+        "id": "w-162",
+        "name": "Kitchen divider south",
+        "levelId": "L1",
+        "a": [
+          50,
+          28.35
+        ],
+        "b": [
+          47.88492125984252,
+          30.465078740157484
+        ],
+        "thickness": 0.00984251968503937,
+        "heightStart": null,
+        "kind": "divider",
+        "finishLeft": "paint-warm-charcoal",
+        "finishRight": "paint-warm-charcoal",
+        "cap": "paint-warm-charcoal",
+        "openings": []
+      },
+      "w-163": {
+        "id": "w-163",
+        "name": "Kitchen divider north",
+        "levelId": "L1",
+        "a": [
+          64,
+          44.458
+        ],
+        "b": [
+          51.43,
+          52.833
+        ],
+        "thickness": 0.00984251968503937,
+        "heightStart": null,
+        "kind": "divider",
+        "finishLeft": "paint-warm-charcoal",
+        "finishRight": "paint-warm-charcoal",
+        "cap": "paint-warm-charcoal",
+        "openings": []
+      },
+      "w-164": {
+        "id": "w-164",
+        "name": "Family foyer divider",
+        "levelId": "L1",
+        "a": [
+          67.958,
+          40.5
+        ],
+        "b": [
+          67.958,
+          48.42
+        ],
+        "thickness": 0.00984251968503937,
+        "heightStart": null,
+        "kind": "divider",
+        "finishLeft": "paint-warm-charcoal",
+        "finishRight": "paint-warm-charcoal",
+        "cap": "paint-warm-charcoal",
+        "openings": []
       }
     },
     "slabs": {
@@ -4774,18 +4867,10 @@
     "rooms": {
       "room-001": {
         "id": "room-001",
-        "name": "Family Room / Kitchen / Dining / Family Foyer / Bedroom Hall / Back Hall / Stair",
+        "name": "Dining",
         "levelId": "L1",
         "kind": "room",
         "outline": [
-          [
-            15.958000000000002,
-            41.527
-          ],
-          [
-            40.124,
-            41.527
-          ],
           [
             51.43,
             52.833
@@ -4816,113 +4901,17 @@
           ],
           [
             67.958,
-            55.540000000000006
-          ],
-          [
-            71.75,
-            55.540000000000006
-          ],
-          [
-            71.75,
-            51.125
-          ],
-          [
-            73.887,
-            51.125
-          ],
-          [
-            73.887,
-            33.54
-          ],
-          [
-            67.958,
-            33.54
-          ],
-          [
-            67.958,
             40.5
           ],
           [
-            65.054,
-            43.403999999999996
-          ],
-          [
-            49.895,
-            28.244999999999997
-          ],
-          [
-            50,
-            28.14
-          ],
-          [
-            50,
-            24.5
-          ],
-          [
-            61.125,
-            24.5
-          ],
-          [
-            61.125,
-            20.213
-          ],
-          [
-            48.333,
-            20.213
-          ],
-          [
-            48.333,
-            20.463
-          ],
-          [
-            37.042,
-            20.463
-          ],
-          [
-            37.042,
-            20.213
-          ],
-          [
-            24.25,
-            20.213
-          ],
-          [
-            24.25,
-            13.333
-          ],
-          [
-            19.917,
-            13.333
-          ],
-          [
-            19.917,
-            20.2
-          ],
-          [
-            11.958,
-            20.2
-          ],
-          [
-            11.958,
-            24.5
-          ],
-          [
-            24.617,
-            24.5
-          ],
-          [
-            24.617,
-            37.45
-          ],
-          [
-            15.958000000000002,
-            37.45
+            64,
+            44.458
           ]
         ],
         "floorMaterial": "oak-natural",
         "ceilingMaterial": "painted-white",
         "ceilingHeight": null,
-        "showCeiling": false,
+        "showCeiling": true,
         "hasFloor": true,
         "auto": true
       },
@@ -6043,6 +6032,288 @@
           "ridgeAxis": 90,
           "pitch": 1
         },
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-034": {
+        "id": "room-034",
+        "name": "Bedroom Hall",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            11.958,
+            24.5
+          ],
+          [
+            24.617,
+            24.5
+          ],
+          [
+            24.617,
+            20.213
+          ],
+          [
+            24.25,
+            20.213
+          ],
+          [
+            24.25,
+            13.333
+          ],
+          [
+            19.917,
+            13.333
+          ],
+          [
+            19.917,
+            20.2
+          ],
+          [
+            11.958,
+            20.2
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-035": {
+        "id": "room-035",
+        "name": "Back Hall",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            15.958000000000002,
+            41.527
+          ],
+          [
+            24.735,
+            41.527
+          ],
+          [
+            24.735,
+            41
+          ],
+          [
+            24.617,
+            37.45
+          ],
+          [
+            15.958000000000002,
+            37.45
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-036": {
+        "id": "room-036",
+        "name": "Stair",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            48.333,
+            20.213
+          ],
+          [
+            48.333,
+            20.463
+          ],
+          [
+            47.88492125984252,
+            20.463
+          ],
+          [
+            47.88492125984252,
+            24.5
+          ],
+          [
+            61.125,
+            24.5
+          ],
+          [
+            61.125,
+            20.213
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": false,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-037": {
+        "id": "room-037",
+        "name": "Family Room",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            24.735,
+            41.527
+          ],
+          [
+            47.88492125984252,
+            41.527
+          ],
+          [
+            47.88492125984252,
+            20.463
+          ],
+          [
+            37.042,
+            20.463
+          ],
+          [
+            37.042,
+            20.213
+          ],
+          [
+            24.617,
+            20.213
+          ],
+          [
+            24.617,
+            37.45
+          ],
+          [
+            24.735,
+            41
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-038": {
+        "id": "room-038",
+        "name": "Stair Nook",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            47.88492125984252,
+            24.5
+          ],
+          [
+            47.88492125984252,
+            30.465078740157484
+          ],
+          [
+            50,
+            28.35
+          ],
+          [
+            49.895,
+            28.244999999999997
+          ],
+          [
+            50,
+            28.14
+          ],
+          [
+            50,
+            24.5
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-039": {
+        "id": "room-039",
+        "name": "Kitchen",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            40.124,
+            41.527
+          ],
+          [
+            51.43,
+            52.833
+          ],
+          [
+            64,
+            44.458
+          ],
+          [
+            65.054,
+            43.403999999999996
+          ],
+          [
+            50,
+            28.35
+          ],
+          [
+            47.88492125984252,
+            30.465078740157484
+          ],
+          [
+            47.88492125984252,
+            41.527
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
+        "showCeiling": true,
+        "hasFloor": true,
+        "auto": true
+      },
+      "room-040": {
+        "id": "room-040",
+        "name": "Family Foyer",
+        "levelId": "L1",
+        "kind": "room",
+        "outline": [
+          [
+            67.958,
+            33.54
+          ],
+          [
+            67.958,
+            55.540000000000006
+          ],
+          [
+            71.75,
+            55.540000000000006
+          ],
+          [
+            71.75,
+            51.125
+          ],
+          [
+            73.887,
+            51.125
+          ],
+          [
+            73.887,
+            33.54
+          ]
+        ],
+        "floorMaterial": "oak-natural",
+        "ceilingMaterial": "painted-white",
+        "ceilingHeight": null,
         "showCeiling": true,
         "hasFloor": true,
         "auto": true

@@ -26,7 +26,7 @@ const wallSel = (id: Id): Selection => ({ kind: 'wall', id });
 
 export function wallsOnLevel(p: Project, levelId: Id, filter: (w: Wall) => boolean = () => true): Selection[] {
   return Object.values(p.walls)
-    .filter((w) => w.levelId === levelId && !w.hidden && w.kind !== 'rail' && filter(w))
+    .filter((w) => w.levelId === levelId && !w.hidden && w.kind !== 'rail' && w.kind !== 'divider' && filter(w))
     .map((w) => wallSel(w.id));
 }
 
@@ -37,7 +37,7 @@ export function outsideWallsOnLevel(p: Project, levelId: Id): Selection[] {
 /** Walls that bound a room: some part of the wall touches the room's interior on one side. */
 export function wallsOfRoom(p: Project, room: Room): Selection[] {
   return Object.values(p.walls)
-    .filter((w) => w.levelId === room.levelId && w.kind !== 'rail' && !w.hidden && boundsRoom(w, room))
+    .filter((w) => w.levelId === room.levelId && w.kind !== 'rail' && w.kind !== 'divider' && !w.hidden && boundsRoom(w, room))
     .map((w) => wallSel(w.id));
 }
 

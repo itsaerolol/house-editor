@@ -33,7 +33,7 @@ export function wallJoints(walls: Wall[], levels: Record<Id, Level>): Record<Id,
   for (const [levelId, list] of Object.entries(byLevel)) {
     const level = levels[levelId];
     if (!level) continue;
-    const solid = list.filter((w) => w.kind !== 'rail');
+    const solid = list.filter((w) => w.kind !== 'rail' && w.kind !== 'divider');
     const byId = new Map(solid.map((w) => [w.id, w]));
     const pieces = splitAtCrossings(solid.map((w) => ({ id: w.id, a: w.start, b: w.end, t: w.thickness })));
     const g = buildGraph(pieces.map((x) => ({ id: x.id, a: x.a, b: x.b, t: x.t })));
@@ -49,7 +49,7 @@ export function wallJoints(walls: Wall[], levels: Record<Id, Level>): Record<Id,
       const L = dist(w.start, w.end);
       const j: WallJoint = { startA: 0, startB: 0, endA: L, endB: L, joinedStart: false, joinedEnd: false, capStart: false, capEnd: false };
       out[w.id] = j;
-      if (w.kind === 'rail' || L < EPS) continue;
+      if (w.kind === 'rail' || w.kind === 'divider' || L < EPS) continue;
       const tx = (w.end.x - w.start.x) / L;
       const tz = (w.end.z - w.start.z) / L;
       const t = { x: tx, z: tz };

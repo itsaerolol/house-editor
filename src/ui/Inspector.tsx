@@ -3,7 +3,8 @@ import { CATALOG_BY_ID } from '../model/catalog';
 import { THUMBS } from './thumbs';
 import { useCompact, useTouch } from './device';
 import { useSheetDrag } from './GameHud';
-import { wallLength } from '../model/arch';
+import { DIVIDER_THICKNESS, wallLength } from '../model/arch';
+import type { Wall } from '../model/types';
 import { FT, formatLength } from '../model/units';
 import { useStore } from '../store/store';
 import { BatchMaterial, GroupCard, QuickSelect } from './GroupCard';
@@ -159,6 +160,26 @@ export function Inspector() {
       if (!w) return null;
       const L = wallLength(w);
       const err = (r: string[]) => r;
+      const setKind = (kind: Wall['kind']) =>
+        s.edit('Wall kind', (d) => {
+          const x = d.walls[w.id];
+          x.kind = kind;
+          // a divider is a hairline; a divider turned into a wall gets a normal partition thickness
+          if (kind === 'divider') x.thickness = DIVIDER_THICKNESS;
+          else if (x.thickness < 0.05) x.thickness = 0.125;
+        });
+      if (w.kind === 'divider')
+        return (
+          <>
+            <h4 className="insp-title">{w.name ?? 'Room divider'}</h4>
+            <p className="note">Divider · length {formatLength(L, u)}. Splits a room in two. Nothing is built.</p>
+            <TextField label="Name" value={w.name ?? ''} onCommit={(v) => s.edit('Rename', (d) => void (d.walls[w.id].name = v || undefined))} />
+            <div className="actions">
+              <button onClick={() => setKind('interior')}>Make it a wall</button>
+            </div>
+            {actions}
+          </>
+        );
       return (
         <>
           <h4 className="insp-title">{w.name ?? 'Wall'}</h4>
@@ -182,10 +203,11 @@ export function Inspector() {
           <WallTopFields wallId={w.id} />
           <label className="field">
             <span>Kind</span>
-            <select value={w.kind} onChange={(e) => s.edit('Wall kind', (d) => void (d.walls[w.id].kind = e.target.value as any))}>
+            <select value={w.kind} onChange={(e) => setKind(e.target.value as Wall['kind'])}>
               <option value="exterior">Exterior</option>
               <option value="interior">Interior</option>
               <option value="rail">Rail / guard</option>
+              <option value="divider">Room divider</option>
             </select>
           </label>
           <MaterialSelect label="Top cap" value={w.capMaterialId} onChange={(id) => s.edit('Wall cap', (d) => void (d.walls[w.id].capMaterialId = id))} />

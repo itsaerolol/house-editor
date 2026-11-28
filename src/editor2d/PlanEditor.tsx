@@ -37,10 +37,14 @@ interface LevelGeo {
   faces: Record<string, WallFaces>;
   piecesOf: Map<Id, Id[]>;
   detected: DetectedRoom[];
+  /** room dividers: no outline, drawn as a dashed line */
+  dividers: Wall[];
 }
 
 function levelGeometry(p: Pick<Project, 'walls'>, levelId: Id): LevelGeo {
-  const walls = Object.values(p.walls).filter((w) => w.levelId === levelId && !w.hidden);
+  const all = Object.values(p.walls).filter((w) => w.levelId === levelId && !w.hidden);
+  const walls = all.filter((w) => w.kind !== 'divider');
+  const dividers = all.filter((w) => w.kind === 'divider');
   const pieces = splitAtCrossings(walls.map(segOf));
   const segs = pieces.map((x) => ({ id: x.id, a: x.a, b: x.b, t: x.t }));
   const faces: Record<string, WallFaces> = {};
@@ -52,7 +56,7 @@ function levelGeometry(p: Pick<Project, 'walls'>, levelId: Id): LevelGeo {
     piecesOf.set(x.parentId, arr);
   }
   const detected = detectRooms(roomWalls(p, levelId).map(segOf));
-  return { pieces, outlines, faces, piecesOf, detected };
+  return { pieces, outlines, faces, piecesOf, detected, dividers };
 }
 
 type Hit = { k: string; id: string; el: Element };
@@ -183,7 +187,7 @@ export function PlanEditor() {
   };
 
   /* ---------------- snapping ---------------- */
-  const allSegs = useMemo<SnapSegment[]>(() => geo.pieces.map((x) => ({ id: x.parentId, a: x.a, b: x.b })), [geo]);
+  const allSegs = useMemo<SnapSegment[]>(() => [...geo.pieces.map((x) => ({ id: x.parentId, a: x.a, b: x.b })), ...geo.dividers.map((w) => ({ id: w.id, a: w.start, b: w.end }))], [geo]);
   const gridStep = p.view.snapEnabled ? p.view.gridSpacing : 0;
   const snapAt = (raw: Vec2, touch: boolean, alt: boolean, anchor: Vec2 | null, segs = allSegs) =>
     snapPoint(raw, { anchor, segments: segs, grid: gridStep, angleStep: 15, radius: (touch ? 22 : 11) / (viewRef.current ?? v).k, enabled: !alt && p.view.snapEnabled !== false });
@@ -277,7 +281,7 @@ export function PlanEditor() {
   const openingAt = (wallId: Id, q: Vec2): { op: Opening; errors: string[] } | null => {
     const w = p.walls[wallId];
     const lv = w && p.levels[w.levelId];
-    if (!w || !lv || w.kind === 'rail' || (tool !== 'door' && tool !== 'window')) return null;
+    if (!w || !lv || w.kind === 'rail' || w.kind === 'divider' || (tool !== 'door' && tool !== 'window')) return null;
     const L = Math.hypot(w.end.x - w.start.x, w.end.z - w.start.z);
     const s = projectToSegment(q, w.start, w.end).t * L;
     const op = newOpening(tool, w.id, tool === 'door' ? doorStyle : windowStyle, '__preview');
@@ -675,6 +679,16 @@ export function PlanEditor() {
                 data-id={x.parentId}
                 className={'wall ' + (w?.kind ?? '') + (sel ? ' sel' : '') + (hoverWall === x.parentId && !sel ? ' hover' : '')}
               />
+            );
+          })}
+          {geo.dividers.map((w) => {
+            const sel = selection?.kind === 'wall' && selection.id === w.id;
+            const d = path([w.start, w.end], false);
+            return (
+              <g key={w.id} data-k="wall" data-id={w.id} className={'divider' + (sel ? ' sel' : '') + (hoverWall === w.id && !sel ? ' hover' : '')}>
+                <path d={d} className="hit" />
+                <path d={d} className="line" />
+              </g>
             );
           })}
         </g>

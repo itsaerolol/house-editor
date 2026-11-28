@@ -576,6 +576,10 @@ summary { cursor: pointer; padding: 6px 2px; font-weight: 700; }
 .plan-svg .wall.rail { fill: #8b93a1; }
 .plan-svg .wall.hover { fill: #fff2df; }
 .plan-svg .wall.sel { fill: var(--accent); }
+.plan-svg .divider .hit { fill: none; stroke: transparent; stroke-width: 22; stroke-linecap: round; pointer-events: stroke; }
+.plan-svg .divider .line { fill: none; stroke: #9aa3b2; stroke-width: 1.5; stroke-dasharray: 6 5; pointer-events: none; }
+.plan-svg .divider.hover .line { stroke: #ffb35c; }
+.plan-svg .divider.sel .line { stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: none; }
 .plan-svg .opening .gap { fill: #15181d; stroke: none; }
 .plan-svg .opening .jamb, .plan-svg .opening .leaf { stroke: #eceef2; stroke-width: 1.6; fill: none; stroke-linecap: round; }
 .plan-svg .opening .glass { stroke: #8fd5ff; stroke-width: 1.2; fill: none; }

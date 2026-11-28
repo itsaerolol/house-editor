@@ -74,7 +74,8 @@ export interface Level {
   slabThickness: number;
 }
 
-export type WallKind = 'exterior' | 'interior' | 'rail';
+/** 'divider' is a room divider: it splits a room in two (names, sizes, floors) but builds nothing and blocks nothing. */
+export type WallKind = 'exterior' | 'interior' | 'rail' | 'divider';
 
 export interface Wall {
   id: Id;

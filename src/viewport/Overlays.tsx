@@ -29,7 +29,7 @@ export function Overlays() {
   const dims = useMemo(() => {
     if (!v.showDimensions || !['plan', 'top'].includes(v.mode)) return [];
     return Object.values(project.walls)
-      .filter((w) => w.levelId === v.activeLevelId && w.kind !== 'rail' && wallLength(w) > 1.2 && vis.level[w.levelId] === 'full' && !w.hidden)
+      .filter((w) => w.levelId === v.activeLevelId && w.kind !== 'rail' && w.kind !== 'divider' && wallLength(w) > 1.2 && vis.level[w.levelId] === 'full' && !w.hidden)
       .map((w) => {
         const { nx, nz } = wallVec(w);
         const off = w.thickness / 2 + 0.28;

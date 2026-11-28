@@ -98,3 +98,15 @@
   - Roofs: per-edge `lift` (an eave that starts above the plate); gable ends now stand on any lower roof instead of being dropped, so cross gables and stacked gables close; dormers cut their host only along their walls, so the host roof runs on under dormer overhangs.
   - `siding-white` material. Garage door sills may sit below the floor as far as the wall does. Wall card edits that do not move a wall skip the length check.
 - Tests: 130.
+
+### Room dividers
+- New wall kind `divider`: a line that splits a room in two (its own name, size, area, floor and ceiling) and builds nothing. Walk mode, collisions, wall joints, wall fill, finishes and the wall schedule ignore it; dividers never cut the walls they touch.
+- 2D: the Wall tool has Wall | Divider. Dividers draw as a dashed line with a 44 pt hit area; select, drag and delete like walls. The card shows length, name and "Make it a wall"; the Kind menu has "Room divider". Printed plans show them dashed.
+- Room outlines step where a wall runs straight on into one of another thickness, instead of throwing the corner across the room.
+- Reference house: 7 dividers on the main level (bedroom hall, back hall, family room east and north, kitchen south and north, family foyer). The upper dormer bay and hall dividers are now real dividers.
+  - Family room: 22'-9" x 21'-0", tape and room card.
+  - Kitchen: 16'-0" deep; the pantry wall run from the M54 corner to M57 is 21'-1 11/16" (5/16" short of the label; the source corners put it there).
+  - Pantry, measured along its walls: 21'-1 3/4" x 7'-0" to 7'-3".
+  - Dining 16'-10" x 18'-2" and family foyer 5'-9" x 21'-8" do not match their labels (14'-0" x 21'-0", 5'-8" x 16'-5"); those labels overlap the kitchen.
+- Tests: 138.
+

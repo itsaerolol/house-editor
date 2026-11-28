@@ -73,7 +73,7 @@ export function wallStops(p: Pick<Project, 'walls'>, wall: Wall): number[] {
   const L = Math.hypot(wall.end.x - wall.start.x, wall.end.z - wall.start.z);
   const stops = [0, L];
   for (const o of Object.values(p.walls)) {
-    if (o.id === wall.id || o.levelId !== wall.levelId || o.kind === 'rail') continue;
+    if (o.id === wall.id || o.levelId !== wall.levelId || o.kind === 'rail' || o.kind === 'divider') continue;
     const x = segmentIntersect(wall.start, wall.end, o.start, o.end, 1e-3 / Math.max(L, 1e-6));
     if (!x) continue;
     // the crossing wall's faces sit half its thickness either side, measured along this wall

@@ -70,15 +70,19 @@ export function detectRooms(walls: SegWall[]): DetectedRoom[] {
       // inside face: every directed edge has the room on its left
       const lines = loop.map((h) => {
         const e = g.nodes[h.node].edges[h.edge];
-        const off = scale(left(e.dir), (thick.get(e.wall) ?? 0) / 2);
-        return { p: add(g.nodes[h.node].p, off), d: e.dir, wall: e.wall };
+        const half = (thick.get(e.wall) ?? 0) / 2;
+        return { p: add(g.nodes[h.node].p, scale(left(e.dir), half)), d: e.dir, wall: e.wall, n: g.nodes[h.node].p, half };
       });
       const inner: Vec2[] = [];
       for (let i = 0; i < lines.length; i++) {
         const prev = lines[(i - 1 + lines.length) % lines.length];
         const cur = lines[i];
         const x = lineIntersect(prev.p, prev.d, cur.p, cur.d);
-        if (x) inner.push(x);
+        // a run that carries straight on (or nearly) into a thinner or thicker wall steps at the joint; intersecting
+        // the two faces would throw the corner far down the room
+        const straight = dot(prev.d, cur.d) > Math.cos((10 * Math.PI) / 180);
+        if (straight && Math.abs(prev.half - cur.half) > 1e-9) inner.push(add(cur.n, scale(left(prev.d), prev.half)), cur.p);
+        else if (x) inner.push(x);
         else inner.push(cur.p); // straight run: no corner here
       }
       const clean = dropCollinear(inner);

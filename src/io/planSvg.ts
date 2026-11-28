@@ -14,7 +14,8 @@ import { pointInPolygon, polygonArea } from '../model/geometry2d';
 export function planSvg(p: Project, levelId: Id, ftPerInch = 4, units: 'imperial' | 'metric' = p.view.units): { svg: string; widthIn: number; heightIn: number } {
   const FT = 0.3048;
   const walls = Object.values(p.walls).filter((w) => w.levelId === levelId && !w.hidden);
-  const pieces = splitAtCrossings(walls.map((w) => ({ id: w.id, a: w.start, b: w.end, t: w.thickness })));
+  const dividers = walls.filter((w) => w.kind === 'divider');
+  const pieces = splitAtCrossings(walls.filter((w) => w.kind !== 'divider').map((w) => ({ id: w.id, a: w.start, b: w.end, t: w.thickness })));
   const segs = pieces.map((x) => ({ id: x.id, a: x.a, b: x.b, t: x.t }));
   const outlines = wallOutlines(segs, buildGraph(segs));
   // paper coordinates: inches, east right, north up
@@ -46,6 +47,8 @@ export function planSvg(p: Project, levelId: Id, ftPerInch = 4, units: 'imperial
     const w = p.walls[x.parentId];
     out.push(`<path d="${poly(outlines[x.id] ?? [])}" fill="${w?.kind === 'rail' ? '#888' : '#222'}" stroke="#222" stroke-width="0.004"/>`);
   }
+  // room dividers: a light dashed line
+  for (const w of dividers) out.push(`<path d="${poly([w.start, w.end], false)}" fill="none" stroke="#999" stroke-width="0.012" stroke-dasharray="0.06 0.05"/>`);
   // openings
   const roomPolys = Object.values(p.rooms).filter((x) => x.levelId === levelId).map((x) => x.outline);
   for (const o of Object.values(p.openings)) {

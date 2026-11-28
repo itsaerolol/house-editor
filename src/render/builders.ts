@@ -36,6 +36,7 @@ export function buildWall(
   cutY?: number,
   profile?: ProfilePt[],
 ): Built | null {
+  if (wall.kind === 'divider') return null;
   const len = wallVec(wall).len;
   const h = wall.thickness / 2;
   // legacy callers pass free-end flags: joined ends extend by half a thickness
@@ -216,7 +217,7 @@ function edgeAgainstTallerWall(roof: Roof, walls: Wall[], levels: Record<Id, Lev
   const line = along ? (sign * sizeS) / 2 : (sign * sizeR) / 2;
   const span = (along ? sizeR : sizeS) / 2;
   for (const w of walls) {
-    if (w.kind === 'rail') continue;
+    if (w.kind === 'rail' || w.kind === 'divider') continue;
     const lv = levels[w.levelId];
     if (!lv) continue;
     const dx = w.end.x - w.start.x;

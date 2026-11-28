@@ -11,6 +11,7 @@ export function PlanBar() {
   const sel = useStore((s) => s.selection);
   const drawRef = useStore((s) => s.drawRef);
   const thick = useStore((s) => s.drawThickness);
+  const divider = useStore((s) => s.drawDivider);
   const stairType = useStore((s) => s.stairType);
   const setView = useStore((s) => s.setView);
   const updateOpening = useStore((s) => s.updateOpening);
@@ -62,6 +63,12 @@ export function PlanBar() {
       )}
       {tool === 'wall' && (
         <>
+          <div className="seg" role="group" aria-label="What you draw">
+            <button className={!divider ? 'on' : ''} aria-pressed={!divider} onClick={() => useStore.setState({ drawDivider: false })}>Wall</button>
+            <button className={divider ? 'on' : ''} aria-pressed={divider} onClick={() => useStore.setState({ drawDivider: true })}>Divider</button>
+          </div>
+          {!divider && (
+          <>
           <div className="seg" role="group" aria-label="Line you draw">
             {(['centre', 'inside', 'outside'] as const).map((r) => (
               <button key={r} className={drawRef === r ? 'on' : ''} onClick={() => useStore.setState({ drawRef: r })} aria-pressed={drawRef === r}>
@@ -72,6 +79,8 @@ export function PlanBar() {
           <div className="plan-thick">
             <LengthField label="Thickness" value={thick} min={0.05} onCommit={(t) => void useStore.setState({ drawThickness: t })} />
           </div>
+          </>
+          )}
         </>
       )}
       {door && door.style !== 'garage' && door.style !== 'cased' && door.style !== 'sliding' && (

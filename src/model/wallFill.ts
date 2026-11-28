@@ -11,7 +11,7 @@ export function effectiveProfiles(p: Pick<Project, 'walls' | 'rooms' | 'levels'>
   const shaped = Object.values(p.rooms).filter((r) => r.ceiling);
   if (!shaped.length) return out;
   for (const w of Object.values(p.walls)) {
-    if (w.kind === 'rail') continue;
+    if (w.kind === 'rail' || w.kind === 'divider') continue;
     const level = p.levels[w.levelId];
     if (!level) continue;
     const rooms = shaped.filter((r) => r.levelId === w.levelId);

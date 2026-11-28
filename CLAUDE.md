@@ -10,7 +10,7 @@ Build output is one `dist/index.html` (vite-plugin-singlefile) plus PWA files fr
 
 - `npm run dev` : dev server
 - `npm run typecheck` : must stay clean
-- `npm test` : Vitest, 130 tests, must pass
+- `npm test` : Vitest, 138 tests, must pass
 - `npm run build` : writes `dist/`
 - Before finishing any change: typecheck, test, build.
 

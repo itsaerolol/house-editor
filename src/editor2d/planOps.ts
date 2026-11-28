@@ -69,7 +69,8 @@ export function syncRooms(d: Project, levelId: Id): Id[] {
  * Openings move to whichever piece now holds them. Returns old id -> piece ids.
  */
 export function splitChanged(d: Project, levelId: Id, changed: Set<Id>): Record<Id, Id[]> {
-  const walls = Object.values(d.walls).filter((w) => w.levelId === levelId);
+  // room dividers never cut walls and are never cut (room detection finds the crossings itself)
+  const walls = Object.values(d.walls).filter((w) => w.levelId === levelId && w.kind !== 'divider');
   const segs = walls.map(segOf);
   const pieces = splitAtCrossings(segs, undefined, changed);
   const byParent = new Map<Id, typeof pieces>();

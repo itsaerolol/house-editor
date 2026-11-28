@@ -24,9 +24,12 @@ const levelWalls = (lv: string) => Object.values(p.walls).filter((w) => w.levelI
 const detected = Object.fromEntries(p.levelOrder.map((lv) => [lv, detectRooms(levelWalls(lv).map((w) => ({ id: w.id, a: w.start, b: w.end, t: w.thickness })))]));
 const innerDims = (r: Room) => detected[r.levelId].find((d) => pointInPoly(d.labelAt.x, d.labelAt.z, r.outline))?.dims ?? { width: NaN, depth: NaN, angle: 0 };
 
-/** Face-to-face clear distances through a point, east-west and north-south (what a tape reads in the room). */
-function probe(lv: string, at: Vec2): { ew: number; ns: number } {
-  const walls = levelWalls(lv).filter((w) => !/opening$/.test(w.name ?? ''));
+/**
+ * Face-to-face clear distances through a point along a pair of square axes (what a tape reads in the room):
+ * east-west and north-south, then along each wall direction of the room around the point (angled rooms).
+ */
+function probe(lv: string, at: Vec2): { ew: number; ns: number }[] {
+  const walls = levelWalls(lv);
   const pieces = splitAtCrossings(walls.map((w) => ({ id: w.id, a: w.start, b: w.end, t: w.thickness })));
   const segs = pieces.map((x) => ({ id: x.id, a: x.a, b: x.b, t: x.t }));
   const outlines = Object.values(wallOutlines(segs, buildGraph(segs)));
@@ -46,7 +49,18 @@ function probe(lv: string, at: Vec2): { ew: number; ns: number } {
       }
     return best;
   };
-  return { ew: hit(1, 0) + hit(-1, 0), ns: hit(0, 1) + hit(0, -1) };
+  const room = detected[lv].find((d) => pointInPoly(at.x, at.z, d.inner));
+  const dirs = [0, ...(room?.inner ?? []).map((q, i, a) => Math.atan2(a[(i + 1) % a.length].z - q.z, a[(i + 1) % a.length].x - q.x))];
+  const seen = new Set<number>();
+  const out: { ew: number; ns: number }[] = [];
+  for (const ang of dirs) {
+    const key = Math.round((((ang % (Math.PI / 2)) + Math.PI / 2) % (Math.PI / 2)) * 1e4);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const c = Math.cos(ang), s = Math.sin(ang);
+    out.push({ ew: hit(c, s) + hit(-c, -s), ns: hit(-s, c) + hit(s, -c) });
+  }
+  return out;
 }
 
 describe('reference house: build', () => {
@@ -102,18 +116,35 @@ describe('reference house: rooms', () => {
     const d = r ? innerDims(r) : { width: NaN, depth: NaN };
     const pr = probe(l.lv, at);
     const off = (x: number, y: number) => Math.min(Math.max(Math.abs(x - a), Math.abs(y - b)), Math.max(Math.abs(x - b), Math.abs(y - a)));
-    const miss = Math.min(off(pr.ew, pr.ns), Number.isFinite(d.width) ? off(d.width, d.depth) : Infinity);
-    return { name: l.n, label: l.d, ok: miss <= Q, measured: `${ft(pr.ew)} x ${ft(pr.ns)}`, offIn: +(miss / IN).toFixed(2) };
+    const best = pr.reduce((x, y) => (off(y.ew, y.ns) < off(x.ew, x.ns) ? y : x));
+    const tape = off(best.ew, best.ns);
+    const box = Number.isFinite(d.width) ? off(d.width, d.depth) : Infinity;
+    const miss = Math.min(tape, box);
+    const measured = tape <= box ? `${ft(best.ew)} x ${ft(best.ns)}` : `${ft(d.width)} x ${ft(d.depth)}`;
+    return { name: l.n, label: l.d, ok: miss <= Q, measured, offIn: +(miss / IN).toFixed(2) };
   });
   it('report: plan label vs measured inside size', () => {
     console.log(results.map((r) => `${r.ok ? 'ok  ' : 'MISS'} ${r.name.padEnd(16)} plan ${r.label.padEnd(18)} measured ${r.measured.padEnd(26)} off ${r.offIn}"`).join('\n'));
     expect(results.length).toBeGreaterThan(15);
   });
   it('key rooms match the plan to 1/4 in', () => {
-    for (const n of ['3 CAR GARAGE', 'BONUS ROOM', 'LOFT', 'GAME ROOM', 'PRIMARY SUITE', 'FOYER', 'OFFICE', 'BEDROOM 3', 'BEDROOM 4']) expect(results.find((r) => r.name === n), n).toMatchObject({ ok: true });
+    for (const n of ['3 CAR GARAGE', 'BONUS ROOM', 'LOFT', 'GAME ROOM', 'FAMILY ROOM', 'PRIMARY SUITE', 'FOYER', 'OFFICE', 'BEDROOM 3', 'BEDROOM 4']) expect(results.find((r) => r.name === n), n).toMatchObject({ ok: true });
   });
-  it('the kitchen and family room are one open space with the dining room and halls', () => {
-    expect(room('Kitchen').name.split(' / ')).toEqual(expect.arrayContaining(['Family Room', 'Kitchen', 'Dining']));
+  it('room dividers give the open plan its own rooms', () => {
+    for (const n of ['Family Room', 'Kitchen', 'Dining', 'Family Foyer', 'Bedroom Hall', 'Back Hall', 'Stair']) expect(room(n)?.name, n).toBe(n);
+    expect(Object.values(p.walls).filter((w) => w.levelId === 'L1' && w.kind === 'divider')).toHaveLength(7);
+    expect(Object.values(p.rooms).filter((r) => /^Room \d/.test(r.name))).toEqual([]);
+  });
+  it('kitchen: 16\'-0" deep to 1/4 in, and the run of the pantry wall is 21\'-2" to 1/2 in', () => {
+    // the run is from M54's corner on M56 to the face of M57; the source corners put it at 21'-1 11/16"
+    const d = innerDims(room('Kitchen'));
+    expect(Math.abs(d.depth - 16 * FT)).toBeLessThan(Q);
+    expect(Math.abs(d.width - (21 + 2 / 12) * FT)).toBeLessThan(0.5 * IN);
+  });
+  it('family room: the room card reads 22 ft 9 in x 21 ft 0 in (its dividers carry on along the wall faces)', () => {
+    const d = innerDims(room('Family Room'));
+    expect(Math.abs(d.width - 22.75 * FT)).toBeLessThan(Q);
+    expect(Math.abs(d.depth - 21 * FT)).toBeLessThan(Q);
   });
 });
 

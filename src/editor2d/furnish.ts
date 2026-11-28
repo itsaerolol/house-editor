@@ -28,7 +28,7 @@ export function footprint(pos: Vec2, rotationY: number, w: number, d: number): V
 export function snapToWall(cursor: Vec2, size: { w: number; d: number }, walls: Wall[], reach = 0.45): WallSnap | null {
   let best: (WallSnap & { dist: number }) | null = null;
   for (const w of walls) {
-    if (w.kind === 'rail') continue;
+    if (w.kind === 'rail' || w.kind === 'divider') continue;
     const L = Math.hypot(w.end.x - w.start.x, w.end.z - w.start.z);
     if (L < size.w) continue;
     const t = { x: (w.end.x - w.start.x) / L, z: (w.end.z - w.start.z) / L };

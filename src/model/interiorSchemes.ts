@@ -42,7 +42,7 @@ export function applyInteriorScheme(d: Project, id: string): void {
     r.ceilingMaterialId = sc.ceiling;
     const paint = wet ? sc.wetWall : ACCENT.test(label) ? sc.accent : sc.wall;
     for (const w of Object.values(d.walls)) {
-      if (w.levelId !== r.levelId || w.kind === 'rail') continue;
+      if (w.levelId !== r.levelId || w.kind === 'rail' || w.kind === 'divider') continue;
       const side = sideFacingRoom(w, r);
       if (side === 1 && !KEEP.has(w.finishA)) w.finishA = paint;
       if (side === -1 && !KEEP.has(w.finishB)) w.finishB = paint;

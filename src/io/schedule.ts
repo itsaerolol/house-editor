@@ -33,7 +33,7 @@ export function wallSchedule(p: Project): ScheduleRow[] {
     const lv = p.levels[lid];
     const rooms = Object.values(p.rooms).filter((r) => r.levelId === lid);
     const walls = Object.values(p.walls)
-      .filter((w) => w.levelId === lid)
+      .filter((w) => w.levelId === lid && w.kind !== 'divider')
       .sort((a, b) => (a.name ?? a.id).localeCompare(b.name ?? b.id, undefined, { numeric: true }));
     for (const w of walls) {
       const L = Math.hypot(w.end.x - w.start.x, w.end.z - w.start.z);

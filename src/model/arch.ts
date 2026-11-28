@@ -1,6 +1,10 @@
 import { baseProfile, profileMax } from './wallProfile';
 import type { Id, Level, Opening, Project, Stair, Vec2, Wall } from './types';
 
+/** Room dividers are drawn this thin (1/8 in): just enough to give the room detector two faces. */
+export const DIVIDER_THICKNESS = 0.003;
+export const isDivider = (w: Pick<Wall, 'kind'>) => w.kind === 'divider';
+
 export function wallVec(w: Wall) {
   const dx = w.end.x - w.start.x;
   const dz = w.end.z - w.start.z;
@@ -56,7 +60,7 @@ export function computeWallBoxes(
   const base = wallBase(wall, level);
   const top = wallTop(wall, level, levels);
   const boxes: WallBox[] = [];
-  if (L <= 1e-6 || top <= base) return boxes;
+  if (L <= 1e-6 || top <= base || wall.kind === 'divider') return boxes;
 
   const ops = openings
     .filter((o) => o.wallId === wall.id)
@@ -185,8 +189,8 @@ export function wallEndsFree(walls: Wall[]): Record<Id, [boolean, boolean]> {
     return a >= -e && a <= len + e && Math.abs(s) <= e;
   };
   for (const w of walls) {
-    const others = (byLevel[w.levelId] ?? []).filter((o) => o.id !== w.id && o.kind !== 'rail');
-    const free = (p: Vec2) => w.kind === 'rail' || !others.some((o) => inside(p, o));
+    const others = (byLevel[w.levelId] ?? []).filter((o) => o.id !== w.id && o.kind !== 'rail' && o.kind !== 'divider');
+    const free = (p: Vec2) => w.kind === 'rail' || w.kind === 'divider' || !others.some((o) => inside(p, o));
     out[w.id] = [free(w.start), free(w.end)];
   }
   return out;

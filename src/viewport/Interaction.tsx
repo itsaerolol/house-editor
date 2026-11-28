@@ -369,7 +369,7 @@ export function Interaction() {
         if (hit && hit.sel.kind === 'wall') {
           const w = p.walls[hit.sel.id];
           const lv = w && p.levels[w.levelId];
-          if (w && lv && w.kind !== 'rail') {
+          if (w && lv && w.kind !== 'rail' && w.kind !== 'divider') {
             const { tx, tz } = wallVec(w);
             const a = (hit.point.x - w.start.x) * tx + (hit.point.z - w.start.z) * tz;
             const style = st.tool === 'door' ? st.doorStyle : st.windowStyle;

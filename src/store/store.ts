@@ -5,7 +5,7 @@ import { newId, putHistory, putProject, readHistory } from './library';
 import { thumbBus } from '../viewport/thumbBus';
 import { CATALOG_BY_ID } from '../model/catalog';
 import { validateOpening, validateWall } from '../model/validate';
-import { wallLength } from '../model/arch';
+import { DIVIDER_THICKNESS, wallLength } from '../model/arch';
 import type { EntityKind, Id, Opening, Project, Selection, StairType, Underlay, Vec2, ViewSettings, Wall } from '../model/types';
 import { commit, projectFingerprint, redo as histRedo, reviveEntries, undo as histUndo, type HistoryState } from './history';
 import { formatLength } from '../model/units';
@@ -70,6 +70,8 @@ interface Store {
   drawRef: 'centre' | 'inside' | 'outside';
   /** thickness for newly drawn walls, meters */
   drawThickness: number;
+  /** the wall tool draws room dividers (no wall is built) */
+  drawDivider: boolean;
   /** layout for the stair tool */
   stairType: StairType;
 
@@ -217,6 +219,7 @@ export const useStore = create<Store>((set, get) => ({
   planOpen: false,
   drawRef: 'centre',
   drawThickness: 0.125,
+  drawDivider: false,
   stairType: 'straight',
 
   project: () => get().hist.project,
@@ -568,15 +571,17 @@ export const useStore = create<Store>((set, get) => ({
     const s = get();
     const p = s.hist.project;
     if (pts.length < 2 || !p.levels[levelId]) return [];
-    const t = s.drawThickness;
+    const divider = s.drawDivider;
+    const t = divider ? DIVIDER_THICKNESS : s.drawThickness;
     // inside is the side the chain turns toward (left when it turns counter-clockwise in plan angle terms)
     const turnsLeft = signedArea(pts) >= 0;
-    const side: 1 | -1 | 0 = s.drawRef === 'centre' ? 0 : (s.drawRef === 'inside') === turnsLeft ? 1 : -1;
+    const side: 1 | -1 | 0 = divider || s.drawRef === 'centre' ? 0 : (s.drawRef === 'inside') === turnsLeft ? 1 : -1;
     const c = offsetPolyline(pts, t, side, closed);
     const n = closed ? c.length : c.length - 1;
     const ids: Id[] = [];
     const errs: string[] = [];
-    s.edit(n > 1 ? `Draw ${n} walls` : 'Draw wall', (d) => {
+    const what = divider ? 'divider' : 'wall';
+    s.edit(n > 1 ? `Draw ${n} ${what}s` : `Draw ${what}`, (d) => {
       for (let i = 0; i < n; i++) {
         const a = c[i];
         const b = c[(i + 1) % c.length];
@@ -589,7 +594,7 @@ export const useStore = create<Store>((set, get) => ({
           end: { x: b.x, z: b.z },
           thickness: t,
           height: null,
-          kind: 'interior',
+          kind: divider ? 'divider' : 'interior',
           finishA: 'paint-warm-charcoal',
           finishB: 'paint-warm-charcoal',
           capMaterialId: 'paint-warm-charcoal',
