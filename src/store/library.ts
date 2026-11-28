@@ -171,7 +171,7 @@ export function planThumb(p: Project): string | null {
   if (typeof document === 'undefined') return null;
   try {
     const lvl = p.levelOrder.find((l) => l === 'L1') ?? p.levelOrder[Math.min(1, p.levelOrder.length - 1)];
-    const walls = Object.values(p.walls).filter((w) => w.levelId === lvl);
+    const walls = Object.values(p.walls).filter((w) => w.levelId === lvl && w.kind !== 'divider');
     const W = 320;
     const H = 200;
     const c = document.createElement('canvas');

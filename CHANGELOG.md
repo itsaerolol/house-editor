@@ -110,3 +110,11 @@
   - Dining 16'-10" x 18'-2" and family foyer 5'-9" x 21'-8" do not match their labels (14'-0" x 21'-0", 5'-8" x 16'-5"); those labels overlap the kitchen.
 - Tests: 138.
 
+### Release v5
+- Brick Farmhouse ships with the app. It is added to Home once per device and never replaces the open house. Deleting it sticks.
+- Fixed: opening an off-centre house from Home aimed the camera at the origin.
+- Home card pictures skip room dividers.
+- Service worker cache `farmhouse-v5`.
+- Checked: houses saved by the previous version survive the upgrade. The old version cannot open the library after the new one has run, so rolling back would hide saved houses until rolled forward.
+- Tests: 141.
+

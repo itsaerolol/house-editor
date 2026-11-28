@@ -10,7 +10,7 @@ Build output is one `dist/index.html` (vite-plugin-singlefile) plus PWA files fr
 
 - `npm run dev` : dev server
 - `npm run typecheck` : must stay clean
-- `npm test` : Vitest, 138 tests, must pass
+- `npm test` : Vitest, 141 tests, must pass
 - `npm run build` : writes `dist/`
 - Before finishing any change: typecheck, test, build.
 
@@ -59,6 +59,7 @@ Build output is one `dist/index.html` (vite-plugin-singlefile) plus PWA files fr
 - 3D, Iso and Walk share one world (sky, haze, grass to the horizon). Flat views use a solid backdrop.
 - Houses live in IndexedDB (`library.ts`). localStorage only holds a quick working copy for launch. Autosave runs through `startAutosave`; use `markPristine` when loading a project so it is not counted as an edit.
 - Import always creates a new house id. Never overwrite by id.
+- Houses in `src/store/included.ts` ship with the app (from `reference/`). Each is given once per device and never overwrites. Rewrite the JSON with `WRITE_REFERENCE=1` after changing the reference build.
 - Walk mode: mouse uses pointer lock, touch uses the thumbstick (`walkTouch.ts`). Controls cards auto close after 8 s.
 - Touch gestures: tap selects, one finger orbits, two fingers pinch and pan, selected furniture drags, two-finger twist rotates, double tap empty ground frames the house.
 - Safe areas come from CSS vars `--sat --sab --sal --sar`. Keep controls inside them.

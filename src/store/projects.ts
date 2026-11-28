@@ -5,6 +5,7 @@ import type { Project } from '../model/types';
 import { deviceDefaults, hadWorkingCopy, markPristine, saveNow, useStore } from './store';
 import { deleteProject, duplicateProject, hasProject, keepStorage, listProjects, newId, putProject, readProject, renameProjectRow, type LibraryEntry } from './library';
 import { fileSafeName, saveFile } from './files';
+import { addIncludedHouses } from './included';
 
 /* Home screen state and the actions behind it: open, create, rename, copy, export, import, delete. */
 
@@ -59,6 +60,9 @@ export async function bootLibrary() {
       }
       items = await listProjects();
     }
+    // after the working house is settled, so a shipped house never takes its place
+    await addIncludedHouses(deviceDefaults).catch(() => undefined);
+    items = await listProjects();
     set({ items, ready: true });
     void keepStorage();
     const q = new URLSearchParams(location.search);

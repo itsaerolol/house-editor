@@ -98,6 +98,17 @@ function Lights() {
   );
 }
 
+/** The orbit controls are rebuilt after a rig makes its camera current: aim the new ones at the house, not the origin. */
+function useAimControls(cam: React.RefObject<THREE.Camera | null>, box: THREE.Box3) {
+  const controls = useThree((s) => s.controls) as OrbitControlsImpl | null;
+  useEffect(() => {
+    if (!controls?.target || controls.object !== cam.current) return;
+    box.getCenter(controls.target);
+    controls.update();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [controls]);
+}
+
 /** Orthographic flat views, plan, and true-isometric (with orbit). */
 function OrthoRig() {
   const project = useStore((s) => s.hist.project);
@@ -133,6 +144,7 @@ function OrthoRig() {
     set({ camera: c });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, corner, nonce, box, size.width, size.height]);
+  useAimControls(cam, box);
 
   return (
     <>
@@ -167,6 +179,7 @@ function PerspRig() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nonce, box]);
+  useAimControls(cam, box);
   return (
     <>
       <PerspectiveCamera ref={cam} makeDefault fov={42} near={0.3} far={1000} position={[20, 20, -40]} />
